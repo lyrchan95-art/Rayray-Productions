@@ -11,7 +11,8 @@ import bpy, bmesh, math, random, os, sys
 from mathutils import Vector, Matrix, Euler, Quaternion, noise
 
 FPS = 24
-TOTAL = 480
+TOTAL = int(os.environ.get('TOTAL', 961))
+FSTART = int(os.environ.get('FSTART', 480))
 RX = int(os.environ.get("RES_X", 960))
 RY = int(os.environ.get("RES_Y", 540))
 SAMPLES = int(os.environ.get("SAMPLES", 12))
@@ -963,7 +964,7 @@ def make_rock(x, y, r, seed):
     o.rotation_euler = (0, 0, rr.uniform(0, 6))
     me.materials.append(MAT_ROCK)
     return o
-for k, (x, y, r) in enumerate([(-2.0, 1.6, 0.3), (2.9, 1.8, 0.35), (4.5, 0.4, 0.22), (-5.0, 1.0, 0.5),
+for k, (x, y, r) in enumerate([(-2.0, 1.6, 0.3), (2.9, 1.8, 0.35), (5.9, 0.9, 0.22), (-5.0, 1.0, 0.5),
                                (0.9, 4.0, 0.6), (-3.2, -1.3, 0.14), (3.5, -1.4, 0.12)]):
     make_rock(x, y, r, 100 + k)
 
@@ -1300,19 +1301,183 @@ def arm_pose(t, which, track, a, vel):
             base = (-1.2, 0.2)    # reaching toward Glim
     return base
 
+
+# =====================================================================================
+# PART 2  (20 s -> 40 s):  Glim & Mote walk on, find three other dimmed critters and pass the spark on
+# =====================================================================================
+SHOT_D = 20.0 + 1.0 / 24
+SHOT_E = 26.0 + 1.0 / 24
+SHOT_F = 32.0 + 1.0 / 24
+D_START = {"d1": (4.72, 0.10, 0), "d2": (5.12, -0.06, 0), "d3": (5.50, 0.10, 0)}
+D_TR = {"d1": 29.6, "d2": 31.0, "d3": 32.4}      # relight times
+for _i in range(7):
+    glim_hops.append((21.0 + 0.8 * _i, 0.50, 0, 0.12, 0.60))
+    mote_hops.append((21.15 + 0.8 * _i, 0.52, 0, 0.14, 0.52))
+glim_hops.append((27.4, 0.30, 0, 0.07, 0.62))
+mote_hops.append((27.5, 0.12, 0, 0.07, 0.55))
+for _i in range(7):
+    glim_hops.append((33.3 + 0.8 * _i, 0.0, 0, 0.19, 0.62))
+    mote_hops.append((33.45 + 0.8 * _i, 0.0, 0, 0.17, 0.56))
+
+_gy1 = glim_yaw
+def glim_yaw2(t):
+    d = math.radians
+    if t < 20.0: return _gy1(t)
+    if t < 20.2: return d(-90)
+    if t < 21.0: return lerp(d(-90), d(90), smooth((t - 20.2) / 0.8))
+    if t < 32.6: return d(90)
+    if t < 33.4: return lerp(d(90), 0.0, smooth((t - 32.6) / 0.8))
+    return math.sin((t - 33.3) * 5.0) * 0.07
+glim_track.yaw_fn = glim_yaw2
+_my1 = mote_yaw
+def mote_yaw2(t):
+    d = math.radians
+    if t < 20.0: return _my1(t)
+    if t < 32.8: return d(90)
+    if t < 33.6: return lerp(d(90), 0.0, smooth((t - 32.8) / 0.8))
+    return math.sin((t - 33.4) * 5.5) * 0.07
+mote_track.yaw_fn = mote_yaw2
+
+def _dim_yaw(name):
+    tr = D_TR[name]
+    def f(t):
+        d = math.radians
+        if t < 32.9: return d(-90)
+        if t < 33.7: return lerp(d(-90), 0.0, smooth((t - 32.9) / 0.8))
+        return math.sin((t - 33.5) * 5.2 + len(name)) * 0.07
+    return f
+DIM_SCALE = {"d1": 0.86, "d2": 0.72, "d3": 0.58}
+DIM_SKIN = {
+    "d1": skin_material("d1_skin", (0.62, 0.8, 0.45, 1), (0.72, 0.88, 0.55, 1), spot=(0.3, 0.5, 0.2, 1)),
+    "d2": skin_material("d2_skin", (0.95, 0.6, 0.66, 1), (1.0, 0.72, 0.75, 1), spot=(0.75, 0.3, 0.4, 1)),
+    "d3": skin_material("d3_skin", (0.66, 0.62, 0.95, 1), (0.78, 0.74, 1.0, 1), spot=(0.4, 0.35, 0.8, 1)),
+}
+bulb_mat_holder.update({"d1": MAT_BULB_M, "d2": MAT_BULB_M, "d3": MAT_BULB_M})
+DIMS = {}
+DIM_TRACKS = {}
+for _nm in ("d1", "d2", "d3"):
+    c_ = Critter(_nm, DIM_SCALE[_nm], DIM_SKIN[_nm], MAT_BELLY_M, MAT_BULB_M, MAT_EYE_M, 1.1, None, None,
+                 (1.0, 0.7, 0.3), 12.0)
+    DIMS[_nm] = c_
+    hops_ = [(D_TR[_nm] + 0.7, 0.0, 0, 0.10, 0.55)]
+    for _i in range(7):
+        hops_.append((33.55 + 0.8 * _i + 0.07 * len(_nm) * (1 if _nm == "d2" else 0) + (0.1 if _nm == "d3" else 0), 0.0, 0, 0.13 + 0.03 * (_nm == "d3"), 0.55))
+    hops_.sort()
+    DIM_TRACKS[_nm] = Track(hops_, D_START[_nm], _dim_yaw(_nm))
+
+def cpos(name, t):
+    trk, st = {"glim": (glim_track, G_START), "mote": (mote_track, M_START),
+               "d1": (DIM_TRACKS["d1"], D_START["d1"]), "d2": (DIM_TRACKS["d2"], D_START["d2"]),
+               "d3": (DIM_TRACKS["d3"], D_START["d3"])}[name]
+    p, _, _ = trk.pos_at(t)
+    return Vector((p.x + st[0], p.y + st[1], p.z))
+
+def dim_glow_fn(name):
+    tr = D_TR[name]
+    def f(t):
+        if t < tr: return 0.0
+        k = t - tr
+        if k < 0.18: return lerp(0.0, 3.2, smooth(k / 0.18))
+        if k < 1.1: return lerp(3.2, 1.4, smooth((k - 0.18) / 0.92))
+        return 1.4 + 0.08 * math.sin(t * 3.0 + len(name))
+    return f
+
+def dim_face_fn(name):
+    tr = D_TR[name]
+    def f(t):
+        m = {"smile": 0, "frown": 0, "small": 0, "open": 0, "O": 0.0}
+        if t < tr - 0.7:
+            close, tilt, perk = 0.42, 1.0, 0.05; m["frown"] = 1.0
+        elif t < tr:
+            k = smooth((t - (tr - 0.7)) / 0.3)
+            close, tilt, perk = lerp(0.42, 0.0, k), lerp(1.0, 0.3, k), lerp(0.05, 0.7, k)
+            m["frown"] = 1 - k; m["O"] = 0.6 * k
+        else:
+            k = smooth((t - tr) / 0.5)
+            close, tilt, perk = lerp(0.0, 0.2, k), lerp(0.3, -0.25, k), 1.0
+            m["O"] = 0.6 * (1 - k); m["smile"] = k
+            if t > 33.0: m["open"] = 0.8 * smooth((t - 33.0) / 0.4); m["smile"] = k * (1 - 0.8 * m["open"] / 0.8)
+        return close, tilt, m, perk
+    return f
+
+_gf1 = glim_face
+def glim_face(t):
+    if t < 20.0: return _gf1(t)
+    m = {"smile": 0, "frown": 0, "small": 0, "open": 0, "O": 0.0}
+    perk = 1.0
+    if t < 26.3:
+        close, tilt = 0.12, -0.15; m["smile"] = 1.0
+    elif t < 29.0:
+        close, tilt, perk = 0.0, 0.55, 0.7
+        m["small"] = 0.6
+        if t < 26.9: m["O"] = 0.6 * (1 - smooth((t - 26.3) / 0.6))
+    elif t < 29.6:
+        close, tilt = 0.0, 0.1; m["small"] = 0.9
+    else:
+        k = smooth((t - 29.6) / 0.5)
+        close, tilt = lerp(0.0, 0.25, k), lerp(0.1, -0.25, k); m["smile"] = k; m["small"] = 0.9 * (1 - k)
+    if t > 33.0:
+        m["open"] = 0.8; m["smile"] = 0.2; close = 0.4
+    b = blink_at(t, [21.7, 24.6, 30.9, 36.2])
+    return max(close, b), tilt, m, perk
+
+_mf1 = mote_face
+def mote_face(t):
+    if t < 20.0: return _mf1(t)
+    m = {"smile": 0.8, "frown": 0, "small": 0, "open": 0, "O": 0.0}
+    close, tilt, perk = 0.0, -0.3, 1.0
+    if 26.3 < t < 29.6:
+        tilt = 0.25; m["smile"] = 0.2; m["small"] = 0.6
+    if t > 29.6: m["smile"] = 1.0
+    if t > 33.0: m["open"] = 0.8; m["smile"] = 0.2; close = 0.3
+    return max(close, blink_at(t, [22.5, 25.4, 31.4, 36.8])), tilt, m, perk
+
+_ap1 = arm_pose
+def arm_pose(t, which, track, a, vel):
+    if which in ("glim", "mote") and t < 20.0:
+        return _ap1(t, which, track, a, vel)
+    if which.startswith("d"):
+        tr = D_TR[which]
+        if t < tr - 0.3: return (0.0, 0.1)
+        if t > tr + 0.3: return (-0.2, 1.2)
+        return (-0.8, 0.4)
+    if t < 20.9: return (-0.2, 1.2)
+    if t < 26.0: return (-0.3, 0.35)
+    if t < 29.6: return ((-0.8, 0.2) if which == "glim" else (-0.5, 0.3))
+    return (-0.2, 1.2)
+
+def gaze_new(name, t, P):
+    cam_pt = Vector((P.x, -3.0, 0.3))
+    if name == "glim":
+        if t < 21.0: return cpos("mote", t) + Vector((0, 0, 0.12))
+        if t < 26.3: return P + Vector((1.6, -0.3, 0.12))
+        if t < 32.6: return cpos("d1", t) + Vector((0, 0, 0.2))
+        return cam_pt
+    if name == "mote":
+        if t < 21.0: return cpos("glim", t) + Vector((0, 0, 0.25))
+        if t < 26.3: return P + Vector((1.5, -0.3, 0.1))
+        if t < 32.6: return cpos("d1", t) + Vector((0, 0, 0.2))
+        return cam_pt
+    if t > 32.8: return cam_pt
+    tr = D_TR[name]
+    if t > tr + 1.0:
+        return cpos("glim", t) + Vector((0, 0, 0.2))
+    return cpos("glim", t) + Vector((0, 0, 0.2))
+
 # ---- antenna spring model --------------------------------------------------------
+
 def simulate_antennae(track, ts, face_fn, speed_scale=1.0):
     """Return per-frame list of per-antenna per-segment (pitch, roll). 3 segment damped chain driven by root accel."""
     n = len(ts)
     dt = 1.0 / (FPS * 8)
     # root motion at fine resolution
     seq = []
-    t = ts[0] - 0.2
+    t = ts[0] - 1.5
     state = [[[0.0, 0.0] for _ in range(3)] for _ in range(2)]   # pitch / roll angles per seg (relative)
     vel = [[[0.0, 0.0] for _ in range(3)] for _ in range(2)]
     results = {}
     prev_p = None; prev_v = None
-    tt = ts[0] - 0.2
+    tt = ts[0] - 1.5
     end = ts[-1] + 0.05
     k = [60.0, 85.0, 120.0]
     c = [5.5, 6.5, 8.0]
@@ -1395,7 +1560,44 @@ class Smooth3:
         self.v = self.v + (Vector(target) - self.v) * a
         return self.v.copy()
 
+def cam_shot2(t):
+    gpos = cpos("glim", t); mpos = cpos("mote", t)
+    mid = (gpos + mpos) * 0.5
+    if t < SHOT_E:
+        u = (t - SHOT_D) / (SHOT_E - SHOT_D)
+        pos = Vector((mid.x + lerp(0.0, 0.55, smooth(u)) - 0.1, lerp(-2.0, -1.65, smooth(u)), lerp(0.20, 0.27, u)))
+        tgt = Vector((mid.x + lerp(0.15, 0.55, u), 0.0, 0.26))
+        lens = lerp(32, 38, smooth(u))
+        focus = gpos + Vector((0, 0, 0.2))
+    elif t < SHOT_F:
+        u = (t - SHOT_E) / (SHOT_F - SHOT_E)
+        pos = Vector((lerp(3.55, 3.95, smooth(u)), lerp(-2.95, -2.35, smooth(u)), lerp(0.26, 0.30, u)))
+        tgt = Vector((lerp(4.25, 4.4, u), 0.0, 0.25))
+        lens = lerp(32, 34, u)
+        focus = cpos("d1", t) * 0.5 + gpos * 0.5 + Vector((0, 0, 0.2))
+    else:
+        u = (t - SHOT_F) / (40.0 - SHOT_F)
+        k = smooth(u)
+        pos = Vector((lerp(4.1, 4.5, k), lerp(-1.9, -3.1, k), lerp(0.22, 0.75, k * k)))
+        tgt = Vector((lerp(4.3, 4.5, k), 0.0, lerp(0.25, 0.38, k)))
+        lens = lerp(36, 31, k)
+        focus = Vector((4.5, 0, 0.25))
+    return pos, tgt, lens, focus
+
+def shot_id(t):
+    if t < SHOT_B: return 0
+    if t < SHOT_C: return 1
+    if t < SHOT_D: return 2
+    if t < SHOT_E: return 3
+    if t < SHOT_F: return 4
+    return 5 if t >= SHOT_F else 3
+
 def cam_shot(t):
+    if t >= SHOT_D:
+        return cam_shot2(t)
+    return cam_shot1(t)
+
+def cam_shot1(t):
     """returns (cam position, look target, lens, focus point)"""
     gp, ga, gl = glim_track.pos_at(t)
     mp, ma_, ml = mote_track.pos_at(t)
@@ -1441,33 +1643,36 @@ def set_world_and_lights(f, t):
 
 def wstate(t):
     k = smooth((t - T_SUN) / 2.6)
-    sun_e = lerp(0.0, 14.0, k)
+    sun_e = lerp(0.0, 14.0, k) + 5.0 * smooth((t - 32.0) / 3.0)
     moon_e = lerp(1.1, 0.45, k)
-    fog = lerp(0.018, 0.07, smooth((t - T_SUN) / 3.0))
-    ff = lerp(0.35, 1.4, smooth((t - 14.0) / 3.0))
+    fog = lerp(0.018, 0.07, smooth((t - T_SUN) / 3.0)) + 0.012 * smooth((t - 32.0) / 3.0)
+    ff = lerp(0.35, 1.4, smooth((t - 14.0) / 3.0)) + 1.4 * smooth((t - 32.0) / 3.0)
     expo = lerp(0.0, 0.2, k)
     return sun_e, moon_e, fog, ff, expo
 
 def write_all():
-    ts = [T(f) for f in range(1, TOTAL + 1)]
+    ts = [T(f) for f in range(FSTART, TOTAL + 1)]
     # antennae sims
     ant_g = simulate_antennae(glim_track, ts, glim_face)
     ant_m = simulate_antennae(mote_track, ts, mote_face)
+    CR = [(glim, glim_track, glim_face, ant_g, "glim"), (mote, mote_track, mote_face, ant_m, "mote")]
+    for nm_ in ("d1", "d2", "d3"):
+        ff_ = dim_face_fn(nm_)
+        CR.append((DIMS[nm_], DIM_TRACKS[nm_], ff_, simulate_antennae(DIM_TRACKS[nm_], ts, ff_), nm_))
     cam_pos_s = Smooth3((0, 0, 0), 14.0)
     cam_tgt_s = Smooth3((0, 0, 0), 12.0)
     last_shot = -1
     ff_hooked = []
-    for fi, f in enumerate(range(1, TOTAL + 1)):
+    for fi, f in enumerate(range(FSTART, TOTAL + 1)):
         t = T(f)
         # ---- crit loop
-        for crit, trk, face_fn, ant, name in ((glim, glim_track, glim_face, ant_g, "glim"),
-                                              (mote, mote_track, mote_face, ant_m, "mote")):
+        for crit, trk, face_fn, ant, name in CR:
             p, a, lean = trk.pos_at(t)
-            start = G_START if name == "glim" else M_START
+            start = {"glim": G_START, "mote": M_START}.get(name) or D_START[name]
             P = Vector((p.x + start[0], p.y + start[1], p.z))
             yaw = trk.yaw_fn(t)
             sc = crit.s
-            if name == "mote" and t < T_MOTE_APPEAR - 0.2:
+            if (name == "mote" and t < T_MOTE_APPEAR - 0.2) or (name.startswith("d") and t < 25.5):
                 sc_vis = 0.0001
             else:
                 sc_vis = 1.0
@@ -1508,6 +1713,8 @@ def write_all():
             else:
                 gp_, _, _ = glim_track.pos_at(t)
                 gz = Vector((gp_.x + G_START[0], gp_.y, gp_.z + 0.25))
+            if t >= 20.0 or name.startswith("d"):
+                gz = gaze_new(name, t, P)
             for si, sock in enumerate(crit.eye_pivots):
                 sgn = -1 if si == 0 else 1
                 pitch, ya = eye_dir(P, yaw, (sgn * 0.098, -0.168, 0.375), gz, sc)
@@ -1544,7 +1751,7 @@ def write_all():
                     seg.rotation_euler = (r_[i][0], r_[i][1], 0)
                     kf(seg, 'rotation_euler', f, 0)
             # glow
-            gv = glim_glow(t) if name == "glim" else mote_glow(t)
+            gv = glim_glow(t) if name == "glim" else (mote_glow(t) if name == "mote" else dim_glow_fn(name)(t))
             crit.belly_obj.color = (gv, 0, 0, 1); crit.belly_obj.keyframe_insert('color', frame=f)
             for bb in crit.bulbs:
                 bb.color = (gv, 0, 0, 1); bb.keyframe_insert('color', frame=f)
@@ -1559,14 +1766,14 @@ def write_all():
         moon_d.energy = moon_e; moon_d.keyframe_insert('energy', frame=f)
         vol.color = (fogd, 0, 0, 1); vol.keyframe_insert('color', frame=f)
         for (o, base, ph, sp) in ffs:
-            rise = smooth((t - 14.8) / 5.0) * 0.5
+            rise = smooth((t - 14.8) / 5.0) * 0.5 + smooth((t - 32.0) / 7.0) * 1.3
             o.location = (base.x + 0.35 * math.sin(t * sp + ph), base.y + 0.3 * math.cos(t * sp * 0.8 + ph * 1.7),
                           base.z + 0.18 * math.sin(t * sp * 1.3 + ph) + rise)
             o.keyframe_insert('location', frame=f)
             o.color = (ffs_, 0, 0, 1); o.keyframe_insert('color', frame=f)
         # ---- camera
         pos, tgt, lens, focus = cam_shot(t)
-        shot = 0 if t < SHOT_B else (1 if t < SHOT_C else 2)
+        shot = shot_id(t)
         if shot != last_shot:
             cam_pos_s.v = Vector(pos); cam_tgt_s.v = Vector(tgt); last_shot = shot
         pos = cam_pos_s.step(pos, 1 / FPS)
@@ -1582,20 +1789,25 @@ def write_all():
         cam_d.keyframe_insert('lens', frame=f)
         cam_d.dof.keyframe_insert('focus_distance', frame=f)
         cam_d.dof.keyframe_insert('aperture_fstop', frame=f)
-    # spark that flies from Mote's bulb to Glim's belly
+    # sparks: Mote -> Glim, then Glim -> d1 -> d2 -> d3
     spark = uv_sphere("spark", (0.022, 0.022, 0.022), 16, 8)
     spark.data.materials.append(MAT_FIREFLY)
-    for f in range(1, TOTAL + 1):
+    SEG = [(T_SPARK, T_RELIGHT, "mote", "glim"), (29.0, 29.6, "glim", "d1"), (30.4, 31.0, "d1", "d2"), (31.8, 32.4, "d2", "d3")]
+    SC_ = {"glim": 1.0, "mote": 0.52, "d1": 0.86, "d2": 0.72, "d3": 0.58}
+    for f in range(FSTART, TOTAL + 1):
         t = T(f)
-        if T_SPARK <= t <= T_RELIGHT:
-            u = (t - T_SPARK) / (T_RELIGHT - T_SPARK)
-            u = smooth(u)
-            mp_, _, _ = mote_track.pos_at(t)
-            a_ = Vector((mp_.x + M_START[0] + 0.07, mp_.y + M_START[1], 0.34))
-            gp_, _, _ = glim_track.pos_at(t)
-            b_ = Vector((gp_.x + G_START[0] - 0.22, gp_.y, 0.20))
-            c_ = a_.lerp(b_, u) + Vector((0, 0, 0.12 * math.sin(math.pi * u)))
-            spark.location = c_
+        hit = None
+        for (ta, tb, src, dst) in SEG:
+            if ta <= t <= tb:
+                hit = (ta, tb, src, dst)
+        if hit:
+            ta, tb, src, dst = hit
+            u = smooth((t - ta) / (tb - ta))
+            pa = cpos(src, t); pb = cpos(dst, t)
+            sgnx = 1.0 if pb.x > pa.x else -1.0
+            a_ = pa + Vector((sgnx * 0.07 * SC_[src], 0, 0.62 * SC_[src]))
+            b_ = pb + Vector((-sgnx * 0.22 * SC_[dst], 0, 0.15 * SC_[dst]))
+            spark.location = a_.lerp(b_, u) + Vector((0, 0, 0.12 * math.sin(math.pi * u)))
             spark.scale = (1, 1, 1)
         else:
             spark.location = (0, -50, 0)

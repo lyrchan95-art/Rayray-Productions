@@ -8,7 +8,7 @@ from scipy import signal
 from scipy.io import wavfile
 
 SR = 48000
-DUR = 20.0
+DUR = 40.2
 N = int(SR * DUR)
 rng = np.random.default_rng(5)
 
@@ -126,6 +126,18 @@ glim_hops = [(0.45, 0.70), (1.35, 0.70), (2.65, 0.68), (3.30, 0.60), (3.85, 0.58
              (13.35, 0.50), (16.10, 0.66), (16.90, 0.62), (17.65, 0.60)]
 mote_hops = [(12.35, 0.50), (12.95, 0.48), (13.50, 0.48), (14.00, 0.48), (14.50, 0.52),
              (16.15, 0.60), (16.95, 0.58), (17.75, 0.56)]
+for _i in range(7):
+    glim_hops.append((21.0 + 0.8 * _i, 0.60)); mote_hops.append((21.15 + 0.8 * _i, 0.52))
+glim_hops.append((27.4, 0.62)); mote_hops.append((27.5, 0.55))
+for _i in range(7):
+    glim_hops.append((33.3 + 0.8 * _i, 0.62)); mote_hops.append((33.45 + 0.8 * _i, 0.56))
+D_TR = {"d1": 29.6, "d2": 31.0, "d3": 32.4}
+dim_hops = {}
+for _nm, _sc in (("d1", 0.86), ("d2", 0.72), ("d3", 0.58)):
+    h_ = [(D_TR[_nm] + 0.7, 0.55)]
+    for _i in range(7):
+        h_.append((33.55 + 0.8 * _i + (0.07 * 2 if _nm == "d2" else 0) + (0.1 if _nm == "d3" else 0), 0.55))
+    dim_hops[_nm] = (h_, _sc)
 T_GLOW_OUT = 8.8
 T_SPARK, T_RELIGHT = 15.0, 15.55
 
@@ -134,7 +146,7 @@ wind = rng.standard_normal(N)
 wind = bp(wind, 120, 900, 2)
 lfo = 0.5 + 0.5 * np.sin(2 * np.pi * 0.11 * tvec(DUR) + 1.0) * np.sin(2 * np.pi * 0.047 * tvec(DUR))
 wind *= (0.25 + 0.75 * lfo)
-amb_gain = np.interp(tvec(DUR), [0, 6, 9, 11, 15, 20], [0.05, 0.06, 0.09, 0.05, 0.03, 0.02])
+amb_gain = np.interp(tvec(DUR), [0, 6, 9, 11, 15, 20, 26, 32, 40.2], [0.05, 0.06, 0.09, 0.05, 0.03, 0.02, 0.035, 0.02, 0.015])
 wind *= amb_gain
 put(SL, SR_, 0, wind, -0.2)
 wind2 = bp(rng.standard_normal(N), 200, 1400, 2) * (0.2 + 0.8 * np.roll(lfo, 20000)) * amb_gain * 0.8
@@ -149,7 +161,7 @@ cr_rng = np.random.default_rng(9)
 tcur = 0.2
 while tcur < DUR - 0.2:
     # crickets quiet down as tension peaks, return warmly
-    act = np.interp(tcur, [0, 5, 8.5, 11, 14, 17, 20], [0.7, 0.5, 0.15, 0.3, 0.8, 1.0, 0.9])
+    act = np.interp(tcur, [0, 5, 8.5, 11, 14, 17, 20, 26, 29, 32, 40.2], [0.7, 0.5, 0.15, 0.3, 0.8, 1.0, 0.9, 0.9, 0.5, 1.0, 1.0])
     if cr_rng.random() < act:
         cricket(tcur, cr_rng.choice([4300, 4650, 5100, 3900]), int(cr_rng.integers(2, 5)), 0.05,
                 0.012 * act, cr_rng.uniform(-0.8, 0.8))
@@ -248,6 +260,7 @@ for k in range(26):
         nm = ["C6", "E6", "G6", "A6", "D6", "B5"][int(tw.integers(0, 6))]
         put(ML, MR, tt, bell(midi(n(nm)), 1.6), tw.uniform(-0.9, 0.9), 0.05 + 0.03 * tw.random())
 
+# (part 2 scoring is inserted after the foley helpers)
 # ------------------------------------------------------------------ foley : hops (take-off 'pup', landing 'pat') + arm rustle
 def hop_sfx(t0, D, scale=1.0, pitch=1.0, pan=0.0, gain=1.0):
     # take-off boing
@@ -300,6 +313,77 @@ squeak(16.1, 800, 1300, 0.2, 0.12, 0.2)
 squeak(16.9, 850, 1400, 0.2, 0.12, 0.2)
 squeak(17.65, 900, 1500, 0.2, 0.12, 0.2)
 
+
+# ================================================================== PART 2 (20 .. 40 s)
+# ---- 20..26 walking together: warm, bouncy C-major pentatonic over soft bass
+put(ML, MR, 19.6, pad([midi(n("C3")), midi(n("G3")), midi(n("E4")), midi(n("C4"))], 6.8, 1.2, 1.5, 2600, level=0.34, wob=0.05), 0)
+walkL = ["C3", "G3", "A3", "G3", "C3", "G3", "A3"]
+walkM = ["E5", "G5", "A5", "G5", "E5", "D5", "G5"]
+for i in range(7):
+    put(ML, MR, 21.0 + 0.8 * i + 0.84 * 0.6, pluck(midi(n(walkL[i])), 1.0, 0.5), -0.2, 0.5)
+    put(ML, MR, 21.15 + 0.8 * i + 0.84 * 0.52, musicbox(midi(n(walkM[i])), 1.4), 0.25 - 0.05 * i, 0.38)
+squeak(20.55, 900, 1500, 0.18, 0.1, 0.2)
+squeak(20.75, 1700, 2300, 0.15, 0.08, -0.2)
+# ---- 26..29.6 the dim ones : minor, hushed, the sad lullaby returns
+put(ML, MR, 25.8, pad([midi(n("A2")), midi(n("E3")), midi(n("C4"))], 4.4, 1.0, 1.2, 1100, level=0.3, wob=0.1), 0)
+put(ML, MR, 26.2, strings_trem([midi(n("A3")), midi(n("E4"))], 3.2, 6.5, 0.1, 1.2, 0.8), 0)
+for nm, t0 in (("E5", 26.55), ("D5", 27.05), ("C5", 27.55), ("B4", 28.05), ("A4", 28.6)):
+    put(ML, MR, t0, musicbox(midi(n(nm)), 2.0), 0.1, 0.45)
+squeak(26.5, 600, 950, 0.2, 0.14, 0.0)         # Glim's small gasp
+squeak(28.2, 500, 650, 0.3, 0.07, 0.5)          # a dim one whimpers
+rustle(27.0, 0.5, 0.03, 2000, 6000, 0.5)
+# ---- the spark chain
+def spark_fx(ta, tb, f0, pan):
+    t = tvec(tb - ta + 0.05)
+    fr = f0 * 2 ** (t / (tb - ta) * 2.0)
+    ph = 2 * np.pi * np.cumsum(fr) / SR
+    x = (np.sin(ph) + 0.35 * np.sin(2 * ph)) * np.sin(np.pi * np.minimum(1, t / (tb - ta + 0.05))) ** 0.7
+    put(SL, SR_, ta, x, pan, 0.15)
+def relight_fx(tr, chord, pan, extra=()):
+    for i, nm in enumerate(chord):
+        put(ML, MR, tr + 0.04 + i * 0.07, pluck(midi(n(nm)), 2.0, 0.75), pan - 0.2 + 0.1 * i, 0.5)
+    put(ML, MR, tr, bell(midi(n(chord[-1])), 3.0), pan, 0.32)
+    squeak(tr + 0.3, 800, 1500, 0.3, 0.17, pan)
+spark_fx(29.0, 29.6, 650, 0.1)
+put(ML, MR, 29.55, pad([midi(n("F3")), midi(n("A3")), midi(n("C4")), midi(n("E4"))], 3.0, 0.15, 1.2, 3000, level=0.4, wob=0.05), 0)
+relight_fx(29.6, ["F4", "A4", "C5", "F5", "A5"], 0.2)
+spark_fx(30.4, 31.0, 750, 0.3)
+relight_fx(31.0, ["G4", "B4", "D5", "G5", "B5"], 0.4)
+put(ML, MR, 31.0, pad([midi(n("G3")), midi(n("B3")), midi(n("D4")), midi(n("G4"))], 2.0, 0.1, 0.8, 3200, level=0.35, wob=0.05), 0)
+spark_fx(31.8, 32.4, 850, 0.5)
+relight_fx(32.4, ["C5", "E5", "G5", "C6", "E6"], 0.6)
+# dim ones hop awake
+for nm, (hl, sc_) in dim_hops.items():
+    pan = {"d1": 0.35, "d2": 0.5, "d3": 0.65}[nm]
+    for (t0, D) in hl:
+        hop_sfx(t0, D, 0.7 * sc_ + 0.2, 1.0 + (1 - sc_) * 1.6, pan, 0.8)
+# ---- 32.4..40 finale: everything blooms
+put(ML, MR, 32.4, pad([midi(n("C3")), midi(n("G3")), midi(n("E4")), midi(n("G4")), midi(n("D5"))], 5.0, 0.4, 1.2, 3600, level=0.55, wob=0.06), 0)
+put(ML, MR, 32.4, pad([midi(n("C2")), midi(n("G2"))], 5.0, 0.4, 1.2, 600, level=0.35, wob=0), 0)
+put(ML, MR, 37.2, pad([midi(n("F3")), midi(n("A3")), midi(n("C4")), midi(n("F4")), midi(n("A4"))], 1.5, 0.3, 0.5, 3000, level=0.4, wob=0.04), 0)
+put(ML, MR, 38.4, pad([midi(n("C3")), midi(n("G3")), midi(n("E4")), midi(n("G4")), midi(n("C5")), midi(n("E5"))], 3.8, 0.35, 2.2, 3400, level=0.6, wob=0.05), 0)
+put(ML, MR, 38.4, pad([midi(n("C2")), midi(n("G2"))], 3.8, 0.35, 2.2, 600, level=0.38, wob=0), 0)
+harp = ["C4", "G4", "C5", "E5", "G5", "C6", "E6"]
+for k in range(3):
+    for i, nm in enumerate(harp):
+        put(ML, MR, 32.6 + 1.7 * k + i * 0.08, pluck(midi(n(nm)), 2.0, 0.75), -0.4 + i * 0.12, 0.34)
+theme = [("G5", 33.3), ("E5", 33.7), ("G5", 34.1), ("A5", 34.5), ("G5", 34.9), ("E5", 35.3), ("D5", 35.7), ("C5", 36.1),
+         ("G5", 36.5), ("A5", 36.9), ("C6", 37.3), ("B5", 37.7), ("G5", 38.1), ("E5", 38.5), ("C5", 39.0)]
+for nm, t0 in theme:
+    pan = np.interp(t0, [33, 39], [-0.3, 0.3])
+    put(ML, MR, t0, musicbox(midi(n(nm)), 1.8), pan, 0.5)
+    put(ML, MR, t0, pluck(midi(n(nm) - 12), 1.4, 0.5), pan, 0.24)
+put(ML, MR, 38.4, bell(midi(n("C6")), 3.2), 0.0, 0.32)
+put(ML, MR, 38.45, bell(midi(n("G6")), 3.0), 0.2, 0.2)
+for k in range(70):
+    tt = 32.6 + k * 0.1 + tw.uniform(0, 0.08)
+    if tt < 39.4:
+        nm = ["C6", "E6", "G6", "A6", "D6", "B5"][int(tw.integers(0, 6))]
+        put(ML, MR, tt, bell(midi(n(nm)), 1.6), tw.uniform(-0.9, 0.9), 0.04 + 0.025 * tw.random())
+for t0 in (33.2, 35.0, 36.7, 38.0):
+    squeak(t0, 800, 1500, 0.22, 0.12, tw.uniform(-0.3, 0.3))
+    squeak(t0 + 0.12, 1500, 2200, 0.18, 0.09, tw.uniform(-0.5, 0.5))
+
 # ------------------------------------------------------------------ reverb + mix
 def make_ir(d=2.4, decay=0.55, seed=3):
     r_ = np.random.default_rng(seed)
@@ -320,11 +404,11 @@ mixR = musicR * 0.8 + SR_ * 1.0 + swetR
 # gentle bus: HP at 30Hz, soft saturation limiter
 mixL = hp(mixL, 30, 2); mixR = hp(mixR, 30, 2)
 # duck music slightly during the dramatic dark beat (silence is part of the score)
-duck = np.interp(tvec(DUR), [0, 8.7, 8.82, 9.4, 11.4, 15.4, 15.5, 20], [1, 1, 0.55, 0.85, 1, 1, 1.15, 1.0])
+duck = np.interp(tvec(DUR), [0, 8.7, 8.82, 9.4, 11.4, 15.4, 15.5, 20, 40.2], [1, 1, 0.55, 0.85, 1, 1, 1.15, 1.0, 1.0])
 mixL *= duck; mixR *= duck
 # fade in/out
 fade = np.ones(N)
-fi = int(0.3 * SR); fo = int(1.2 * SR)
+fi = int(0.3 * SR); fo = int(1.8 * SR)
 fade[:fi] = np.linspace(0, 1, fi); fade[-fo:] = np.linspace(1, 0, fo) ** 1.4
 mixL *= fade; mixR *= fade
 peak = max(np.abs(mixL).max(), np.abs(mixR).max())
@@ -336,6 +420,12 @@ mixL = np.tanh(mixL * 1.15) / np.tanh(1.15); mixR = np.tanh(mixR * 1.15) / np.ta
 peak2 = max(np.abs(mixL).max(), np.abs(mixR).max())
 mixL *= 0.89 / peak2; mixR *= 0.89 / peak2
 out = np.stack([mixL, mixR], axis=1)
+cut_a = int(20.0 * SR); cut_b = int((20.0 + 2.0 / 24) * SR); xf = int(0.012 * SR)
+seg1 = out[:cut_a]; seg2 = out[cut_b:cut_b + int(20.0 * SR)]
+w_ = np.linspace(0, 1, xf)[:, None]
+seg1 = seg1.copy(); seg1[-xf:] = seg1[-xf:] * (1 - w_) + out[cut_a:cut_a + xf] * 0 + out[cut_b - xf:cut_b] * w_ * 0
+seg1[-xf:] = out[cut_a - xf:cut_a] * (1 - w_) + out[cut_b - xf:cut_b] * w_
+out = np.concatenate([seg1, seg2], axis=0)
 wavfile.write("/home/user/Rayray-Productions/glim_short/glim_mix.wav", SR, (out * 32767).astype(np.int16))
 rms = 20 * np.log10(np.sqrt(np.mean(out ** 2)) + 1e-9)
 print("peak %.3f  rms %.1f dBFS  len %.2fs" % (np.abs(out).max(), rms, len(out) / SR))
