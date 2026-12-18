@@ -227,49 +227,88 @@
  ],
  "subs": [
   {
-   "text": "Tomorrow, the plane.",
-   "s": 3.3333333333333335,
-   "e": 5.7
+   "text": "Last ride before the airport.",
+   "zh": "去機場之前，最後坐多一次。",
+   "pos": "bottom",
+   "s": 2.8,
+   "e": 5.233
   },
   {
-   "text": "I memorized this line.",
-   "s": 11.666666666666668,
-   "e": 15.066666666666668
+   "text": "Por Por and I took this line every Sunday.",
+   "zh": "以前每個星期日，婆婆都同我坐呢條線。",
+   "pos": "bottom",
+   "s": 11.3,
+   "e": 14.6
   },
   {
-   "text": "Grandma hummed this here.",
-   "s": 17.5,
-   "e": 20.9
+   "text": "The only thing of hers I could carry.",
+   "zh": "佢留低嘅嘢，我淨係帶得走呢一樣。",
+   "pos": "bottom",
+   "s": 18.483,
+   "e": 21.45
   },
   {
-   "text": "Nobody noticed.",
-   "s": 42.5,
-   "e": 45.9
+   "text": "No one else can hear her.",
+   "zh": "其他人聽唔到佢把聲。",
+   "pos": "bottom",
+   "s": 42.05,
+   "e": 44.217
   },
   {
-   "text": "It was always here.",
-   "s": 53.333333333333336,
-   "e": 56.733333333333334
+   "text": "She hummed this so the tunnels felt shorter.",
+   "zh": "佢以前會哼呢首歌，話咁樣隧道會短啲。",
+   "pos": "bottom",
+   "s": 52.55,
+   "e": 55.983
+  },
+  {
+   "text": "…Por Por?",
+   "zh": "……婆婆？",
+   "pos": "bottom",
+   "s": 71.35,
+   "e": 73.35
   },
   {
    "text": "She never let go first.",
-   "s": 79.16666666666667,
-   "e": 82.56666666666668
+   "zh": "佢從來都唔會先放手。",
+   "pos": "bottom",
+   "s": 78.55,
+   "e": 80.583
   },
   {
-   "text": "It was waiting for me.",
-   "s": 94.16666666666667,
-   "e": 97.56666666666668
+   "text": "She always waited for me.",
+   "zh": "佢一直都喺度等我。",
+   "pos": "bottom",
+   "s": 93.3,
+   "e": 95.467
   },
   {
-   "text": "If I get off, it's real.",
-   "s": 102.5,
-   "e": 105.9
+   "text": "Our stop.",
+   "zh": "我哋個站。",
+   "pos": "bottom",
+   "s": 97.8,
+   "e": 99.8
+  },
+  {
+   "text": "If I get off, it's really goodbye.",
+   "zh": "一落車，就真係要講再見。",
+   "pos": "bottom",
+   "s": 102.3,
+   "e": 105.067
   },
   {
    "text": "Some places come with you.",
-   "s": 140,
-   "e": 143.4
+   "zh": "有啲地方，會一直跟住你。",
+   "pos": "top",
+   "s": 139.8,
+   "e": 142.033
+  },
+  {
+   "text": "Bye, Por Por.",
+   "zh": "拜拜，婆婆。",
+   "pos": "bottom",
+   "s": 143.8,
+   "e": 145.8
   }
  ]
 }

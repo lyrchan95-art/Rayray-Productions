@@ -1,10 +1,11 @@
+// Renders garden-line.html (subtitles + title burned in by the page, Noto Sans / Noto Sans TC)
 // Renders garden-line.html (render mode, native 1920x1080) at 24 fps, 4x story speed, piping JPEGs into ffmpeg.
 // usage: node render.js out.mp4 [firstFrame] [lastFrame]
 const {chromium}=require('playwright');const {spawn}=require('child_process');const path=require('path');
 const out=process.argv[2],F0=+(process.argv[3]||0),F1=+(process.argv[4]||3599),FPS=24,TS=4;
 (async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1920,height:1080}});
  const errs=[];pg.on('pageerror',e=>errs.push(e.message));
- await pg.goto('file://'+path.resolve(__dirname,'../garden-line.html')+'?render');await pg.waitForTimeout(300);
+ await pg.goto('file://'+path.resolve(__dirname,'../garden-line.html')+'?render');await pg.evaluate(()=>window.__film.fontsReady);await pg.waitForTimeout(300);
  const ff=spawn('ffmpeg',['-y','-loglevel','error','-f','image2pipe','-framerate',String(FPS),'-c:v','mjpeg','-i','-','-c:v','libx264','-preset','medium','-crf','14','-pix_fmt','yuv420p',out],{stdio:['pipe','inherit','inherit']});
  const t0=Date.now();
  for(let k=F0;k<=F1;k++){const T=k/FPS*TS;
