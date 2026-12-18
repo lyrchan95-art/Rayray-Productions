@@ -1,0 +1,275 @@
+{
+ "frames": [
+  {
+   "id": 1,
+   "start": 0,
+   "dur": 5.5,
+   "type": "S pan",
+   "title": "Platform wide, doors closing"
+  },
+  {
+   "id": 2,
+   "start": 5.5,
+   "dur": 5.5,
+   "type": "S push",
+   "title": "MCU headphones, strap, suitcase"
+  },
+  {
+   "id": 3,
+   "start": 11,
+   "dur": 5.5,
+   "type": "S parallax",
+   "title": "Window reflection, tunnel streaks"
+  },
+  {
+   "id": 4,
+   "start": 16.5,
+   "dur": 5,
+   "type": "S",
+   "title": "Insert: phone, untitled song, thumb hovering"
+  },
+  {
+   "id": 5,
+   "start": 21.5,
+   "dur": 2.25,
+   "type": "V 2s",
+   "title": "Close: thumb presses play"
+  },
+  {
+   "id": 6,
+   "start": 23.75,
+   "dur": 2.5,
+   "type": "Sound",
+   "title": "Black beat: 2s silence, then one note"
+  },
+  {
+   "id": 7,
+   "start": 26.25,
+   "dur": 4.5,
+   "type": "S",
+   "title": "Macro: sprout curls up the pole"
+  },
+  {
+   "id": 8,
+   "start": 30.75,
+   "dur": 6,
+   "type": "S crossfade",
+   "title": "Wide G1: vines in ceiling corners"
+  },
+  {
+   "id": 9,
+   "start": 36.75,
+   "dur": 5,
+   "type": "S",
+   "title": "Ad panels become pressed-flower plates"
+  },
+  {
+   "id": 10,
+   "start": 41.75,
+   "dur": 5.5,
+   "type": "S",
+   "title": "Passengers turn to watercolor, frozen"
+  },
+  {
+   "id": 11,
+   "start": 47.25,
+   "dur": 5,
+   "type": "S slide",
+   "title": "Window: tunnel becomes dusk, petals"
+  },
+  {
+   "id": 12,
+   "start": 52.25,
+   "dur": 5.5,
+   "type": "S push",
+   "title": "Her face, mouth open, headphone glow"
+  },
+  {
+   "id": 13,
+   "start": 57.75,
+   "dur": 6,
+   "type": "V 4s",
+   "title": "Wide G4: full garden, light shafts"
+  },
+  {
+   "id": 14,
+   "start": 63.75,
+   "dur": 4,
+   "type": "S",
+   "title": "Ears and an eye through foliage"
+  },
+  {
+   "id": 15,
+   "start": 67.75,
+   "dur": 6,
+   "type": "V 3s",
+   "title": "HERO: fox on a moss seat, looking at her"
+  },
+  {
+   "id": 16,
+   "start": 73.75,
+   "dur": 4.5,
+   "type": "S",
+   "title": "Fox walks toward the next carriage, silhouette"
+  },
+  {
+   "id": 17,
+   "start": 78.25,
+   "dur": 5,
+   "type": "S",
+   "title": "Carriage 2: a child's hand in an older hand"
+  },
+  {
+   "id": 18,
+   "start": 83.25,
+   "dur": 5.5,
+   "type": "S parallax",
+   "title": "Carriage 3: blooms hold tiny memories"
+  },
+  {
+   "id": 19,
+   "start": 88.75,
+   "dur": 4.25,
+   "type": "S",
+   "title": "Carriage 4: petal rain on an umbrella"
+  },
+  {
+   "id": 20,
+   "start": 93,
+   "dur": 4.5,
+   "type": "V 2s",
+   "title": "Fox looks back over its shoulder"
+  },
+  {
+   "id": 21,
+   "start": 97.5,
+   "dur": 4.5,
+   "type": "S",
+   "title": "Station display: Tsim Sha Tsui 尖沙咀"
+  },
+  {
+   "id": 22,
+   "start": 102,
+   "dur": 5,
+   "type": "S",
+   "title": "Her hand on the door, trembling"
+  },
+  {
+   "id": 23,
+   "start": 107,
+   "dur": 4.5,
+   "type": "S",
+   "title": "Close: a petal on her cheek, cord swaying"
+  },
+  {
+   "id": 24,
+   "start": 111.5,
+   "dur": 6,
+   "type": "V 4s",
+   "title": "Doors open, the garden pours out"
+  },
+  {
+   "id": 25,
+   "start": 117.5,
+   "dur": 4.5,
+   "type": "S",
+   "title": "Fox sits at the threshold, tail curled"
+  },
+  {
+   "id": 26,
+   "start": 122,
+   "dur": 5.5,
+   "type": "S pan",
+   "title": "She steps out, the garden follows along the platform"
+  },
+  {
+   "id": 27,
+   "start": 127.5,
+   "dur": 3.5,
+   "type": "S",
+   "title": "Platform turns into the harbour promenade"
+  },
+  {
+   "id": 28,
+   "start": 131,
+   "dur": 4.5,
+   "type": "S push",
+   "title": "Skyline and ferry in watercolor wash"
+  },
+  {
+   "id": 29,
+   "start": 135.5,
+   "dur": 4,
+   "type": "S swell",
+   "title": "She lifts the headphones off, city sound returns"
+  },
+  {
+   "id": 30,
+   "start": 139.5,
+   "dur": 4,
+   "type": "V 3s",
+   "title": "Fox fades into petals, one last look"
+  },
+  {
+   "id": 31,
+   "start": 143.5,
+   "dur": 3,
+   "type": "S",
+   "title": "Close: she smiles, eyes wet"
+  },
+  {
+   "id": 32,
+   "start": 146.5,
+   "dur": 3.5,
+   "type": "S",
+   "title": "The empty train pulls away; one vine left on the pole"
+  }
+ ],
+ "subs": [
+  {
+   "text": "Tomorrow, the plane.",
+   "s": 3.3333333333333335,
+   "e": 5.7
+  },
+  {
+   "text": "I memorized this line.",
+   "s": 11.666666666666668,
+   "e": 15.066666666666668
+  },
+  {
+   "text": "Grandma hummed this here.",
+   "s": 17.5,
+   "e": 20.9
+  },
+  {
+   "text": "Nobody noticed.",
+   "s": 42.5,
+   "e": 45.9
+  },
+  {
+   "text": "It was always here.",
+   "s": 53.333333333333336,
+   "e": 56.733333333333334
+  },
+  {
+   "text": "She never let go first.",
+   "s": 79.16666666666667,
+   "e": 82.56666666666668
+  },
+  {
+   "text": "It was waiting for me.",
+   "s": 94.16666666666667,
+   "e": 97.56666666666668
+  },
+  {
+   "text": "If I get off, it's real.",
+   "s": 102.5,
+   "e": 105.9
+  },
+  {
+   "text": "Some places come with you.",
+   "s": 140,
+   "e": 143.4
+  }
+ ]
+}

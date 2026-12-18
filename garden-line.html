@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Garden Line: procedural animatic</title>
-<meta name="claude:search" content="A ten-minute watercolor-style animated short rendered live in the browser, about a girl whose train carriage turns into a garden while a fox leads her to her stop. Viewers play, scrub a scene-coded timeline and jump between 32 key frames, with subtitles and a synthesized music-box score. Includes a shot HUD and a continuity reference sheet. Also an animatic, storyboard previs or motion storyboard.">
+<meta name="claude:search" content="A two-and-a-half-minute watercolor-style animated short (a ten-minute storyboard played at 4x) rendered live in the browser, about a girl whose train carriage turns into a garden while a fox leads her to her stop. Viewers play, scrub a scene-coded timeline and jump between 32 key frames, with subtitles and a synthesized music-box score and sound effects. Includes a shot HUD and a continuity reference sheet. Also an animatic, storyboard previs or motion storyboard.">
 
 <style>
 :root{--bg:#0e1116;--fg:#ece5d6;--dim:#8a909a;--accent:#f5c518;--line:#2a313c}
@@ -35,29 +35,30 @@ kbd{font:11px ui-monospace,monospace;border:1px solid var(--line);border-radius:
 <body>
 <div id="stage" class="w">
   <canvas id="cv" aria-label="Garden Line animatic"></canvas>
-  <button id="start"><h1>Garden Line</h1><p>A procedural animatic in 32 key frames, 10:00</p><span class="play">▶ Play with sound</span></button>
+  <button id="start"><h1>Garden Line</h1><p>A procedural animatic in 32 key frames, 2:30 at 4×</p><span class="play">▶ Play with sound</span></button>
 </div>
 <div id="bar" class="w">
   <button id="pp" aria-label="Play or pause">▶</button>
-  <span id="time">00:00 / 10:00</span>
+  <span id="time">00:00 / 02:30</span>
   <div id="tl" aria-label="Timeline"></div>
-  <select id="spd" aria-label="Speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="10">10×</option></select>
+  <select id="spd" aria-label="Speed"><option value="4" selected>4× film (2:30)</option><option value="1">1× review (10:00)</option><option value="10">10× scrub</option></select>
   <button id="hud" aria-pressed="true" title="Shot HUD (H)">HUD</button>
   <button id="ref" aria-pressed="false" title="Continuity reference sheet (R)">Ref sheet</button>
   <button id="mute" aria-pressed="false" title="Mute (M)">Mute</button>
 </div>
 <div id="help" class="w">
   <span><kbd>Space</kbd> play · <kbd>←</kbd><kbd>→</kbd> key frame · <kbd>1</kbd>–<kbd>5</kbd> scene · <kbd>H</kbd> HUD · <kbd>R</kbd> ref sheet · <kbd>M</kbd> mute</span>
-  <span>Yellow ticks = video clips (V). Sound plays at 1× only.</span>
+  <span>Yellow ticks = video clips (V). Score plays at 4× (film) and 1× (review).</span>
 </div>
 <script>
 (()=>{
 'use strict';
 /* ============================================================ core */
-const W=1600,H=900,XF=1.2;
-const cv=document.getElementById('cv');cv.width=W;cv.height=H;
+const W=1600,H=900,Q=new URLSearchParams(location.search),RENDER=Q.has('render'),RS=RENDER?1.2:1,XFR=.9;
+let TS=4,ST=0;
+const cv=document.getElementById('cv');cv.width=W*RS;cv.height=H*RS;
 const c=cv.getContext('2d');
-const mk=()=>{const k=document.createElement('canvas');k.width=W;k.height=H;return k};
+const mk=()=>{const k=document.createElement('canvas');k.width=W*RS;k.height=H*RS;return k};
 const buf=mk(),bc=buf.getContext('2d');
 const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v;
 const lerp=(a,b,t)=>a+(b-a)*t;
@@ -321,9 +322,9 @@ const FR=[];let acc=0;
 function F(id,dur,type,title,sub,g,draw,o={}){FR.push({id,start:acc,dur,type,title,sub,g,draw,...o});acc+=dur}
 const lift=(p,a,b)=>ss(a,b,p);
 // ---- Scene 1
-F(1,22,'S pan','Platform wide, doors closing','Tomorrow, the plane.','G0',(c,p,t,T)=>{const P=palAt(T);c.translate(-(p-.5)*140,0);c.translate(W/2,H/2);c.scale(1.08,1.08);c.translate(-W/2,-H/2);platform(c,{pal:P,T,doors:ss(.45,.85,p),crowd:true,fg:true})});
-F(2,22,'S push','MCU headphones, strap, suitcase','','G0',(c,p,t,T)=>{cam(c,lerp(880,893,p),lerp(560,520,p),lerp(1.5,2.3,sm(p)));drawWorld(c,{G:0,pal:palAt(T),T,pass:1})});
-F(3,22,'S parallax','Window reflection, tunnel streaks','I memorized this line.','G0',(c,p,t,T)=>{const P=palAt(T);fill(c,hx('#06080c'));
+F(1,22,'S pan','Platform wide, doors closing','Tomorrow, the plane.','G0',(c,p,t,T)=>{const P=palAt(ST);c.translate(-(p-.5)*140,0);c.translate(W/2,H/2);c.scale(1.08,1.08);c.translate(-W/2,-H/2);platform(c,{pal:P,T,doors:ss(.45,.85,p),crowd:true,fg:true})},{subAt:2.8});
+F(2,22,'S push','MCU headphones, strap, suitcase','','G0',(c,p,t,T)=>{cam(c,lerp(880,893,p),lerp(560,520,p),lerp(1.5,2.3,sm(p)));drawWorld(c,{G:0,pal:palAt(ST),T,pass:1})});
+F(3,22,'S parallax','Window reflection, tunnel streaks','I memorized this line.','G0',(c,p,t,T)=>{const P=palAt(ST);fill(c,hx('#06080c'));
  for(let L=0;L<2;L++)for(let k=0;k<18;k++){const sp=(L?2400:1100)*(.6+hash(k)*.8),x=W+300-((hash(k+L*30)*4000+T*sp)%(W+800)),y=hash(k*3+L)*H;c.strokeStyle=css(P.light,(L?.35:.18)*(.4+hash(k+5)));c.lineWidth=L?3:1.5;c.beginPath();c.moveTo(x,y);c.lineTo(x+(L?260:140),y);c.stroke()}
  c.save();c.globalAlpha=.34;profile(c,760+(p-.5)*40,470,2.2,{pal:P,T,skin:[150,170,205],glow:0});c.restore();
  glow(c,760+(p-.5)*40-26,470,180,[255,200,90],.25);
@@ -350,11 +351,11 @@ function phoneShot(c,P,T,press){
  const bx=834,by=690,hx0=900,hy0=610,k=ss(0,.5,press),tx=lerp(hx0,bx,k),ty=lerp(hy0,by,k)+Math.sin(T*2)*4*(1-k);
  c.strokeStyle=css(mixc(s,P.light,.1));c.lineCap='round';c.lineWidth=74;c.beginPath();c.moveTo(1320,1000);c.quadraticCurveTo(1060,820,tx+24,ty+20);c.stroke();
  c.fillStyle='rgba(255,230,220,.55)';c.beginPath();c.ellipse(tx+10,ty+4,16,22,-.9,0,TAU);c.fill()}
-F(4,20,'S','Insert: phone, untitled song, thumb hovering','Grandma hummed this here.','G0',(c,p,t,T)=>phoneShot(c,palAt(T),T,0));
-F(5,13,'V 2s','Close: thumb presses play','','G0',(c,p,t,T)=>{c.translate(W/2,H/2);c.scale(1+p*.12,1+p*.12);c.translate(-W/2,-H/2);phoneShot(c,palAt(T),T,ss(.15,.7,p))});
-F(6,6,'Sound','Black beat: 2s silence, then one note','','G0',(c,p,t)=>{fill(c,[0,0,0]);const a=ss(2,2.4,t)*(1-ss(3.4,6,t));if(a>0)glow(c,W/2,H/2,140,[255,214,140],.35*a)},{cut:true});
+F(4,20,'S','Insert: phone, untitled song, thumb hovering','Grandma hummed this here.','G0',(c,p,t,T)=>phoneShot(c,palAt(ST),T,0));
+F(5,9,'V 2s','Close: thumb presses play','','G0',(c,p,t,T)=>{c.translate(W/2,H/2);c.scale(1+p*.12,1+p*.12);c.translate(-W/2,-H/2);phoneShot(c,palAt(ST),T,ss(.15,.7,p))});
+F(6,10,'Sound','Black beat: 2s silence, then one note','','G0',(c,p,t)=>{fill(c,[0,0,0]);const a=ss(.8,.83,p)*(1-.5*ss(.88,1,p));if(a>0)glow(c,W/2,H/2,140,[255,214,140],.35*a)},{cut:true});
 // ---- Scene 2
-F(7,18,'S','Macro: sprout curls up the pole','','G0→G1',(c,p,t,T)=>{const P=palAt(T);c.fillStyle=vgrad(c,0,H,[[0,mixc(PAL[0].wall,P.wall,p)],[1,mixc(PAL[0].floor,P.floor,p)]]);c.fillRect(0,0,W,H);
+F(7,18,'S','Macro: sprout curls up the pole','','G0→G1',(c,p,t,T)=>{const P=palAt(ST);c.fillStyle=vgrad(c,0,H,[[0,mixc(PAL[0].wall,P.wall,p)],[1,mixc(PAL[0].floor,P.floor,p)]]);c.fillRect(0,0,W,H);
  bokeh(c,18,T,[P.light,mixc(P.light,P.leaf,.5),P.bloom],21,70,190,.22);
  const N=90,len=ss(.05,.95,p)*N,pt=i=>{const a=i*.16;return[800+Math.sin(a)*128,960-i*10.5,Math.cos(a)]};
  const seg=front=>{c.lineCap='round';for(let i=0;i<Math.floor(len);i++){const a=pt(i),b=pt(i+1);if((a[2]>0)!==front)continue;c.strokeStyle=css(front?mixc(P.leaf,[120,180,90],.25):mixc(P.leaf,P.ink,.35));c.lineWidth=lerp(16,6,i/N);c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke()}};
@@ -363,23 +364,23 @@ F(7,18,'S','Macro: sprout curls up the pole','','G0→G1',(c,p,t,T)=>{const P=pa
  seg(true);
  for(let i=10;i<len-4;i+=13){const a=pt(i),gr=clamp((len-i)/18);leaf(c,a[0],a[1],(a[2]>0?-.6:Math.PI+.6)+Math.sin(T+i)*.08,58*gr,mixc(P.leaf,[140,190,100],hash(i)*.4))}
  if(len>2){const a=pt(len);c.strokeStyle=css(mixc(P.leaf,[150,200,110],.3));c.lineWidth=4;c.beginPath();for(let k=0;k<=24;k++){const r=26*(1-k/24),an=k*.45;c.lineTo(a[0]+Math.cos(an)*r,a[1]-14+Math.sin(an)*r)}c.stroke()}});
-F(8,24,'S crossfade','Wide G1: vines in ceiling corners','','G1',(c,p,t,T)=>{cam(c,800+Math.sin(T*.05)*20,450,1.02+p*.04);drawWorld(c,{G:lerp(.2,1.3,p),pal:palAt(T),T,pass:1})});
-F(9,20,'S','Ad panels become pressed-flower plates','','G1→G2',(c,p,t,T)=>{cam(c,lerp(280,1000,sm(p)),205,2.3);drawWorld(c,{G:lerp(1.2,2.15,p),pal:palAt(T),T,pass:1})});
-F(10,22,'S','Passengers turn to watercolor, frozen','Nobody noticed.','G2',(c,p,t,T)=>{cam(c,760,520,1.25);drawWorld(c,{G:lerp(2,2.5,p),pal:palAt(T),T,pass:1,wc:ss(.05,.6,p),freeze:p>.3})});
-F(11,20,'S slide','Window: tunnel becomes dusk, petals','','G2',(c,p,t,T)=>{cam(c,555,368,2.9);drawWorld(c,{G:2.5,pal:palAt(T),T,pass:0,win:ss(.15,.85,p),glow:1})});
-F(12,22,'S push','Her face, mouth open, headphone glow','It was always here.','G3',(c,p,t,T)=>{const P=palAt(T);fill(c,mixc(P.wall,P.ink,.15));bokeh(c,22,T,[P.light,P.bloom,mixc(P.leaf,P.light,.4)],31,50,160,.35);
+F(8,24,'S crossfade','Wide G1: vines in ceiling corners','','G1',(c,p,t,T)=>{cam(c,800+Math.sin(T*.05)*20,450,1.02+p*.04);drawWorld(c,{G:lerp(.2,1.3,p),pal:palAt(ST),T,pass:1})});
+F(9,20,'S','Ad panels become pressed-flower plates','','G1→G2',(c,p,t,T)=>{cam(c,lerp(280,1000,sm(p)),205,2.3);drawWorld(c,{G:lerp(1.2,2.15,p),pal:palAt(ST),T,pass:1})});
+F(10,22,'S','Passengers turn to watercolor, frozen','Nobody noticed.','G2',(c,p,t,T)=>{cam(c,760,520,1.25);drawWorld(c,{G:lerp(2,2.5,p),pal:palAt(ST),T,pass:1,wc:ss(.05,.6,p),freeze:p>.3})});
+F(11,20,'S slide','Window: tunnel becomes dusk, petals','','G2',(c,p,t,T)=>{cam(c,555,368,2.9);drawWorld(c,{G:2.5,pal:palAt(ST),T,pass:0,win:ss(.15,.85,p),glow:1})});
+F(12,22,'S push','Her face, mouth open, headphone glow','It was always here.','G3',(c,p,t,T)=>{const P=palAt(ST);fill(c,mixc(P.wall,P.ink,.15));bokeh(c,22,T,[P.light,P.bloom,mixc(P.leaf,P.light,.4)],31,50,160,.35);
  c.translate(W/2,H/2);c.scale(1+p*.1,1+p*.1);c.translate(-W/2,-H/2);profile(c,760,470,2.4,{pal:P,T,mouth:.6,glow:1});
  for(let i=0;i<7;i++)leaf(c,hash(i+80)*W,H-60+hash(i)*120,-1.4+hash(i+1),180+hash(i+2)*120,mixc(P.leaf,P.ink,.4),.65);petals(c,14,T,0,0,W,H,P.bloom,26,5,9)});
-F(13,24,'V 4s','Wide G4: full garden, light shafts','','G3→G4',(c,p,t,T)=>{cam(c,800+Math.sin(T*.07)*30,lerp(470,430,p),1.04+p*.05);drawWorld(c,{G:lerp(2.6,4,sm(p)),pal:palAt(T),T,pass:1-ss(0,.5,p),wc:1,freeze:true,shaft:ss(.2,.8,p),petals:Math.round(30*p),glow:1})});
+F(13,24,'V 4s','Wide G4: full garden, light shafts','','G3→G4',(c,p,t,T)=>{cam(c,800+Math.sin(T*.07)*30,lerp(470,430,p),1.04+p*.05);drawWorld(c,{G:lerp(2.6,4,sm(p)),pal:palAt(ST),T,pass:1-ss(0,.5,p),wc:1,freeze:true,shaft:ss(.2,.8,p),petals:Math.round(30*p),glow:1})});
 // ---- Scene 3
-F(14,16,'S','Ears and an eye through foliage','','G4',(c,p,t,T)=>{const P=palAt(T);fill(c,mixc(P.wallD,P.ink,.35));bokeh(c,12,T,[P.light,P.bloom],41,80,200,.25);
+F(14,16,'S','Ears and an eye through foliage','','G4',(c,p,t,T)=>{const P=palAt(ST);fill(c,mixc(P.wallD,P.ink,.35));bokeh(c,12,T,[P.light,P.bloom],41,80,200,.25);
  for(let i=0;i<9;i++)leaf(c,hash(i+90)*W,300+hash(i+91)*500,hash(i+92)*TAU,240+hash(i)*120,mixc(P.leaf,P.ink,.45),.9);
  c.save();c.translate(820+(p-.5)*-30,440);c.scale(2.6,2.6);foxFace(c,{T,blink:((t%4)<.15)?1:0});c.restore();
  for(let i=0;i<8;i++){const sw=Math.sin(T*.9+i)*.05;leaf(c,(i%2?560:1080)+(hash(i+60)-.5)*500+(p-.5)*(80+i*20),560+hash(i+61)*300,(i%2?-.4:Math.PI+.4)+sw+(hash(i+62)-.5),300+hash(i+63)*140,mixc(P.leaf,[30,60,30],hash(i)*.4),.97)}
  leaf(c,1120+(p-.5)*60,420,Math.PI+.1+Math.sin(T*.8)*.03,260,mixc(P.leaf,[50,80,40],.2),.98)});
-F(15,24,'V 3s','HERO: fox on a moss seat, looking at her','','G4',(c,p,t,T)=>{cam(c,520,438,lerp(2.25,2.45,p));drawWorld(c,{G:4,pal:palAt(T),T,pass:0,girl:false,shaft:1,petals:16,fox:c=>foxFront(c,520,524,1.15,{T,tilt:Math.sin(T*.6)*.08,blink:((t%4.3)<.14)?1:0,wag:.6})})});
-F(16,18,'S','Fox walks toward the next carriage, silhouette','','G4',(c,p,t,T)=>{const P=palAt(T);cam(c,1230,620,1.6);drawWorld(c,{G:4,pal:P,T,pass:0,girl:false,gang:1,shaft:.8,petals:10,fox:c=>foxSide(c,lerp(1090,1400,p),845,.9,{T,walk:t*1.2,sil:mixc(P.ink,[0,0,0],.2)})})});
-F(17,20,'S','Carriage 2: a child\'s hand in an older hand','She never let go first.','G4',(c,p,t,T)=>{const P=palAt(T);
+F(15,24,'V 3s','HERO: fox on a moss seat, looking at her','','G4',(c,p,t,T)=>{cam(c,520,438,lerp(2.25,2.45,p));drawWorld(c,{G:4,pal:palAt(ST),T,pass:0,girl:false,shaft:1,petals:16,fox:c=>foxFront(c,520,524,1.15,{T,tilt:Math.sin(T*.6)*.08,blink:((t%4.3)<.14)?1:0,wag:.6})})});
+F(16,18,'S','Fox walks toward the next carriage, silhouette','','G4',(c,p,t,T)=>{const P=palAt(ST);cam(c,1230,620,1.6);drawWorld(c,{G:4,pal:P,T,pass:0,girl:false,gang:1,shaft:.8,petals:10,fox:c=>foxSide(c,lerp(1090,1400,p),845,.9,{T,walk:t*1.2,sil:mixc(P.ink,[0,0,0],.2)})})});
+F(17,20,'S','Carriage 2: a child\'s hand in an older hand','She never let go first.','G4',(c,p,t,T)=>{const P=palAt(ST);
  const g=c.createRadialGradient(800,450,50,800,450,950);g.addColorStop(0,css(mixc(P.light,P.wall,.35)));g.addColorStop(1,css(mixc(P.wallD,P.ink,.45)));c.fillStyle=g;c.fillRect(0,0,W,H);
  bokeh(c,16,T,[P.light,P.bloom,mixc(P.leaf,P.light,.3)],51,60,170,.3);
  c.translate(0,Math.sin(T*.9)*5);c.lineCap='round';const old=hx('#cfa486'),kid=hx('#efc8a8');
@@ -403,12 +404,12 @@ function bloomMini(c,x,y,r,mini,P,T){c.save();c.translate(x,y);
  if(mini==='tram'){c.fillStyle='#e7d7b0';c.fillRect(-100,-100,200,200);c.strokeStyle='#555';c.lineWidth=2;c.beginPath();c.moveTo(-100,-70);c.lineTo(100,-74);c.stroke();const sx=Math.sin(T*.5)*10;c.fillStyle='#3f7a55';rrect(c,-62+sx,-40,124,96,10);c.fill();c.fillStyle='#f4e2a0';for(let row=0;row<2;row++)for(let k=0;k<4;k++)c.fillRect(-52+sx+k*28,-30+row*40,20,22);c.strokeStyle='#333';c.lineWidth=3;c.beginPath();c.moveTo(sx,-40);c.lineTo(sx+10,-72);c.stroke();c.fillStyle='#555';c.fillRect(-100,58,200,6)}
  if(mini==='laundry'){c.fillStyle='#d9c4a0';c.fillRect(-100,-100,200,200);c.fillStyle='#a8957a';for(let i=0;i<3;i++)for(let k=0;k<3;k++)c.fillRect(-80+k*60,-80+i*60,34,34);c.strokeStyle='#8a6a3a';c.lineWidth=5;c.beginPath();c.moveTo(-100,-20);c.lineTo(100,-40);c.stroke();['#c0463e','#4a6fa5','#f6f1e6','#e0a030'].forEach((col,k)=>{const lx=-70+k*44,ly=-26-k*2,sw=Math.sin(T*1.2+k)*.08;c.save();c.translate(lx,ly);c.rotate(sw);c.fillStyle=col;c.beginPath();c.moveTo(-14,0);c.lineTo(14,0);c.lineTo(18,40);c.lineTo(-18,40);c.fill();c.restore()})}
  c.restore();c.strokeStyle='rgba(220,170,80,.8)';c.lineWidth=4;c.beginPath();c.arc(0,0,R,0,TAU);c.stroke();c.restore()}
-F(18,22,'S parallax','Carriage 3: blooms hold tiny memories','','G4',(c,p,t,T)=>{const P=palAt(T);c.fillStyle=vgrad(c,0,H,[[0,mixc(P.ceil,P.wall,.4)],[1,mixc(P.wallD,P.ink,.3)]]);c.fillRect(0,0,W,H);bokeh(c,14,T,[P.light,P.bloom],61,80,200,.25);
+F(18,22,'S parallax','Carriage 3: blooms hold tiny memories','','G4',(c,p,t,T)=>{const P=palAt(ST);c.fillStyle=vgrad(c,0,H,[[0,mixc(P.ceil,P.wall,.4)],[1,mixc(P.wallD,P.ink,.3)]]);c.fillRect(0,0,W,H);bokeh(c,14,T,[P.light,P.bloom],61,80,200,.25);
  for(let i=0;i<10;i++)leaf(c,hash(i+100)*W+(.5-p)*60,hash(i+101)*H,hash(i+102)*TAU,140+hash(i)*80,mixc(P.leaf,P.ink,.3),.7);
  [{x:420,y:330,r:170,d:.5,m:'tart'},{x:1290,y:320,r:180,d:.65,m:'laundry'},{x:850,y:560,r:230,d:.85,m:'tram'}].forEach(b=>{const ox=(.5-p)*360*b.d;
   c.strokeStyle=css(mixc(P.leaf,P.ink,.2));c.lineWidth=10;c.beginPath();c.moveTo(b.x+ox,b.y+b.r*.6);c.quadraticCurveTo(b.x+ox+40,b.y+b.r+120,b.x+ox-20,H+40);c.stroke();bloomMini(c,b.x+ox,b.y,b.r,b.m,P,T)});
  for(let i=0;i<5;i++)leaf(c,(i%2?-40:W+40)+(.5-p)*500,200+i*160,i%2?-.2:Math.PI+.2,320,mixc(P.leaf,[30,50,25],.4),.9);petals(c,16,T,0,0,W,H,P.bloom,24,9,8)});
-F(19,17,'S','Carriage 4: petal rain on an umbrella','','G4',(c,p,t,T)=>{const P=palAt(T);c.fillStyle=vgrad(c,0,H,[[0,mixc(P.wall,PAL[3].wall,.3)],[1,mixc(P.wallD,P.ink,.4)]]);c.fillRect(0,0,W,H);
+F(19,17,'S','Carriage 4: petal rain on an umbrella','','G4',(c,p,t,T)=>{const P=palAt(ST);c.fillStyle=vgrad(c,0,H,[[0,mixc(P.wall,PAL[3].wall,.3)],[1,mixc(P.wallD,P.ink,.4)]]);c.fillRect(0,0,W,H);
  bokeh(c,10,T,[P.light,P.bloom],71,90,220,.2);petals(c,40,T,0,-40,W,H+80,P.bloom,70,13,10);
  const ux=800,uy=430;c.strokeStyle='#3a2c22';c.lineWidth=10;c.lineCap='round';c.beginPath();c.moveTo(ux,uy-180);c.lineTo(ux,800);c.arc(ux+28,800,28,Math.PI,0,true);c.stroke();
  c.fillStyle='#9e4a4f';c.beginPath();c.moveTo(ux-340,uy);for(let k=0;k<=8;k++){const x0=ux-340+k*85;c.quadraticCurveTo(x0+42,uy+26,x0+85,uy)}c.lineTo(ux+340,uy);c.ellipse(ux,uy,340,190,0,0,Math.PI,true);c.fill();
@@ -416,9 +417,9 @@ F(19,17,'S','Carriage 4: petal rain on an umbrella','','G4',(c,p,t,T)=>{const P=
  glow(c,ux-100,uy-120,200,[255,220,200],.18);
  const n=Math.floor(p*30);for(let k=0;k<n;k++){const a=Math.PI+.25+hash(k+300)*(Math.PI-.5);const x=ux+Math.cos(a)*330,y=uy+Math.sin(a)*184+4;c.save();c.translate(x,y);c.rotate(hash(k)*3);c.fillStyle=css(mixc(P.bloom,[255,255,255],hash(k+1)*.4),.95);c.beginPath();c.ellipse(0,0,9,5,0,0,TAU);c.fill();c.restore()}
  petals(c,22,T,0,-40,W,H+80,P.bloom,110,17,13)});
-F(20,18,'V 2s','Fox looks back over its shoulder','It was waiting for me.','G4',(c,p,t,T)=>{cam(c,1300,650,2);drawWorld(c,{G:4,pal:palAt(T),T,pass:0,girl:false,gang:1,shaft:1,petals:14,fox:c=>foxSide(c,1320,850,1.25,{T,walk:.2,walkAmt:.3,turn:ss(.2,.5,p),blink:((t%3.7)<.13)?1:0})})});
+F(20,18,'V 2s','Fox looks back over its shoulder','It was waiting for me.','G4',(c,p,t,T)=>{cam(c,1300,650,2);drawWorld(c,{G:4,pal:palAt(ST),T,pass:0,girl:false,gang:1,shaft:1,petals:14,fox:c=>foxSide(c,1320,850,1.25,{T,walk:.2,walkAmt:.3,turn:ss(.2,.5,p),blink:((t%3.7)<.13)?1:0})})});
 // ---- Scene 4
-F(21,18,'S','Station display: Tsim Sha Tsui 尖沙咀','','G4',(c,p,t,T)=>{const P=palAt(T);fill(c,mixc(P.wall,P.ink,.25));
+F(21,18,'S','Station display: Tsim Sha Tsui 尖沙咀','','G4',(c,p,t,T)=>{const P=palAt(ST);fill(c,mixc(P.wall,P.ink,.25));
  for(let i=0;i<9;i++)glow(c,hash(i+400)*W,hash(i+401)*H,300+hash(i)*200,i%2?P.bloom:[140,160,210],.25);
  c.fillStyle=css(mixc(CREAM,P.light,.4));rrect(c,260,240,1080,420,26);c.fill();c.strokeStyle=css(P.ink,.8);c.lineWidth=6;c.stroke();
  c.save();rrect(c,260,240,1080,420,26);c.clip();for(let i=0;i<7;i++)glow(c,300+hash(i+410)*1000,280+hash(i+411)*340,180,i%3?[190,160,220]:[230,170,190],.22);
@@ -428,7 +429,7 @@ F(21,18,'S','Station display: Tsim Sha Tsui 尖沙咀','','G4',(c,p,t,T)=>{const
  c.fillStyle=css(P.ink,.9);c.fillText('尖沙咀',800,520);
  c.font='italic 400 60px Georgia,"Times New Roman",serif';c.fillStyle=css(mixc(P.ink,[120,80,140],.4),.85);c.fillText('Tsim Sha Tsui',800,610);c.restore();
  petals(c,6,T,0,0,W,H,P.bloom,20,23,8)});
-F(22,20,'S','Her hand on the door, trembling','If I get off, it\'s real.','G4',(c,p,t,T)=>{const P=palAt(T);const g=c.createLinearGradient(0,0,W,0);g.addColorStop(0,css(mixc(P.wallD,P.ink,.3)));g.addColorStop(.5,css(mixc(P.wall,P.light,.2)));g.addColorStop(1,css(mixc(P.wallD,P.ink,.4)));c.fillStyle=g;c.fillRect(0,0,W,H);
+F(22,20,'S','Her hand on the door, trembling','If I get off, it\'s real.','G4',(c,p,t,T)=>{const P=palAt(ST);const g=c.createLinearGradient(0,0,W,0);g.addColorStop(0,css(mixc(P.wallD,P.ink,.3)));g.addColorStop(.5,css(mixc(P.wall,P.light,.2)));g.addColorStop(1,css(mixc(P.wallD,P.ink,.4)));c.fillStyle=g;c.fillRect(0,0,W,H);
  c.save();rrect(c,520,70,560,760,30);c.clip();c.fillStyle=vgrad(c,70,830,[[0,[60,64,100]],[1,[120,110,150]]]);c.fillRect(520,70,560,760);bokeh(c,14,T,[[255,210,150],[170,190,240],P.bloom],81,30,90,.5);
  for(let i=0;i<60;i++){const x=520+hash(i+500)*560,y=70+((hash(i+501)*760+T*(20+hash(i)*60))%760);c.fillStyle='rgba(230,240,255,.35)';c.beginPath();c.arc(x,y,2+hash(i+2)*3,0,TAU);c.fill()}
  c.strokeStyle='rgba(220,235,255,.25)';c.lineWidth=2;for(let i=0;i<10;i++){const x=540+hash(i+600)*520,y0=((T*40*(1+hash(i)))%900)-100;c.beginPath();c.moveTo(x,y0);c.lineTo(x+4,y0+120);c.stroke()}c.restore();
@@ -440,10 +441,10 @@ F(22,20,'S','Her hand on the door, trembling','If I get off, it\'s real.','G4',(
  c.lineWidth=34;c.beginPath();c.moveTo(905,620);c.lineTo(990,550);c.stroke();
  c.fillStyle='rgba(255,255,255,.25)';[[720,360],[795,320],[870,322],[935,380]].forEach(([x,y])=>{c.beginPath();c.ellipse(x,y+6,8,10,0,0,TAU);c.fill()});
  c.restore();glow(c,830,560,260,[170,190,255],.12)});
-F(23,18,'S','Close: a petal on her cheek, cord swaying','','G4',(c,p,t,T)=>{const P=palAt(T);fill(c,mixc(P.wall,P.ink,.3));bokeh(c,18,T,[[150,170,230],P.bloom,P.light],91,50,150,.35);
+F(23,18,'S','Close: a petal on her cheek, cord swaying','','G4',(c,p,t,T)=>{const P=palAt(ST);fill(c,mixc(P.wall,P.ink,.3));bokeh(c,18,T,[[150,170,230],P.bloom,P.light],91,50,150,.35);
  c.translate(W/2,H/2);c.scale(1.05+p*.05,1.05+p*.05);c.translate(-W/2,-H/2);profile(c,760,450,2.5,{pal:P,T,petal:true,cord:1.4,glow:.6});
  for(let i=0;i<30;i++){const x=hash(i+700)*W,y=((hash(i+701)*H+T*120)%H);c.strokeStyle='rgba(200,215,255,.18)';c.lineWidth=1.5;c.beginPath();c.moveTo(x,y);c.lineTo(x-6,y+40);c.stroke()}});
-F(24,24,'V 4s','Doors open, the garden pours out','','G4→G5',(c,p,t,T)=>{const P=palAt(T),op=ss(.05,.45,p);
+F(24,24,'V 4s','Doors open, the garden pours out','','G4→G5',(c,p,t,T)=>{const P=palAt(ST),op=ss(.05,.45,p);
  c.fillStyle=vgrad(c,0,H,[[0,hx('#cbb8e0')],[.6,hx('#f2d3b4')],[1,hx('#9c8aa8')]]);c.fillRect(0,0,W,H);glow(c,800,420,600,hx('#fff0d0'),.6);
  c.fillStyle='rgba(90,80,110,.35)';c.fillRect(0,700,W,200);c.fillStyle=css(YEL,.6);c.fillRect(0,720,W,10);
  c.fillStyle=css(mixc(P.wallD,P.ink,.3));c.fillRect(300-120*op,120,500,720);c.fillRect(800+120*op,120,500,720);
@@ -453,32 +454,34 @@ F(24,24,'V 4s','Doors open, the garden pours out','','G4→G5',(c,p,t,T)=>{const
  const em=ss(.15,.45,p),arr=[];for(let i=0;i<220;i++){const z=(hash(i+900)+t*.12*(.5+hash(i+901)))%1,a=hash(i+902)*TAU;arr.push([z,a,i])}arr.sort((a,b)=>a[0]-b[0]);
  for(const [z,a,i] of arr){const d=z*z*1150,x=800+Math.cos(a)*d*1.3,y=470+Math.sin(a)*d*.75+z*z*160,sz=5+z*70,al=em*clamp(z*6)*(1-ss(.85,1,z));if(al<=0)continue;c.save();c.globalAlpha=al;if(hash(i+903)>.45)leaf(c,x,y,a+T*.5,sz,mixc(P.leaf,[110,170,90],hash(i)*.5));else flower(c,x,y,sz*.5,mixc(P.bloom,[255,230,200],hash(i)*.4),T+i);c.restore()}
  for(let s=0;s<2;s++){const ex=s?1300+120*op:300-120*op;for(let k=0;k<14;k++)leaf(c,ex,140+k*50,(s?Math.PI:0)+Math.sin(T+k)*.2+(hash(k)-.5),60+hash(k+s)*50,mixc(P.leaf,P.ink,.2),.95)}});
-F(25,18,'S','Fox sits at the threshold, tail curled','','G5',(c,p,t,T)=>{const P=palAt(T);fill(c,mixc(P.ink,[0,0,0],.3));
+F(25,18,'S','Fox sits at the threshold, tail curled','','G5',(c,p,t,T)=>{const P=palAt(ST);fill(c,mixc(P.ink,[0,0,0],.3));
  c.fillStyle=vgrad(c,150,880,[[0,hx('#d6c3e8')],[.65,hx('#f3d8bd')],[1,hx('#a796b4')]]);c.fillRect(450,150,700,730);glow(c,800,450,420,hx('#fff2da'),.5);
  c.fillStyle='rgba(80,70,100,.4)';c.fillRect(450,700,700,180);c.fillStyle=css(YEL,.55);c.fillRect(450,716,700,9);
  c.strokeStyle=css(mixc(P.wallD,P.ink,.2));c.lineWidth=26;c.strokeRect(450,150,700,730);
  for(let k=0;k<40;k++){const sd=k%2,x=sd?1170+hash(k)*420:430-hash(k)*420,y=hash(k+1)*H;leaf(c,x,y,hash(k+2)*TAU+Math.sin(T*.7+k)*.08,70+hash(k+3)*90,mixc(P.leaf,P.ink,.35+hash(k)*.3),.95);if(hash(k+4)>.6)flower(c,x,y,22,P.bloom,k)}
  foxFront(c,800,838,1.5,{T,wag:.3,blink:((t%5)<.15)?1:0,tilt:Math.sin(T*.5)*.05});petals(c,14,T,450,150,700,730,P.bloom,26,27,8)});
-F(26,22,'S pan','She steps out, the garden follows along the platform','','G5',(c,p,t,T)=>{const P=palAt(T);c.translate(-(p-.5)*180,0);c.translate(W/2,H/2);c.scale(1.08,1.08);c.translate(-W/2,-H/2);
+F(26,22,'S pan','She steps out, the garden follows along the platform','','G5',(c,p,t,T)=>{const P=palAt(ST);c.translate(-(p-.5)*180,0);c.translate(W/2,H/2);c.scale(1.08,1.08);c.translate(-W/2,-H/2);
  platform(c,{pal:P,T,doors:0,garden:1,floorGarden:ss(0,.9,p)});girl(c,lerp(905,1300,ss(.1,.9,p)),880,.82,{pal:P,T,suitcase:false,glow:.8,sway:1});petals(c,30,T,-200,0,W+400,H,P.bloom,40,29,8)});
 // ---- Scene 5
-F(27,14,'S','Platform turns into the harbour promenade','','G5',(c,p,t,T)=>{const P=palAt(T);harbour(c,{pal:P,T});c.save();c.globalAlpha=1-ss(.1,.85,p);platform(c,{pal:PAL[3],T,doors:0,garden:1,floorGarden:1});c.restore();petals(c,Math.round(40*(1-p))+8,T,0,0,W,H,P.bloom,60,31,9)});
-F(28,18,'S push','Skyline and ferry in watercolor wash','','G5',(c,p,t,T)=>{const z=1+p*.12;c.translate(W/2,H/2);c.scale(z,z);c.translate(-W/2,-H/2-p*20);harbour(c,{pal:palAt(T),T});petals(c,6,T,0,0,W,H,PAL[4].bloom,20,33,7)});
-F(29,16,'S swell','She lifts the headphones off, city sound returns','','G5',(c,p,t,T)=>{const P=palAt(T);harbour(c,{pal:P,T});girl(c,820,900,1.3,{pal:P,T,hpLift:ss(.25,.6,p),glow:1-ss(.3,.6,p),sway:.5})});
-F(30,16,'V 3s','Fox fades into petals, one last look','Some places come with you.','G5',(c,p,t,T)=>{const P=palAt(T);harbour(c,{pal:P,T});const d=ss(.3,.85,p);
+F(27,14,'S','Platform turns into the harbour promenade','','G5',(c,p,t,T)=>{const P=palAt(ST);harbour(c,{pal:P,T});c.save();c.globalAlpha=1-ss(.1,.85,p);platform(c,{pal:PAL[3],T,doors:0,garden:1,floorGarden:1});c.restore();petals(c,Math.round(40*(1-p))+8,T,0,0,W,H,P.bloom,60,31,9)});
+F(28,18,'S push','Skyline and ferry in watercolor wash','','G5',(c,p,t,T)=>{const z=1+p*.12;c.translate(W/2,H/2);c.scale(z,z);c.translate(-W/2,-H/2-p*20);harbour(c,{pal:palAt(ST),T});petals(c,6,T,0,0,W,H,PAL[4].bloom,20,33,7)});
+F(29,16,'S swell','She lifts the headphones off, city sound returns','','G5',(c,p,t,T)=>{const P=palAt(ST);harbour(c,{pal:P,T});girl(c,820,900,1.3,{pal:P,T,hpLift:ss(.25,.6,p),glow:1-ss(.3,.6,p),sway:.5})});
+F(30,16,'V 3s','Fox fades into petals, one last look','Some places come with you.','G5',(c,p,t,T)=>{const P=palAt(ST);harbour(c,{pal:P,T});const d=ss(.3,.85,p);
  foxFront(c,1000,850,1.8,{T,alpha:1-d,tilt:.12*Math.sin(T*.7),wag:.4});
  const u=clamp((p-.25)/.7);for(let i=0;i<110;i++){const q=clamp(u*1.6-hash(i+800)*.6);if(q<=0||q>=1)continue;const x=1000+(hash(i+801)-.5)*130+q*q*700*(hash(i+802)+.3),y=880-170*hash(i+803)-q*560+Math.sin(T+i)*10;c.save();c.globalAlpha=(1-q)*.95;c.translate(x,y);c.rotate(T+i);c.fillStyle=css(hash(i+804)>.8?[255,253,248]:hash(i+804)>.4?FOX:P.bloom);c.beginPath();c.ellipse(0,0,8,4.5,0,0,TAU);c.fill();c.restore()}});
-F(31,12,'S','Close: she smiles, eyes wet','','G5',(c,p,t,T)=>{const P=palAt(T);fill(c,hx('#e9cf9f'));bokeh(c,22,T,[[255,220,150],[255,255,240],[240,190,150]],101,50,170,.45);profile(c,740,470,2.4,{pal:P,T,smile:true,tear:ss(.2,.7,p),hp:'neck',skin:mixc(SKIN,[255,220,170],.25)})});
+F(31,12,'S','Close: she smiles, eyes wet','','G5',(c,p,t,T)=>{const P=palAt(ST);fill(c,hx('#e9cf9f'));bokeh(c,22,T,[[255,220,150],[255,255,240],[240,190,150]],101,50,170,.45);profile(c,740,470,2.4,{pal:P,T,smile:true,tear:ss(.2,.7,p),hp:'neck',skin:mixc(SKIN,[255,220,170],.25)})});
 F(32,14,'S','The empty train pulls away; one vine left on the pole','','G0 + one vine',(c,p,t,T)=>{platform(c,{pal:PAL[0],T,doors:1,cars:4,trainX:-Math.pow(p,2.2)*5600,oneVine:true});});
-const SUBS=FR.filter(f=>f.sub).map(f=>{const BAR=4*60/72,s=Math.ceil((f.start+1.2)/BAR)*BAR;return{text:f.sub,s,e:Math.min(s+5.2,f.start+f.dur+.6)}});
+let SUBS=[];
+function buildSubs(){const B=60/72;SUBS=FR.filter(f=>f.sub).map(f=>{const r0=f.start/TS,hold=TS>1?3.4:5.2,s=Math.ceil((r0+(f.subAt??.35))/B)*B,e=Math.min(s+hold,(f.start+f.dur)/TS+.2);return{text:f.sub,s:s*TS,e:e*TS,rs:s,re:e}})}
+buildSubs();
 const frameAt=T=>{for(let i=FR.length-1;i>=0;i--)if(T>=FR[i].start)return i;return 0};
 
 /* ============================================================ paper + ref sheet */
-const paper=mk();(()=>{const p=paper.getContext('2d'),id=p.createImageData(W,H),d=id.data,R=rng(3);for(let i=0;i<d.length;i+=4){const v=255-R()*16;d[i]=v;d[i+1]=v-2;d[i+2]=v-6;d[i+3]=255}p.putImageData(id,0,0);
+const paper=document.createElement('canvas');paper.width=W;paper.height=H;(()=>{const p=paper.getContext('2d'),id=p.createImageData(W,H),d=id.data,R=rng(3);for(let i=0;i<d.length;i+=4){const v=255-R()*16;d[i]=v;d[i+1]=v-2;d[i+2]=v-6;d[i+3]=255}p.putImageData(id,0,0);
  for(let i=0;i<40;i++){const x=R()*W,y=R()*H,r=80+R()*260,g=p.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(200,190,175,.08)');g.addColorStop(.7,'rgba(200,190,175,.03)');g.addColorStop(1,'rgba(200,190,175,0)');p.fillStyle=g;p.fillRect(x-r,y-r,r*2,r*2)}
  const v=p.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*1.05);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(40,30,25,.55)');p.fillStyle=v;p.fillRect(0,0,W,H)})();
 let refCanvas=null;
-function buildRef(){const k=mk(),r=k.getContext('2d');r.fillStyle='#f3ecdf';r.fillRect(0,0,W,H);r.fillStyle='#2b2723';r.textAlign='left';
+function buildRef(){const k=mk(),r=k.getContext('2d');r.setTransform(RS,0,0,RS,0,0);r.fillStyle='#f3ecdf';r.fillRect(0,0,W,H);r.fillStyle='#2b2723';r.textAlign='left';
  r.font='italic 400 34px Georgia,serif';r.fillText('Garden Line · continuity reference sheet',40,52);
  r.font='12px ui-monospace,monospace';r.fillStyle='#6b6258';r.fillText('Lock these before generating. Every still and clip is prompted against this sheet.',40,74);
  const gp=[PAL[0],PAL[1],PAL[1],mixPal(PAL[1],PAL[2],.5),PAL[2],PAL[3]],gl=['G0 ordinary','G1 corners','G2 plates','G3 canopy','G4 full garden','G5 wisteria'];
@@ -492,17 +495,19 @@ function buildRef(){const k=mk(),r=k.getContext('2d');r.fillStyle='#f3ecdf';r.fi
  return k}
 
 /* ============================================================ render */
-let HUD=true,refMode=false;
-function drawFrame(x,f,p,t,T){x.save();x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.textAlign='left';f.draw(x,p,t,T);x.restore()}
-function render(T){c.setTransform(1,0,0,1,0,0);
- if(refMode){refCanvas=refCanvas||buildRef();c.drawImage(refCanvas,0,0);return}
- const i=frameAt(T),f=FR[i],t=T-f.start,p=clamp(t/f.dur);drawFrame(c,f,p,t,T);
- const n=FR[i+1];if(n&&!n.cut&&!f.cut&&t>f.dur-XF){const a=sm((t-(f.dur-XF))/XF);bc.clearRect(0,0,W,H);drawFrame(bc,n,0,0,n.start);c.globalAlpha=a;c.drawImage(buf,0,0);c.globalAlpha=1}
- if(f.id===7&&t<1){c.fillStyle=`rgba(0,0,0,${1-sm(t)})`;c.fillRect(0,0,W,H)}
- c.globalCompositeOperation='multiply';c.drawImage(paper,0,0);c.globalCompositeOperation='source-over';
- const fade=Math.max(1-ss(0,2.5,T),ss(DUR-4,DUR,T));if(fade>0){c.fillStyle=`rgba(0,0,0,${fade})`;c.fillRect(0,0,W,H)}
- for(const s of SUBS){if(T<s.s||T>s.e)continue;const a=ss(s.s,s.s+.6,T)*ss(s.e,s.e-.6,T);c.save();c.globalAlpha=a;c.font='italic 400 42px Georgia,"Times New Roman",serif';c.textAlign='center';c.shadowColor='rgba(0,0,0,.6)';c.shadowBlur=14;c.fillStyle='#f6efe2';c.fillText(s.text,W/2,812);c.restore()}
- if(HUD){const sc=SCENES[sceneAt(T)];const txt=`F${f.id} · ${f.type} · ${f.title}`,sub=`Scene ${sc.n} ${sc.name} · ${f.g} · ${fmt(T)}`;c.save();c.font='500 17px ui-monospace,monospace';const w=Math.max(c.measureText(txt).width,c.measureText(sub).width)+28;c.fillStyle='rgba(0,0,0,.45)';rrect(c,20,20,w,62,8);c.fill();c.fillStyle=f.type.startsWith('V')?'#f5c518':'#f3ece0';c.fillText(txt,34,46);c.fillStyle='rgba(243,236,224,.7)';c.fillText(sub,34,70);c.restore()}}
+let HUD=!RENDER,refMode=false,SHOWSUBS=!RENDER;
+function drawFrame(x,f,p,t,A,st){ST=st;x.save();x.setTransform(RS,0,0,RS,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.textAlign='left';f.draw(x,p,t,A);x.restore()}
+// T = story time (0..600). A = real seconds on screen (T/TS): drives blinks, petals, sway, so they never run fast.
+function render(T){c.setTransform(RS,0,0,RS,0,0);c.globalAlpha=1;
+ if(refMode){refCanvas=refCanvas||buildRef();c.drawImage(refCanvas,0,0,W,H);return}
+ const A=T/TS,i=frameAt(T),f=FR[i],t=T-f.start,p=clamp(t/f.dur);drawFrame(c,f,p,t/TS,A,T);
+ const n=FR[i+1],XF=XFR*TS;if(n&&!n.cut&&!f.cut&&t>f.dur-XF){const a=sm((t-(f.dur-XF))/XF);bc.setTransform(1,0,0,1,0,0);bc.clearRect(0,0,buf.width,buf.height);drawFrame(bc,n,0,0,A,n.start);c.globalAlpha=a;c.drawImage(buf,0,0,W,H);c.globalAlpha=1}
+ if(f.id===7&&t/TS<1){c.fillStyle=`rgba(0,0,0,${1-sm(t/TS)})`;c.fillRect(0,0,W,H)}
+ c.globalCompositeOperation='multiply';c.drawImage(paper,0,0,W,H);c.globalCompositeOperation='source-over';
+ const fade=Math.max(1-ss(0,1.5,A),ss(DUR/TS-3,DUR/TS,A));if(fade>0){c.fillStyle=`rgba(0,0,0,${fade})`;c.fillRect(0,0,W,H)}
+ if(!RENDER){const ta=ss(.4,1.2,A)*(1-ss(2.6,3.4,A));if(ta>0){c.save();c.globalAlpha=ta;c.textAlign='center';c.font='italic 400 96px Georgia,"Times New Roman",serif';c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=24;c.fillStyle='#f6efe2';c.fillText('Garden Line',W/2,H*.3);c.restore()}}
+ if(SHOWSUBS)for(const s of SUBS){if(T<s.s||T>s.e)continue;const a=ss(s.s,s.s+.5*TS,T)*ss(s.e,s.e-.5*TS,T);c.save();c.globalAlpha=a;c.font='italic 400 42px Georgia,"Times New Roman",serif';c.textAlign='center';const tw=c.measureText(s.text).width;c.fillStyle='rgba(26,21,18,.38)';rrect(c,W/2-tw/2-22,770,tw+44,60,8);c.fill();c.shadowColor='rgba(0,0,0,.6)';c.shadowBlur=14;c.fillStyle='#f6efe2';c.fillText(s.text,W/2,812);c.restore()}
+ if(HUD){const sc=SCENES[sceneAt(T)];const txt=`F${f.id} · ${f.type} · ${f.title}`,sub=`Scene ${sc.n} ${sc.name} · ${f.g} · ${fmt(A)}`;c.save();c.font='500 17px ui-monospace,monospace';const w=Math.max(c.measureText(txt).width,c.measureText(sub).width)+28;c.fillStyle='rgba(0,0,0,.45)';rrect(c,20,20,w,62,8);c.fill();c.fillStyle=f.type.startsWith('V')?'#f5c518':'#f3ece0';c.fillText(txt,34,46);c.fillStyle='rgba(243,236,224,.7)';c.fillText(sub,34,70);c.restore()}}
 const fmt=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 
 /* ============================================================ score (WebAudio, all synthesized) */
@@ -518,6 +523,7 @@ function auInit(){if(AU.ctx)return;const A=new(window.AudioContext||window.webki
  const d=A.createDelay(1);d.delayTime.value=.36;const fb=A.createGain();fb.gain.value=.38;const dl=A.createBiquadFilter();dl.type='lowpass';dl.frequency.value=2400;const wet=A.createGain();wet.gain.value=.35;bus.connect(d);d.connect(dl);dl.connect(fb);fb.connect(d);dl.connect(wet);wet.connect(mg);
  const nb=A.createBuffer(1,A.sampleRate*2,A.sampleRate),ch=nb.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=Math.random()*2-1;AU.nb=nb;
  const chain=(type,f,q)=>{const s=A.createBufferSource();s.buffer=nb;s.loop=true;const fl=A.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q||.7;const g=A.createGain();g.gain.value=0;s.connect(fl);fl.connect(g);g.connect(master);s.start();return g};
+ fetch('garden-line-score.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>A.decodeAudioData(b)).then(b=>{AU.score=b}).catch(()=>{});
  AU.rumble=chain('lowpass',130,.8);AU.rain=chain('highpass',3200);AU.city=chain('bandpass',650,.5)}
 function env(t,peak,att,dec,dest){const g=AU.ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+att+dec);g.connect(dest);return g}
 function box(t,m,v){const A=AU.ctx;[[1,1,'sine'],[2,.28,'sine'],[3,.07,'triangle']].forEach(([h,a,ty])=>{const o=A.createOscillator();o.type=ty;o.frequency.value=mtof(m)*h;o.connect(env(t,v*a,.006,2.6/h,AU.bus));o.start(t);o.stop(t+2.8)})}
@@ -527,7 +533,7 @@ function bass(t,m,dur,v){const o=AU.ctx.createOscillator();o.type='sine';o.frequ
 function horn(t){const A=AU.ctx,f=A.createBiquadFilter();f.type='lowpass';f.frequency.value=480;const g=A.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.06,t+.4);g.gain.linearRampToValueAtTime(.05,t+2);g.gain.linearRampToValueAtTime(0,t+3);f.connect(g);g.connect(AU.master);[98,147].forEach(fr=>{const o=A.createOscillator();o.type='sawtooth';o.frequency.value=fr;o.connect(f);o.start(t);o.stop(t+3.1)})}
 function whoosh(t){const A=AU.ctx,s=A.createBufferSource();s.buffer=AU.nb;const f=A.createBiquadFilter();f.type='bandpass';f.Q.value=1.2;f.frequency.setValueAtTime(250,t);f.frequency.exponentialRampToValueAtTime(1600,t+4);const g=A.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.25,t+2);g.gain.linearRampToValueAtTime(0,t+6);s.connect(f);f.connect(g);g.connect(AU.master);s.start(t);s.stop(t+6.2)}
 const byId=id=>FR.find(f=>f.id===id);
-const EVENTS=[{t:byId(6).start+2,fn:t=>box(t,72,.34)},{t:byId(29).start+byId(29).dur*.62,fn:horn},{t:byId(32).start+.5,fn:whoosh},{t:DUR-7,fn:t=>{[72,76,79,84].forEach((m,i)=>box(t+i*.42,m,.16))}}];
+const EVENTS=[{t:byId(6).start+byId(6).dur*.8,fn:t=>box(t,72,.34)},{t:byId(29).start+byId(29).dur*.62,fn:horn},{t:byId(32).start+.5,fn:whoosh},{t:DUR-7,fn:t=>{[72,76,79,84].forEach((m,i)=>box(t+i*.42,m,.16))}}];
 function schedule(from,to,T0){const now=AU.ctx.currentTime,at=ft=>now+Math.max(0,ft-T0);
  for(const e of EVENTS)if(e.t>=from&&e.t<to)e.fn(at(e.t));
  for(let b=Math.ceil(from/BEAT);b*BEAT<to;b++){const ft=b*BEAT;if(ft<SCENES[1].start||ft>DUR-9)continue;const s=sceneAt(ft),id=FR[frameAt(ft)].id;
@@ -541,13 +547,18 @@ function levels(T){const f=FR[frameAt(T)],id=f.id,p=(T-f.start)/f.dur;let rumble
  if(id===29){const k=ss(.3,.8,p);mf=lerp(9000,320,k);mus=lerp(1,.35,k);city=.3*k}
  if(id===30){city=.28;mus=lerp(.35,.85,p);mf=lerp(320,7000,ss(.2,1,p))}if(id===31)city=.22;if(id===32)city=.16*(1-p);
  return{rumble,rain,city,mus,mf}}
-function audioTick(){if(!AU.ctx)return;const A=AU.ctx,now=A.currentTime,aud=playing&&speed===1&&!AU.muted&&!refMode;
+// 4x film: the pre-rendered numpy score (garden-line-score.mp3), kept in sync with the playhead.
+function scoreTick(){const A=AU.ctx,want=playing&&TS===4&&speed===4&&!AU.muted&&!refMode&&AU.score,pos=T/4;
+ if(!want){if(AU.src){try{AU.src.stop()}catch(e){}AU.src=null}return}
+ if(AU.src&&Math.abs((A.currentTime-AU.t0)-pos)>.15){try{AU.src.stop()}catch(e){}AU.src=null}
+ if(!AU.src&&pos<AU.score.duration-.05){const s=A.createBufferSource();s.buffer=AU.score;s.connect(A.destination);s.start(0,pos);AU.src=s;AU.t0=A.currentTime-pos}}
+function audioTick(){if(!AU.ctx)return;scoreTick();const A=AU.ctx,now=A.currentTime,aud=playing&&speed===1&&TS===1&&!AU.muted&&!refMode;
  AU.master.gain.setTargetAtTime(aud?.9:0,now,.08);if(!aud){AU.sched=T;return}
  if(AU.sched<T-.5||AU.sched>T+1)AU.sched=T;schedule(AU.sched,T+.3,T);AU.sched=T+.3;
  const L=levels(T);AU.rumble.gain.setTargetAtTime(L.rumble,now,.3);AU.rain.gain.setTargetAtTime(L.rain,now,.3);AU.city.gain.setTargetAtTime(L.city,now,.4);AU.mg.gain.setTargetAtTime(L.mus,now,.3);AU.mf.frequency.setTargetAtTime(L.mf,now,.4)}
 
 /* ============================================================ transport + UI */
-let T=0,playing=false,speed=1,last=0;
+let T=0,playing=false,speed=4,last=0;
 const $=id=>document.getElementById(id),pp=$('pp'),tl=$('tl'),tm=$('time');
 SCENES.forEach(s=>{const d=document.createElement('div');d.className='seg';d.style.left=(s.start/DUR*100)+'%';d.style.width=((s.end-s.start)/DUR*100-.3)+'%';d.style.background=s.sw;d.title=`Scene ${s.n}: ${s.name}`;tl.appendChild(d)});
 FR.forEach(f=>{const d=document.createElement('div');d.className='tick'+(f.type.startsWith('V')?' v':'');d.style.left=(f.start/DUR*100)+'%';d.title=`F${f.id} · ${f.type} · ${f.title}`;tl.appendChild(d)});
@@ -556,7 +567,7 @@ function seek(x){T=clamp(x,0,DUR-.01);AU.sched=T}
 function setPlay(v){playing=v;if(v&&T>=DUR-.02)seek(0);pp.textContent=v?'❚❚':'▶';if(v){auInit();AU.ctx.resume()}}
 pp.onclick=()=>setPlay(!playing);
 $('start').onclick=()=>{$('start').remove();setPlay(true)};
-$('spd').onchange=e=>{speed=+e.target.value};
+$('spd').onchange=e=>{speed=+e.target.value;const n=speed>=4?4:1;if(n!==TS){TS=n;buildSubs()}};
 const tog=(id,get,set)=>{$(id).onclick=()=>{set(!get());$(id).setAttribute('aria-pressed',get())}};
 tog('hud',()=>HUD,v=>HUD=v);tog('ref',()=>refMode,v=>refMode=v);tog('mute',()=>AU.muted,v=>AU.muted=v);
 let drag=false;const tlSeek=e=>{const r=tl.getBoundingClientRect();seek((e.clientX-r.left)/r.width*DUR)};
@@ -568,9 +579,9 @@ addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return;const k=e.k
  else if(k>='1'&&k<='5')seek(SCENES[+k-1].start+.01);
  else if(k==='h'||k==='H')$('hud').click();else if(k==='r'||k==='R')$('ref').click();else if(k==='m'||k==='M')$('mute').click()});
 function loop(ts){const dt=last?Math.min(.1,(ts-last)/1000):0;last=ts;if(playing){T+=dt*speed;if(T>=DUR){T=DUR-.01;setPlay(false)}}
- audioTick();render(T);head.style.left=(T/DUR*100)+'%';tm.textContent=`${fmt(T)} / ${fmt(DUR)}`;requestAnimationFrame(loop)}
-requestAnimationFrame(loop);
-window.__film={frames:FR,subs:SUBS,seek:x=>{seek(x);render(T)},ref:v=>{refMode=v;render(T)},hud:v=>{HUD=v}};
+ audioTick();render(T);head.style.left=(T/DUR*100)+'%';tm.textContent=`${fmt(T/TS)} / ${fmt(DUR/TS)}`;requestAnimationFrame(loop)}
+if(RENDER)document.getElementById('start').remove();else requestAnimationFrame(loop);
+window.__film={audio:()=>({score:!!AU.score,playing:!!AU.src,pos:AU.src?+(AU.ctx.currentTime-AU.t0).toFixed(2):null,film:+(T/TS).toFixed(2)}),frames:FR,get subs(){return SUBS},frame:x=>render(x),seek:x=>{seek(x);render(T)},ref:v=>{refMode=v;render(T)},hud:v=>{HUD=v}};
 })();
 </script>
 </body>
