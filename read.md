@@ -111,3 +111,40 @@ The `procedural-animated-short` skill suggests **Blender (bpy / Cycles)** for 3D
 - A 3,600-frame Cycles render would far exceed that skill's own CPU render-time budget.
 
 Everything else in the skill's pipeline was followed: NumPy audio locked to cues, and FFmpeg assembly.
+
+---
+
+# Found You (みつけた)
+
+The second film, in `films/found-you/`, uses the **same toolchain** as Garden Line: Canvas 2D, NumPy/SciPy, Playwright and FFmpeg, still with no animation framework. What's new:
+
+| Part | Library / technique | Used for |
+|---|---|---|
+| Crayon look (childhood memories, the poster) | **SVG filter on Canvas** (`feTurbulence` + `feDisplacementMap`, applied with `ctx.filter = 'url(#wob)'`), plus a procedurally drawn stroke-grain texture | Wobbly hand-drawn edges, crayon grain and paper-tooth gaps, with no image files |
+| Kid's handwriting | **Yomogi** (Google Fonts) | さがしています and the poster text, drawn by an 8-year-old |
+| Adult handwriting | **Zen Kurenaido** (Google Fonts) | みつけた, written on the poster in shot 29 |
+| Japanese subtitles | **Noto Sans JP** (Google Fonts) | 日本語 over English. The owner's spoken lines are in amber. |
+| Bells and tin taps | NumPy additive synthesis | Inharmonic bell partials (Ren's bell at 2350 Hz, Onigiri's at 2520 Hz) and a dry two-hit tin tap |
+| Piano | NumPy additive synthesis | Slightly inharmonic partials plus hammer noise, for the adult half of the theme |
+
+Files: `found-you.html` (player), `found-you.mp4`, `found-you-score.mp3`, `found-you.ja.srt`, `found-you.en.srt`, `script-v1.md`, and `production/` (`export_cues.js`, `audio.py`, `render.js`, `assemble.sh`).
+
+```bash
+cd films/found-you/production
+```
+
+```bash
+node export_cues.js
+```
+
+```bash
+python3 audio.py
+```
+
+```bash
+node render.js out/video.mp4
+```
+
+```bash
+bash assemble.sh
+```
