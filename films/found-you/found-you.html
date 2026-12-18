@@ -178,10 +178,17 @@ function cat(c,x,y,s,o={}){const pose=o.pose||'stand',old=!!o.old,col=o.col||CAT
   patchR=[-32,by-38,54,26];neck=[58,by-26];H=[82+(o.headDX||0),by-46+(o.headDY||0)];bodyPath=()=>{c.beginPath();c.ellipse(0,by,70,ry,0,0,TAU)};
  }
  if(patch){c.save();bodyPath();c.clip();c.fillStyle=css(NORI);rrect(c,...patchR,9);c.fill();c.restore()}
+ // collar: a band around the neck seen from the side, nape to throat; the head covers its top; the bell hangs from the throat
+ const cs=[H[0]-30,H[1]+8],th=[H[0]-6,H[1]+30],cc=[(cs[0]+th[0])/2-9,(cs[1]+th[1])/2+7];
+ if(collar){const band=o.crayon?RED:mixc(RED,[255,255,255],old?.18:0);c.lineCap='round';
+  if(ln){c.strokeStyle='rgba(48,42,38,.9)';c.lineWidth=10;c.beginPath();c.moveTo(...cs);c.quadraticCurveTo(...cc,...th);c.stroke()}
+  c.strokeStyle=css(band);c.lineWidth=6;c.beginPath();c.moveTo(...cs);c.quadraticCurveTo(...cc,...th);c.stroke();
+  if(!ln){c.strokeStyle=css(mixc(band,[0,0,0],.35),.6);c.lineWidth=1.5;c.beginPath();c.moveTo(cs[0]+1,cs[1]+3);c.quadraticCurveTo(cc[0]+1,cc[1]+3,th[0]-1,th[1]+3);c.stroke()}}
  catHead(c,H[0],H[1],{col,shade:sh,old,eyes:o.eyes??(pose==='loaf'?0:1),tilt:(o.tilt||0)+(pose==='loaf'?.12:0),ln,patchHead:o.patchHead});
- if(collar){c.strokeStyle=css(o.crayon?RED:mixc(RED,[255,255,255],old?.18:0));c.lineWidth=5;c.beginPath();c.ellipse(neck[0]+6,neck[1]+4,8,20,-.35,0,TAU);c.stroke();
-  const bx=neck[0]+12,by2=neck[1]+24;if(o.crayon){c.fillStyle=css(YHAT);c.beginPath();c.arc(bx,by2,8,0,TAU);c.fill();c.strokeStyle='rgba(48,42,38,.9)';c.lineWidth=2.5;c.stroke()}else bell(c,bx,by2,7.5);
-  if(o.out){const m=c.getTransform(),pt=new DOMPoint(bx,by2).matrixTransform(m);o.out.bell=pt}}
+ if(collar){const sw=o.walk!=null?Math.sin(o.walk*2)*.18:0,rl=[th[0]+1,th[1]+2],bx=rl[0]+Math.sin(sw)*9,by2=rl[1]+Math.cos(sw)*9;
+  c.strokeStyle=o.crayon?'rgba(48,42,38,.9)':'#8a6a2a';c.lineWidth=1.8;c.beginPath();c.arc(rl[0],rl[1],2.6,0,TAU);c.stroke();
+  if(o.crayon){c.fillStyle=css(YHAT);c.beginPath();c.arc(bx,by2,7.5,0,TAU);c.fill();c.strokeStyle='rgba(48,42,38,.9)';c.lineWidth=2.5;c.stroke()}else bell(c,bx,by2,7);
+  if(o.out){o.out.bell=new DOMPoint(bx,by2).matrixTransform(c.getTransform())}}
  c.restore()}
 
 /* ============================================================ Ren (adult). Side view facing right, origin = ground. */
@@ -539,7 +546,7 @@ F(22,20,'V 3s','Match cut: the poster cat dissolves onto the real cat',(c,p,t,A)
  const a=1-ss(.2,.72,p);if(a>0){c.save();c.globalAlpha=a;c.fillStyle=css(mixc(PAPER,[255,255,255],.25));c.fillRect(-200,-200,2000,1300);c.restore();
   // the poster cat, drawn on the real cat's skeleton and position
   crayon(c,cc=>{cat(cc,760,630,.9,{pose:'loaf',crayon:true,eyes:0})},{alpha:a})}
- [[.5,[738,577]],[.6,[822,629]],[.7,[825,610]]].forEach(([t0,[gx,gy]])=>{const g=pulse(p,t0,.08);if(g>0){glow(c,gx,gy,40,[255,240,190],.8*g)}})},{subAt:2.5});
+ [[.5,[738,577]],[.6,[822,629]],[.7,[815,615]]].forEach(([t0,[gx,gy]])=>{const g=pulse(p,t0,.08);if(g>0){glow(c,gx,gy,40,[255,240,190],.8*g)}})},{subAt:2.5});
 F(23,24,'S','The owner looks up: the bowl says タマ',(c,p,t,A)=>{cam(c,1030,560,1.42);shopInterior(c,A,{owner:{look:ss(.08,.3,p),T:A},cat:{pose:'loaf',old:true,breathe:true}})},{subAt:1.2,speech:1});
 F(24,16,'S','His hands, shaking a little: tap-tap',(c,p,t,A)=>tapShot(c,A,p,{warm:true,shake:true,taps:[.32,.44]}));
 F(25,20,'V 3s','She wakes, steps down and walks to him; two bells ring',(c,p,t,A)=>{cam(c,lerp(820,960,ss(.3,.9,p)),640,1.65);shopInterior(c,A,{});const out={};
@@ -562,7 +569,7 @@ F(29,16,'S','He crosses out さがしています and writes みつけた',(c,p,
 F(30,16,'S','He pins the poster on the shop notice board',(c,p,t,A)=>{const k=ss(.05,.45,p);board(c,A,{poster:c=>{c.save();c.translate(lerp(1500,800,k),lerp(520,430,k));c.rotate(lerp(.25,-.03,k));posterSheet(c,-270,-186,.6,{found:true});const pin=ss(.5,.6,p);if(pin>0){c.fillStyle='#d23';c.beginPath();c.arc(0,-176,10,0,TAU);c.fill();c.fillStyle='rgba(255,255,255,.6)';c.beginPath();c.arc(-3,-179,3,0,TAU);c.fill()}c.restore()}});
  const hk=ss(.4,.55,p)*(1-ss(.7,.85,p));if(hk>0){c.save();c.globalAlpha=1;c.translate(lerp(1700,840,hk),lerp(-40,250,hk));c.strokeStyle=css(COATC);c.lineCap='round';c.lineWidth=80;c.beginPath();c.moveTo(500,-200);c.lineTo(60,-10);c.stroke();c.fillStyle=css(mixc(SKIN,[255,210,170],.1));c.beginPath();c.ellipse(20,0,46,32,-.5,0,TAU);c.fill();c.strokeStyle=c.fillStyle;c.lineWidth=18;c.beginPath();c.moveTo(-10,-14);c.lineTo(-38,-30);c.stroke();c.restore()}});
 F(31,16,'V 3s','Leaving, he turns back; she watches from her cushion',(c,p,t,A)=>{cam(c,880,540,1.25);shopFront(c,A,{night:.95,lamps:[1,1,1],poster:true,cat:{pose:'sit',old:true,T:A,x:760,y:636,s:.9}});
- const b=ss(.55,.62,p)*(1-ss(.8,.92,p));ringFx(c,600+(760+55)*.35-70,380+(636-118)*.42-42,7,b,(A*1.2)%1);
+ const b=ss(.55,.62,p)*(1-ss(.8,.92,p));ringFx(c,809,565,7,b,(A*1.2)%1);
  const k=ss(.2,.55,p);man(c,lerp(1180,1290,ss(0,.3,p)),900,1.35,{back:k<.5,flip:true,walk:p<.3?A*5:null,T:A,look:.05,smile:k>.5})});
 F(32,20,'S push','The notice board: a crayon cat and the word みつけた',(c,p,t,A)=>{cam(c,800,450,lerp(1.15,1.4,sm(p)));board(c,A,{poster:c=>{c.save();c.translate(800,430);c.rotate(-.03);posterSheet(c,-270,-186,.6,{found:true});c.fillStyle='#d23';c.beginPath();c.arc(0,-176,10,0,TAU);c.fill();c.restore()}});
  c.fillStyle='#6a4a32';c.fillRect(140,840,1320,40);tin(c,1240,842,1.1)},{subAt:1.2});
