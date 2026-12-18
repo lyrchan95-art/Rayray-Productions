@@ -208,25 +208,39 @@ function girl(c,x,y,s,o){const P=o.pal||PAL[0],T=o.T||0;c.save();c.translate(x,y
  c.restore()}
 function bez(p,u){const v=1-u;return[v*v*v*p[0][0]+3*v*v*u*p[1][0]+3*v*u*u*p[2][0]+u*u*u*p[3][0],v*v*v*p[0][1]+3*v*v*u*p[1][1]+3*v*u*u*p[2][1]+u*u*u*p[3][1]]}
 function tail(c,p,r0,col,tip){for(let k=0;k<=44;k++){const u=k/44,q=bez(p,u),r=r0*(.25+.9*Math.sin(Math.PI*(.1+.85*u)));c.fillStyle=css(u>.8?tip:u>.76?mixc(col,tip,(u-.76)/.04):col);c.beginPath();c.arc(q[0],q[1],Math.max(2,r),0,TAU);c.fill()}}
-function foxFace(c,o){const sil=o.sil,OR=sil||FOX,DK=sil||FOXD,CR=sil||mixc(CREAM,OR,0);const T=o.T||0;
- c.fillStyle=css(OR);c.beginPath();c.moveTo(-38,-6);c.lineTo(-32,-64);c.lineTo(-6,-26);c.fill();c.beginPath();c.moveTo(38,-6);c.lineTo(32,-64);c.lineTo(6,-26);c.fill();
- c.fillStyle=css(DK);c.beginPath();c.moveTo(-34.5,-44);c.lineTo(-32,-64);c.lineTo(-23,-50);c.fill();c.beginPath();c.moveTo(34.5,-44);c.lineTo(32,-64);c.lineTo(23,-50);c.fill();
- if(!sil){c.fillStyle=css(mixc(CREAM,OR,.25));c.beginPath();c.moveTo(-31,-14);c.lineTo(-29,-48);c.lineTo(-14,-26);c.fill();c.beginPath();c.moveTo(31,-14);c.lineTo(29,-48);c.lineTo(14,-26);c.fill()}
- c.fillStyle=css(OR);c.beginPath();c.ellipse(0,0,41,30,0,0,TAU);c.fill();
- c.fillStyle=css(CR);c.beginPath();c.moveTo(-40,4);c.quadraticCurveTo(-20,14,0,38);c.quadraticCurveTo(20,14,40,4);c.quadraticCurveTo(20,22,0,20);c.quadraticCurveTo(-20,22,-40,4);c.fill();
- c.beginPath();c.moveTo(-14,10);c.quadraticCurveTo(0,6,14,10);c.lineTo(0,38);c.fill();
- c.fillStyle='#22140c';c.beginPath();c.ellipse(0,36,6,4.5,0,0,TAU);c.fill();
- const bl=o.blink?1-o.blink:1;
- for(const sx of[-1,1]){c.fillStyle='#2a1a10';c.beginPath();c.ellipse(sx*16,-4,8,Math.max(.6,5.5*bl),sx*.25,0,TAU);c.fill();
-  if(bl>.4&&!sil){c.fillStyle='#c9862e';c.beginPath();c.arc(sx*16,-4,3.4,0,TAU);c.fill();c.fillStyle='#1a0f08';c.beginPath();c.arc(sx*16,-4,1.8,0,TAU);c.fill();c.fillStyle='rgba(255,255,255,.9)';c.beginPath();c.arc(sx*16+1.6,-5.6,1.2,0,TAU);c.fill()}}}
-function foxFront(c,x,y,s,o={}){c.save();c.translate(x,y);c.scale(s,s);c.globalAlpha*=(o.alpha??1);const T=o.T||0,sil=o.sil,OR=sil||FOX,DK=sil||FOXD,CR=sil||CREAM;
+// One fox head, drawn with a yaw (-1 left profile .. 0 facing camera .. 1 right 3/4). No cross-faded double heads.
+function foxFace(c,o){const sil=o.sil,OR=sil||FOX,DK=sil||FOXD,CR=sil||CREAM,y=clamp(o.yaw||0,-1,1),dx=y*18,bl=o.blink?1-o.blink:1;
+ const near=s=>1-Math.max(0,-s*y)*.45;                       // far-side features shrink as the head turns
+ for(const s of[-1,1]){const k=near(s),ox=s*40*k+dx*.3,ix=s*8+dx*.4,tx=s*31*k+dx*.55,ty=-68;
+  c.fillStyle=css(OR);c.beginPath();c.moveTo(ox,-10);c.quadraticCurveTo(s*42*k+dx*.4,-44,tx,ty);c.quadraticCurveTo(s*16+dx*.45,-46,ix,-26);c.closePath();c.fill();
+  if(!sil){c.fillStyle=css(mixc(CREAM,OR,.3));c.beginPath();c.moveTo(s*33*k+dx*.32,-20);c.quadraticCurveTo(s*35*k+dx*.42,-44,tx*.98,ty+10);c.quadraticCurveTo(s*20+dx*.45,-40,s*15+dx*.4,-28);c.closePath();c.fill()}
+  c.fillStyle=css(DK);c.beginPath();c.moveTo(tx+(s*38*k+dx*.45-tx)*.3,ty+(-40-ty)*.3);c.lineTo(tx,ty);c.lineTo(tx+(s*18+dx*.45-tx)*.3,ty+(-44-ty)*.3);c.closePath();c.fill()}
+ // head: broad cheeks tapering to a pointed muzzle
+ c.fillStyle=css(OR);c.beginPath();c.moveTo(-36,-18);c.quadraticCurveTo(dx*.4,-44,36,-18);c.quadraticCurveTo(50+dx*.2,-2,46+dx*.3,12);
+ c.quadraticCurveTo(22+dx*.9,26,dx*1.1,40);c.quadraticCurveTo(-22+dx*.9,26,-46+dx*.3,12);c.quadraticCurveTo(-50+dx*.2,-2,-36,-18);c.fill();
+ if(!sil){// white cheek ruff: two tufts that meet only under the chin, orange bridge stays down the middle
+  c.fillStyle=css(CR);for(const s of[-1,1]){const k=near(s);c.beginPath();c.moveTo(s*46*k+dx*.3,12);c.quadraticCurveTo(s*30*k+dx*.5,10,s*12*k+dx*.9,22);c.quadraticCurveTo(s*6+dx,34,dx*1.1,40);c.quadraticCurveTo(s*26*k+dx*.6,34,s*46*k+dx*.3,12);c.fill()}
+  }
+ // nose + mouth
+ c.fillStyle='#24150d';c.beginPath();c.ellipse(dx*1.15,31,5.5,4,0,0,TAU);c.fill();
+ if(!sil){c.strokeStyle='rgba(60,30,15,.5)';c.lineWidth=1.4;c.beginPath();c.moveTo(dx*1.15,35);c.lineTo(dx*1.12,38);c.stroke()}
+ // eyes: slanted amber almonds with slit pupils
+ if(!sil)for(const s of[-1,1]){const k=near(s),ex=s*17*k+dx*.75,ey=-4;c.save();c.translate(ex,ey);c.rotate(-s*.32);c.scale(k,1);
+  c.fillStyle='#d59234';c.beginPath();c.ellipse(0,0,8.5,Math.max(.5,5*bl),0,0,TAU);c.fill();
+  if(bl>.35){c.fillStyle='#1a0f08';c.beginPath();c.ellipse(s*y*1.5,0,1.6,4.2*bl,0,0,TAU);c.fill();c.fillStyle='rgba(255,255,255,.85)';c.beginPath();c.arc(1.8,-1.6,1.1,0,TAU);c.fill()}
+  c.strokeStyle='#2a170c';c.lineWidth=1.8;c.beginPath();c.ellipse(0,0,8.5,Math.max(.5,5*bl),0,0,TAU);c.stroke();c.restore()}}
+// Draw a whole character to one layer, then fade the layer: overlapping parts never show through each other.
+const fxBuf=mk(),fx=fxBuf.getContext('2d');
+function layered(c,a,draw){if(a>=.999){draw(c);return}if(a<=.001)return;const m=c.getTransform();fx.setTransform(1,0,0,1,0,0);fx.clearRect(0,0,fxBuf.width,fxBuf.height);fx.setTransform(m);draw(fx);c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha*=a;c.drawImage(fxBuf,0,0);c.restore()}
+function foxFront(c,x,y,s,o={}){layered(c,o.alpha??1,c=>{c.save();c.translate(x,y);c.scale(s,s);const T=o.T||0,sil=o.sil,OR=sil||FOX,DK=sil||FOXD,CR=sil||CREAM;
  const tw=Math.sin(T*1.1)*8*(o.wag??1);
  tail(c,[[34,-20],[100+tw,-46],[78+tw,14],[-34,8]],17,OR,sil||[255,253,248]);
  c.fillStyle=css(OR);c.beginPath();c.ellipse(0,-58,44,60,0,0,TAU);c.fill();
- c.fillStyle=css(CR);c.beginPath();c.ellipse(0,-70,21,40,0,0,TAU);c.fill();
+ c.beginPath();c.moveTo(-30,-100);c.quadraticCurveTo(0,-130,30,-100);c.lineTo(22,-80);c.lineTo(-22,-80);c.fill();          // neck into the head
+ c.fillStyle=css(CR);c.beginPath();c.moveTo(-18,-112);c.quadraticCurveTo(-26,-70,-14,-30);c.quadraticCurveTo(0,-22,14,-30);c.quadraticCurveTo(26,-70,18,-112);c.quadraticCurveTo(0,-100,-18,-112);c.fill(); // throat + chest
  c.fillStyle=css(DK);rrect(c,-21,-42,12,42,6);c.fill();rrect(c,9,-42,12,42,6);c.fill();
- c.save();c.translate(0,-130);c.rotate(o.tilt||0);foxFace(c,o);c.restore();c.restore()}
-function foxSide(c,x,y,s,o={}){c.save();c.translate(x,y);c.scale(s,s);c.globalAlpha*=(o.alpha??1);const T=o.T||0,ph=o.walk||0,sil=o.sil,OR=sil||FOX,DK=sil||FOXD,CR=sil||CREAM;
+ c.save();c.translate(0,-128);c.rotate(o.tilt||0);foxFace(c,{...o,yaw:o.yaw||0});c.restore();c.restore()})}
+function foxSide(c,x,y,s,o={}){layered(c,o.alpha??1,c=>{c.save();c.translate(x,y);c.scale(s,s);const T=o.T||0,ph=o.walk||0,sil=o.sil,OR=sil||FOX,DK=sil||FOXD,CR=sil||CREAM;
  const tw=Math.sin(T*1.3)*7;
  for(let k=0;k<4;k++){const far=k%2===1,lx=[-44,-32,40,52][k];if(!far)continue;const a=Math.sin(ph*TAU+(k<2?0:Math.PI)+Math.PI)*.35*(o.walkAmt??1);c.save();c.translate(lx,-62);c.rotate(a);c.fillStyle=css(mixc(DK,[0,0,0],.3));rrect(c,-6,0,12,62,6);c.fill();c.restore()}
  tail(c,[[-58,-72],[-120,-62+tw],[-150,-116+tw],[-190,-88+tw]],18,OR,sil||[255,253,248]);
@@ -234,13 +248,15 @@ function foxSide(c,x,y,s,o={}){c.save();c.translate(x,y);c.scale(s,s);c.globalAl
  c.fillStyle=css(CR);c.beginPath();c.ellipse(14,-58,44,11,0,0,TAU);c.fill();
  for(let k=0;k<4;k++){const far=k%2===1,lx=[-44,-32,40,52][k];if(far)continue;const a=Math.sin(ph*TAU+(k<2?0:Math.PI))*.35*(o.walkAmt??1);c.save();c.translate(lx,-62);c.rotate(a);c.fillStyle=css(DK);rrect(c,-6,0,12,62,6);c.fill();c.restore()}
  c.fillStyle=css(OR);c.beginPath();c.moveTo(38,-104);c.quadraticCurveTo(70,-126,84,-122);c.lineTo(88,-86);c.quadraticCurveTo(60,-70,40,-58);c.fill();
+ if(!sil){c.fillStyle=css(CR);c.beginPath();c.moveTo(78,-92);c.quadraticCurveTo(86,-78,72,-64);c.quadraticCurveTo(60,-72,70,-90);c.fill()}
  const ht=o.turn||0;
- if(ht<1){c.save();c.globalAlpha*=1-ht;c.translate(90,-114);c.fillStyle=css(OR);c.beginPath();c.moveTo(-18,-8);c.lineTo(-14,-54);c.lineTo(4,-16);c.fill();c.beginPath();c.moveTo(-2,-10);c.lineTo(8,-52);c.lineTo(18,-10);c.fill();
+ if(ht<.06){c.save();c.translate(90,-114);c.fillStyle=css(OR);c.beginPath();c.moveTo(-18,-8);c.lineTo(-14,-54);c.lineTo(4,-16);c.fill();c.beginPath();c.moveTo(-2,-10);c.lineTo(8,-52);c.lineTo(18,-10);c.fill();
   c.fillStyle=css(DK);c.beginPath();c.moveTo(-15,-40);c.lineTo(-14,-54);c.lineTo(-8,-42);c.fill();c.beginPath();c.moveTo(5,-40);c.lineTo(8,-52);c.lineTo(12,-40);c.fill();
   c.fillStyle=css(OR);c.beginPath();c.ellipse(0,0,30,22,0,0,TAU);c.fill();c.beginPath();c.moveTo(14,-12);c.lineTo(56,4);c.lineTo(14,14);c.fill();
-  c.fillStyle=css(CR);c.beginPath();c.moveTo(0,10);c.lineTo(52,7);c.lineTo(10,21);c.fill();c.fillStyle='#22140c';c.beginPath();c.arc(55,4,4,0,TAU);c.fill();c.beginPath();c.ellipse(16,-4,4,3,.3,0,TAU);c.fill();c.restore()}
- if(ht>0){c.save();c.globalAlpha*=ht;c.translate(82,-122);c.scale(.72,.72);foxFace(c,o);c.restore()}
- c.restore()}
+  c.fillStyle=css(CR);c.beginPath();c.moveTo(0,10);c.lineTo(52,7);c.lineTo(10,21);c.fill();c.fillStyle='#22140c';c.beginPath();c.arc(55,4,4,0,TAU);c.fill();
+  if(!sil){c.fillStyle='#d59234';c.beginPath();c.ellipse(16,-4,5,3,.3,0,TAU);c.fill();c.fillStyle='#1a0f08';c.beginPath();c.ellipse(17,-4,1.3,2.6,.3,0,TAU);c.fill()}c.restore()}
+ else{const k=ss(.06,1,ht);c.save();c.translate(lerp(90,80,k),lerp(-116,-124,k));c.scale(.74,.74);foxFace(c,{...o,yaw:lerp(.95,.12,k)});c.restore()}
+ c.restore()})}
 function profile(c,cx,cy,s,o){const P=o.pal,T=o.T||0;c.save();c.translate(cx,cy);c.scale(s,s);
  const skin=o.skin||mixc(SKIN,P.light,.2),mo=o.mouth||0;
  c.fillStyle=css(skin);c.beginPath();c.moveTo(-20,-128);
