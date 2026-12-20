@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Wandering Hearth</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0d0a08; color: #f3e6cf;
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+  canvas { display: block; }
+  #overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at center, rgba(30,18,10,.55), rgba(8,5,3,.92)); cursor: pointer;
+    transition: opacity .6s; z-index: 10; }
+  #overlay.hidden { opacity: 0; pointer-events: none; }
+  #card { max-width: 560px; padding: 40px 48px; text-align: center; border: 1px solid rgba(214,170,98,.35);
+    background: rgba(20,13,8,.7); box-shadow: 0 20px 80px rgba(0,0,0,.6); }
+  #card h1 { margin: 0 0 6px; font-size: 40px; font-weight: 400; letter-spacing: .04em; color: #f6d9a4; }
+  #card .sub { margin: 0 0 26px; font-style: italic; color: #c9ab82; }
+  #card .keys { display: grid; grid-template-columns: auto auto; gap: 6px 18px; justify-content: center;
+    text-align: left; font-size: 15px; color: #e4d2b4; margin-bottom: 26px; }
+  #card kbd { font-family: inherit; border: 1px solid rgba(214,170,98,.5); padding: 1px 7px; border-radius: 3px;
+    color: #f6d9a4; background: rgba(214,170,98,.08); }
+  #card .go { font-size: 18px; letter-spacing: .12em; text-transform: uppercase; color: #f6d9a4; }
+  #loading { font-size: 14px; color: #a78a66; margin-top: 10px; min-height: 1em; }
+  #hud { position: fixed; left: 50%; bottom: 9%; transform: translateX(-50%); z-index: 5; pointer-events: none;
+    font-size: 17px; letter-spacing: .05em; color: #f6e2bd; text-shadow: 0 1px 6px #000; opacity: 0; transition: opacity .3s; }
+  #hud.show { opacity: 1; }
+  #era { position: fixed; top: 7%; left: 50%; transform: translateX(-50%); z-index: 5; pointer-events: none;
+    text-align: center; opacity: 0; transition: opacity 1.4s; text-shadow: 0 2px 12px #000; }
+  #era.show { opacity: 1; }
+  #era .name { font-size: 34px; color: #f8dfae; letter-spacing: .06em; }
+  #era .year { font-size: 15px; font-style: italic; color: #d8bd92; margin-top: 4px; }
+  #reticle { position: fixed; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%;
+    background: rgba(255,240,210,.55); z-index: 4; pointer-events: none; }
+  #stats { position: fixed; right: 8px; top: 6px; font: 11px monospace; color: #9c8; z-index: 6; display: none; }
+</style>
+<!-- Three.js is vendored locally so the game runs offline with no build step.
+     To use a CDN instead, point these at e.g. https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js
+     and https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/ -->
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three/three.module.js",
+    "three/addons/": "./vendor/three/addons/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="overlay">
+  <div id="card">
+    <h1>The Wandering Hearth</h1>
+    <p class="sub">A walking house of patched iron, crossing the ages on four brass legs.</p>
+    <div class="keys">
+      <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>walk</span>
+      <span><kbd>Shift</kbd></span><span>hurry</span>
+      <span><kbd>Space</kbd></span><span>hop</span>
+      <span><kbd>E</kbd></span><span>use what you're looking at</span>
+      <span><kbd>M</kbd></span><span>mute / unmute</span>
+      <span><kbd>F</kbd></span><span>frame stats</span>
+      <span><kbd>Esc</kbd></span><span>release the mouse</span>
+    </div>
+    <div class="go">Click to step inside</div>
+    <div id="loading">Kindling the hearth…</div>
+  </div>
+</div>
+<div id="reticle"></div>
+<div id="hud"></div>
+<div id="era"><div class="name"></div><div class="year"></div></div>
+<div id="stats"></div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
