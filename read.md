@@ -161,3 +161,16 @@ A 20-second vertical (1080×1920) short about two sisters, told through the symb
 cd films/one-string/production
 python3 audio.py && node render.js out/video.mp4 && ./assemble.sh
 ```
+
+## Pair Programming with Mika: `films/pair-programming-with-mika/`
+
+A 45-second, 1920×1080 comedy about two siblings, a collision bug and a calico QA cat. It uses the same stack as above:
+- **Canvas 2D:** 20 shots using film language (over-the-shoulder rack focus, top-down inserts, Dutch angle, speed ramp, crash zoom, tail wipe, whip pan, slow motion, locked deadpan frame).
+- **Google Fonts:** Noto Sans, Noto Sans TC, JetBrains Mono (editor), Press Start 2P (the pixel game).
+- **NumPy/SciPy score and foley:** marimba, bass, drums and chiptune voices; synthesized meows, purr, key clicks and mug smashes.
+- **Playwright → FFmpeg:** 1,080 frames, plus English and 繁中 soft subtitle tracks.
+
+```bash
+cd films/pair-programming-with-mika/production
+python3 audio.py && node render.js out/video.mp4 && ./assemble.sh
+```
