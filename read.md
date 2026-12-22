@@ -148,3 +148,16 @@ node render.js out/video.mp4
 ```bash
 bash assemble.sh
 ```
+
+## One String (一條線): `films/one-string/`
+
+A 20-second vertical (1080×1920) short about two sisters, told through the symbol of a paper-cup telephone string. It uses the same stack as above:
+- **Canvas 2D:** procedural picture with a 900×1600 logical space (×1.2 in render mode). One camera moves through a single tall "column" world: the elder's high-rise, then clouds, rain and sea, then the younger's home.
+- **Google Fonts:** Noto Sans TC (Cantonese subtitles), Noto Serif TC (title), Noto Sans (English).
+- **NumPy/SciPy score:** music box, celesta and piano voices, pads and strings, Karplus-Strong plucks for the two tugs, filtered-noise whispers and rain.
+- **Playwright → FFmpeg:** 480 frames, plus 繁中 and English soft subtitle tracks.
+
+```
+cd films/one-string/production
+python3 audio.py && node render.js out/video.mp4 && ./assemble.sh
+```
