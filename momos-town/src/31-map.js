@@ -81,7 +81,7 @@ function placeNb(o){if(o.state!=='complete'){o.nb.on=false;return}if(o.nb.on&&o.
 const clampCam=()=>{const m=Math.min(w,h);cam.z=clamp(cam.z,Math.max(.2,Math.min(w/GB.w,h/GB.h)*.95),1.5);const sx=Math.max(0,GB.w/2-w/cam.z*.3-120),sy=Math.max(0,GB.h/2-h/cam.z*.3-60);cam.x=clamp(cam.x,GB.x+GB.w/2-sx,GB.x+GB.w/2+sx);cam.y=clamp(cam.y,GB.y+GB.h/2-sy,GB.y+GB.h/2+sy)};
 const toS=(x,y)=>[(x-cam.x)*cam.z+w/2,(y-cam.y)*cam.z+h/2],toW=(x,y)=>[(x-w/2)/cam.z+cam.x,(y-h/2)/cam.z+cam.y];
 const centre=o=>{const p=wp(o.x,o.y);return[p[0],p[1]-70]};
-const fit=()=>clamp(Math.min(w/640,h/760),.5,1.15);
+const fit=()=>clamp(Math.min(w/640,h/760),.5,.95);
 const focus=(id,z,snap)=>{const o=houses.find(q=>q.def.id===id);if(!o)return;const c=centre(o);goal={x:c[0],y:c[1],z:z||fit()};vel=[0,0];if(snap){Object.assign(cam,goal);goal=null;clampCam()}};
 let vel=[0,0];
 const spr1=(s,X,Y,k=1,flip=1)=>{cx.save();cx.translate(X,Y);cx.scale(k*flip,k);cx.drawImage(s.c,s.x,s.y,s.w,s.h);cx.restore()};
@@ -113,7 +113,7 @@ function frame(now,dt){if(!active||!booted||!w)return;time+=dt;
   if(festive){cx.setTransform(1,0,0,1,0,0);cx.globalCompositeOperation='multiply';cx.fillStyle='#A9A4E0';cx.fillRect(0,0,cv.width,cv.height);cx.globalCompositeOperation='lighter';cx.setTransform(z,0,0,z,cv.width/2-cam.x*z,cv.height/2-cam.y*z);
     const gl=(X,Y,r,al)=>{cx.globalAlpha=al;cx.drawImage(glowDot(),X-r,Y-r,r*2,r*2)};for(const p of M.props)if(p.k==='lamp'){const q=wp(p.x,p.y);if(see(q[0],q[1]))gl(q[0],q[1]-92,95+Math.sin(time*2+p.x)*6,.5)}for(const o of houses)if(o.show){const q=wp(o.x,o.y);gl(q[0],q[1]-70,o.state==='complete'?210:120,o.state==='complete'?.38:.2)}const q=wp(...M.plaza);gl(q[0],q[1]-20,200,.45);cx.globalAlpha=1;cx.globalCompositeOperation='source-over';
     if(!calm&&Math.random()<dt*api.fire){const X=w*(.12+Math.random()*.76),Y=h*(.1+Math.random()*.3);FX.firework(X,Y,.8+Math.random()*.6);if(api.fire>1)Snd.boom()}}
-  for(const c of clouds){c.x+=c.v*dt;if(c.x>GB.x+GB.w+300)c.x=GB.x-300;cx.globalAlpha=festive?.35:.62;spr1(spr.cloud,c.x,c.y-120,c.k);cx.globalAlpha=1}
+  for(const c of clouds){c.x+=c.v*dt;if(c.x>GB.x+GB.w+300)c.x=GB.x-300;cx.globalAlpha=festive?.28:.45;spr1(spr.cloud,c.x,c.y-120,c.k);cx.globalAlpha=1}
   /* fog wraps any house that is coming soon */
   for(const o of houses)if(o.show&&o.state==='soon'){const q=wp(o.x,o.y);for(let i=0;i<7;i++){cx.globalAlpha=.5+.14*Math.sin(time*.6+i);spr1(spr.cloud,q[0]+Math.sin(time*.22+i*1.9)*95+(i-3)*30,q[1]+30-i*46,.8+i%3*.22)}cx.globalAlpha=1}
   for(const o of houses)if(o.show){const q=wp(o.x,o.y),p=toS(q[0],q[1]-(o.state==='soon'?330:265)),k=clamp(cam.z*1.25,.62,1);o.tag.style.transform=`translate(-50%,-100%) translate(${p[0].toFixed(1)}px,${(p[1]+Math.sin(time*2+o.x)*3).toFixed(1)}px) scale(${k.toFixed(3)})`;o.tag.style.visibility=p[0]<-120||p[0]>w+120||p[1]<20||p[1]>h+100?'hidden':''}}

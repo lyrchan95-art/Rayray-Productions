@@ -92,3 +92,6 @@ let last=0;function loop(now){requestAnimationFrame(loop);const dt=Math.min(.034
   $('fill').innerHTML=`<svg viewBox="-66 -72 132 126">${face(0,0,1,{fur:'#FFC27F',stripes:'#EE9C55',muzzle:'#FFF6E8'})}</svg>`;
   $('coins').insertAdjacentHTML('afterbegin',COIN);FX.size();await Town.init(DATA.town);Town.show(true);coins();giftDot();Town.focus((Town.next||{def:HOUSES[0]}).def.id,0,true);title();off('curtain');requestAnimationFrame(loop);
   if('serviceWorker'in navigator&&location.protocol==='https:'&&document.querySelector('link[rel=manifest]'))navigator.serviceWorker.register('sw.js').catch(()=>{})})();
+
+// browsers without overflow:clip: undo any scroll at once
+addEventListener('scroll',()=>{for(const e of[document.documentElement,document.body])if(e.scrollTop||e.scrollLeft)e.scrollTop=e.scrollLeft=0},true);

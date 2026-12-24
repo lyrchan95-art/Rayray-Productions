@@ -1,8 +1,8 @@
 // node tools/test.mjs [shotsDir]   Plays the whole game with a real pointer and checks the rules. Needs Playwright + Chromium.
-// Independent sections run side by side. SECTION=house1 node tools/test.mjs runs one of: house1 bakery villa rules shapes
+// Independent sections run side by side. SECTION=house1 node tools/test.mjs runs one of: house1 bakery villa after rules shapes
 import{createRequire}from'node:module';import fs from'node:fs';import path from'node:path';import{fileURLToPath}from'node:url';import assert from'node:assert/strict';
 import{spawn}from'node:child_process';
-const SECT=['house1','bakery','villa','rules','shapes'],only=process.env.SECTION;
+const SECT=['house1','bakery','villa','after','rules','shapes'],only=process.env.SECTION;
 if(!only){const r=await Promise.all(SECT.map(s=>new Promise(d=>{let o='';const c=spawn(process.execPath,process.argv.slice(1),{env:{...process.env,SECTION:s}});c.stdout.on('data',b=>o+=b);c.stderr.on('data',b=>o+=b);c.on('close',k=>{console.log(`${s}\n${o}`);d(k)})})));const bad=r.some(k=>k);console.log(bad?'FAILED':'all passed');process.exit(bad?1:0)}
 const pw=createRequire(import.meta.url)('playwright'),R=path.join(path.dirname(fileURLToPath(import.meta.url)),'..'),shots=process.argv[2],URL_='file://'+path.join(R,'index.html'),KEY='momos-town.save';
 const town=JSON.parse(fs.readFileSync(R+'/data/town.json')),levels=Object.fromEntries(fs.readdirSync(R+'/data/levels').map(f=>JSON.parse(fs.readFileSync(R+'/data/levels/'+f))).map(l=>[l.id,l]));
@@ -48,6 +48,9 @@ if(only==='villa'){
 /* ---- 4. finale, once ---- */
 await p.click('#next');await p.waitForSelector('#story:not(.off)',{timeout:20000});await story(p);await p.waitForFunction(()=>Save.s.festival,null,{timeout:20000});await p.waitForTimeout(4200);await snap(p,'festival');await p.waitForSelector('#story:not(.off)',{timeout:20000});await story(p);await p.waitForSelector('#photo:not(.off)',{timeout:20000});await p.waitForTimeout(700);await snap(p,'group');await p.click('#back');await p.waitForSelector('#story:not(.off)');await story(p);await p.waitForTimeout(2200);await p.waitForSelector('#story:not(.off)');await snap(p,'tease');await story(p);await p.waitForTimeout(2500);await snap(p,'map-end');
 assert(await p.evaluate(()=>Town.houses().find(h=>h.id==='clock').show));await p.reload();await booted(p);await p.click('#play');await p.waitForTimeout(5000);assert.equal(await p.locator('#story:not(.off)').count(),0);assert((await save(p)).festival);ok('festival plays exactly once and the map stays in festival state');
+await p.context().close()}
+if(only==='after'){
+p=await page(doneSave(town.houses.flatMap(h=>h.rooms),{coins:450,festival:true,seen:{'out:cottage':1,'out:bakery':1,'out:villa':1,festival:1}}));await p.click('#play');await p.waitForTimeout(500);
 /* replay, daily, reset */
 const c0=(await save(p)).coins;await p.click('#gift');await p.waitForTimeout(500);await snap(p,'daily');assert.equal((await save(p)).coins,c0+25);await p.evaluate(()=>sheets());await p.waitForTimeout(400);await p.click('#gift');await p.waitForTimeout(300);assert.equal((await save(p)).coins,c0+25);ok('daily gift pays once a day');await p.evaluate(()=>sheets());await p.waitForTimeout(400);
 await enter(p,'cottage','cat-room');await p.waitForTimeout(700);await play(p);await p.waitForSelector('#done:not(.off)');assert.equal((await save(p)).coins,c0+45);ok('replay pays 20');await p.click('#next');await p.waitForTimeout(1500);
@@ -64,5 +67,5 @@ p=await page(doneSave(town.houses.flatMap(h=>h.rooms),{seen:{'out:cottage':1,'ou
 }
 if(only==='shapes'){
 /* ---- 7. screen shapes ---- */
-for(const[w,h]of[[320,568],[844,390],[768,1024],[1440,900]]){p=await page(doneSave(town.houses.slice(0,2).flatMap(q=>q.rooms),{seen:{'out:cottage':1,'out:bakery':1,'in:villa':1}}),{width:w,height:h});await p.click('#play');await p.waitForTimeout(500);await snap(p,`map-${w}`);await enter(p,'villa','pool-villa');await p.waitForTimeout(800);assert.equal(await play(p,3),3);const out=await p.evaluate(()=>['home','bar','hint','mute','sort'].filter(i=>{const r=document.getElementById(i).getBoundingClientRect();return r.left<0||r.right>innerWidth||r.top<0||r.bottom>innerHeight}));assert.deepEqual(out,[]);await p.waitForTimeout(600);await snap(p,`room-${w}`);await p.context().close()}ok('phone, landscape, tablet and desktop layouts play')}
+for(const[w,h]of[[320,568],[844,390],[768,1024],[1440,900]]){p=await page(doneSave(town.houses.slice(0,2).flatMap(q=>q.rooms),{seen:{'out:cottage':1,'out:bakery':1,'in:villa':1}}),{width:w,height:h});await p.click('#play');await p.waitForTimeout(500);await snap(p,`map-${w}`);await enter(p,'villa','pool-villa');await p.waitForTimeout(800);assert.equal(await play(p,3),3);await p.evaluate(()=>{off('toast');document.getElementById('houseC').scrollIntoView();document.body.scrollTop=40});await p.waitForTimeout(100);assert.equal(await p.evaluate(()=>document.body.scrollTop+scrollY),0,'page scrolled');const out=await p.evaluate(()=>['home','bar','hint','mute','sort'].filter(i=>{const r=document.getElementById(i).getBoundingClientRect();return r.left<0||r.right>innerWidth||r.top<0||r.bottom>innerHeight}));assert.deepEqual(out,[]);await p.waitForTimeout(600);await snap(p,`room-${w}`);await p.context().close()}ok('phone, landscape, tablet and desktop layouts play')}
 assert.deepEqual(errs,[],'console errors');ok('no console errors or warnings');await browser.close();
