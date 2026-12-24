@@ -11,7 +11,7 @@ function toast(t){const e=$('toast');e.textContent=t;off('toast',false);clearTim
 let shownCoins=0;function coins(anim){const to=Save.s.coins,e=$('coinN');if(!anim||calm){shownCoins=to;e.textContent=to;return}const from=shownCoins,t0=performance.now();shownCoins=to;let last=0;(function f(n){const u=Math.min(1,(n-t0)/900);e.textContent=Math.round(from+(to-from)*u);if(n-last>90){last=n;Snd.coin(u*4)}if(u<1)requestAnimationFrame(f)})(t0)}
 
 /* ---- story cards ---- */
-function story(key){const P=STORY[key];if(!P)return Promise.resolve();return new Promise(done=>{let i=0;const draw=()=>{$('storyArt').innerHTML=svg(P[i].a());$('storyText').textContent=P[i].t;$('dots').innerHTML=P.length>1?P.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join(''):'';$('storyNext').textContent=i<P.length-1?'Next':'Continue';$('storySkip').style.visibility=P.length>1&&i<P.length-1?'':'hidden'};
+function story(key){const P=(STORY[key]||[]).filter(c=>!c.unless||!Save.s.bought.includes(c.unless));if(!P.length)return Promise.resolve();return new Promise(done=>{let i=0;const draw=()=>{$('storyArt').innerHTML=svg(P[i].a());$('storyText').textContent=P[i].t;$('dots').innerHTML=P.length>1?P.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join(''):'';$('storyNext').textContent=i<P.length-1?'Next':'Continue';$('storySkip').style.visibility=P.length>1&&i<P.length-1?'':'hidden'};
   const close=()=>{off('story');done()};on('storyNext',()=>{Snd.tap();if(++i<P.length)draw();else close()});on('storySkip',()=>{Snd.tap();close()});draw();off('story',false);$('storyNext').focus({preventScroll:true})})}
 const once=async(id,key)=>{if(Save.s.seen[id])return;await story(key||id);Save.s.seen[id]=1;Save.write()};
 
@@ -36,7 +36,7 @@ const mapMusic=()=>Snd.setMusic(Save.s.set.music&&Save.s.set.sound,Save.s.festiv
 let running=false;
 async function events(){if(running)return;running=true;try{
   for(const h of HOUSES)if(!h.soon&&Save.complete(h)&&!Save.s.seen['out:'+h.id]){Town.focus(h.id);await wait(700);Town.celebrate(h.id);Snd.unlock();toast(h.neighborName?h.neighborName+' moved in':h.name+' is complete');await wait(2300);if(cur)return;await once('out:'+h.id);
-    const nx=HOUSES.find(q=>q.unlock&&q.unlock.after===h.id&&Save.visible(q));if(nx){Town.sync();Town.focus(nx.id);await wait(900);Town.celebrate(nx.id);Snd.unlock();toast(nx.name+' is open');await wait(1200)}}
+    const nx=HOUSES.find(q=>q.unlock&&q.unlock.after===h.id&&Save.visible(q)&&!Save.s.bought.includes(q.id));if(nx){Town.sync();Town.focus(nx.id);await wait(900);Town.celebrate(nx.id);Snd.unlock();toast(nx.name+' is open');await wait(1200)}}
   if(Save.allDone()&&!Save.s.festival){Save.s.festival=true;Save.write()}
   if(Save.s.festival&&!Save.s.seen.festival){mapMusic();Town.sync();Town.fire=2.6;Town.plazaView();Snd.done();toast('The Town Festival begins');await wait(calm?2500:6500);if(cur)return;Town.fire=.9;await story('festival');await groupPhoto();await story('credits');Save.s.seen.festival=1;Save.write();Town.focus('clock');await wait(1500);await story('tease');Town.fire=.35;Town.wide()}
   }finally{running=false;Town.fire=Math.min(Town.fire,.35)}}
@@ -91,7 +91,7 @@ let last=0;function loop(now){requestAnimationFrame(loop);const dt=Math.min(.034
   $('hand').innerHTML=`<svg viewBox="-30 -30 80 90">${sh('M-14 52C-22 20-20-14 0-18S24 20 18 52Z','#FFC27F',pa('M-26 36H-10M-26 46H-12M28 36H12M28 46H14','none',6,'#EE9C55'),5)}${paw(1,-1,.72,'#F78FA2')}</svg>`;
   $('fill').innerHTML=`<svg viewBox="-66 -72 132 126">${face(0,0,1,{fur:'#FFC27F',stripes:'#EE9C55',muzzle:'#FFF6E8'})}</svg>`;
   $('coins').insertAdjacentHTML('afterbegin',COIN);FX.size();await Town.init(DATA.town);Town.show(true);coins();giftDot();Town.focus((Town.next||{def:HOUSES[0]}).def.id,0,true);title();off('curtain');requestAnimationFrame(loop);
-  if('serviceWorker'in navigator&&location.protocol==='https:'&&document.querySelector('link[rel=manifest]'))navigator.serviceWorker.register('sw.js').catch(()=>{})})();
+  if('serviceWorker'in navigator&&/^http/.test(location.protocol)&&isSecureContext&&document.querySelector('link[rel=manifest]'))navigator.serviceWorker.register('sw.js').catch(()=>{})})();
 
 // browsers without overflow:clip: undo any scroll at once
 addEventListener('scroll',()=>{for(const e of[document.documentElement,document.body])if(e.scrollTop||e.scrollLeft)e.scrollTop=e.scrollLeft=0},true);

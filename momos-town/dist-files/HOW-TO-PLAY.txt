@@ -1,0 +1,21 @@
+MOMO'S TOWN
+
+JUST PLAY
+  Double-click index.html. It opens in your browser and works offline.
+
+INSTALL IT AS AN APP
+  1. Start the local server (needs Python 3):
+       Windows      double-click start-windows.bat
+       Mac / Linux  open a terminal in this folder and run:  sh start-mac-linux.sh
+  2. The game opens at http://localhost:8123
+  3. Chrome or Edge: click the install icon at the right of the address bar.
+     Safari on Mac: File > Add to Dock.
+  4. Close the server window. In Chrome and Edge the app also opens without it.
+
+ON A PHONE
+  A phone needs the folder on an https site. Open it there, then
+  Android Chrome: menu > Add to Home screen.  iPhone Safari: Share > Add to Home Screen.
+
+SAVES
+  Progress stays in the browser you play in. The double-clicked file and the
+  installed app keep separate saves, so pick one.

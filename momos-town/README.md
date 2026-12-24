@@ -14,7 +14,7 @@ node build.mjs
 node tools/test.mjs
 ```
 
-`build.mjs` writes `index.html` and `sw.js`; never edit those two by hand. `tools/test.mjs` needs Playwright and plays every room with real drags. `node tools/icons.mjs` redraws the app icons.
+`sh tools/pack.sh out.zip` makes the zip for players. `build.mjs` writes `index.html` and `sw.js`; never edit those two by hand. `tools/test.mjs` needs Playwright and plays every room with real drags. `node tools/icons.mjs` redraws the app icons.
 
 ## Why it is built this way
 

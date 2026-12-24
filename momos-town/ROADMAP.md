@@ -10,6 +10,7 @@
 | Clouds hid houses | Made them fainter |
 | Coins and buttons showed behind the title screen | Hidden until Play |
 | A tap or focus on a house card while it slid in could scroll the whole page and cut off the top buttons for the rest of the room | The page can no longer scroll, and every screen size is tested for it |
+| Finishing the cottage after buying the bakery early showed a card saying the bakery was still shut | That card and the "is open" message are skipped |
 | Momo and Bear were cropped in the festival photo | Moved the group inward |
 
 ## Covered by the test suite
@@ -30,9 +31,9 @@ Script time per frame with the CPU slowed 4x, on a desktop test browser: map 3.9
 - Installing the app, playing offline, the Share sheet.
 - Sound and music by ear.
 
-## Balance to decide
+## Balance
 
-- **The 750-coin early unlock is almost never used.** House 1 pays at most 450 coins, and finishing it opens House 2 anyway. A price near 300 would be a real choice after two rooms.
+- **Early unlock for House 2: 300 coins.** It was 750, which House 1 (450 coins at most) could never pay for. Two clean rooms now pay exactly 300, so a player can open the bakery before the balcony.
 - **Coins buy nothing after House 2.** Town decorations are the natural use, and they fit the plot-based map.
 
 ## Monetization (nothing here is implemented)
