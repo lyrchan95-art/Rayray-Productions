@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#FFF4E0">
+<meta name="description" content="Peel stickers, restore ten little rooms and bring a storm-scattered town back home.">
+<title>Momo's Town 桃桃小鎮</title>
+<!--PWA--><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Momo's Town"><!--/PWA-->
+<style>/*CSS*/</style>
+</head>
+<body data-scr="map">
+<div id="probe"></div>
+<canvas id="town" aria-label="Town map"></canvas>
+<div id="mapui"><div class="pill" id="coins"><span id="coinN">0</span></div>
+  <button class="round" id="gift" aria-label="Daily sticker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linejoin="round" stroke-linecap="round"><path d="M4 11h16v9H4z" fill="#FBB9C5"/><path d="M3 7h18v4H3z" fill="#FFE39A"/><path d="M12 7v13M12 7c-5 0-6-5-2.500-5S12 7 12 7s-1-5 2.500-5S17 7 12 7z"/></svg></button>
+  <button class="round" id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round"><path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.500" cy="7" r="2.500" fill="#FBB9C5"/><circle cx="8.500" cy="17" r="2.500" fill="#A8DCC6"/></svg></button></div>
+<div id="bg"></div>
+<div id="world"><canvas id="roomGrey"></canvas><canvas id="room"></canvas><canvas id="ghost"></canvas>
+  <div id="tray" class="off"><div id="tip"></div><button id="sort" aria-label="Sort stickers">Mixed</button></div></div>
+<div id="combo" aria-hidden="true"></div>
+<canvas id="fx"></canvas>
+<button class="ui round play" id="home" aria-label="Back to town"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11v8.500h14V11" fill="#FFF3E3"/><path d="M2.500 12L12 3.500 21.500 12" fill="#FBB9C5"/><path d="M10 19.500v-5h4v5"/></svg></button>
+<div class="ui play" id="bar" role="progressbar" aria-label="Stickers placed" aria-valuemin="0"><div id="fill"></div></div>
+<button class="ui round play" id="hint" aria-label="Hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.700" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17c0-2.500-3-4-3-7.500a6 6 0 0 1 12 0c0 3.500-3 5-3 7.500z" fill="#FFE39A"/><path d="M10 21h4"/></svg></button>
+<button class="ui round play" id="mute" aria-label="Sound" aria-pressed="true"></button>
+<div class="ui" id="hand"></div>
+<div class="ui off" id="done"><h1 id="doneT"></h1><div id="earn"></div><div class="row"><button class="btn main" id="next"></button><button class="btn" id="snap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linejoin="round"><path d="M3 8.500a2 2 0 0 1 2-2h2.500L9 4h6l1.500 2.500H19a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="#FFE39A"/><circle cx="12" cy="12.600" r="3.600"/></svg>Photo</button></div></div>
+<div class="ui off" id="title"><div><h1>Momo’s<br>Town</h1><div class="zh" lang="zh-Hant">桃桃小鎮</div></div><button class="btn main" id="play">Play</button></div>
+<div class="veil sheet off" id="house" role="dialog" aria-labelledby="houseH"><div class="card" id="houseC"></div></div>
+<div class="veil sheet off" id="daily" role="dialog" aria-label="Daily stickers"><div class="card" id="dailyC"></div></div>
+<div class="veil sheet off" id="set" role="dialog" aria-label="Settings"><div class="card" id="setC"></div></div>
+<div class="veil off" id="story" role="dialog" aria-label="Story"><div class="card"><div class="art" id="storyArt"></div><p id="storyText" aria-live="polite"></p><div class="foot"><button class="link" id="storySkip">Skip</button><span class="dots" id="dots"></span><button class="btn main" id="storyNext">Next</button></div></div></div>
+<div class="veil off" id="photo" role="dialog" aria-label="Your photo"><img id="shot" alt=""><div class="row"><button class="btn main" id="share">Share</button><button class="btn" id="save">Save photo</button><button class="btn" id="back">Done</button></div></div>
+<div class="veil" id="curtain" role="status"><svg class="p" id="curP" viewBox="-66 -76 132 132"></svg><span id="curT">Momo's Town</span><i><b id="curB"></b></i></div>
+<div class="ui off" id="toast" role="status"></div>
+<div class="ui" id="flash"></div>
+<script>
+/*JS*/
+</script>
+</body>
+</html>

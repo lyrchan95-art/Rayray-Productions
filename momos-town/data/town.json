@@ -1,0 +1,21 @@
+{
+  "seed": 7,
+  "margin": 5,
+  "plots": [
+    {"houseId": "cottage", "gridX": 2, "gridY": 1},
+    {"houseId": "bakery", "gridX": 9, "gridY": 3},
+    {"houseId": "villa", "gridX": 11, "gridY": 11},
+    {"houseId": "clock", "gridX": 3, "gridY": 10}
+  ],
+  "houses": [
+    {"id": "cottage", "name": "Momo's Cottage", "zh": "桃桃小屋", "art": "cottage", "tint": "#FBB9C3", "neighbor": "momo", "neighborName": "Momo",
+     "about": "Three rooms, soft landings. Bring Momo home.", "rooms": ["cat-room", "kitchen", "balcony"]},
+    {"id": "bakery", "name": "Bear's Bakery House", "zh": "小熊麵包屋", "art": "bakery", "tint": "#FBC877", "neighbor": "bear", "neighborName": "Bear",
+     "about": "Shop below, home above. Watch for tiny stickers.", "rooms": ["bakery", "bear-bedroom", "rooftop", "pantry"], "unlock": {"after": "cottage", "price": 750}},
+    {"id": "villa", "name": "Moon Villa", "zh": "月光別墅", "art": "villa", "tint": "#C3B1F0", "neighbor": "rabbit", "neighborName": "Rabbit", "vip": true,
+     "about": "The mysterious singer's house by the sea.", "rooms": ["pool-villa", "star-room", "sunset-deck"], "unlock": {"after": "bakery"}},
+    {"id": "clock", "name": "The Clock House", "zh": "時光鐘樓", "art": "clock", "tint": "#8C93D6", "soon": true, "after": "festival",
+     "about": "Its clock runs backwards. Coming soon.", "rooms": []}
+  ],
+  "daily": ["sstarT", "macaronT", "duckfloat", "honeyT", "sshellT", "donutT", "starcush"]
+}

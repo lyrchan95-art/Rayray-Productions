@@ -1,0 +1,73 @@
+{
+  "id": "kitchen",
+  "title": "Kitchen",
+  "zh": "廚房",
+  "icon": "souppot",
+  "page": "#EEF8EE",
+  "print": "#CDE8D6",
+  "tolerance": 0.08,
+  "background": {
+    "wall": {
+      "type": "paper",
+      "c": [
+        [
+          "#E4F5EA",
+          "#CDEBDA"
+        ],
+        [
+          "#D8F0E2",
+          "#E8F8EE"
+        ]
+      ],
+      "motif": [
+        "flower",
+        "dot",
+        "leaf"
+      ],
+      "mc": [
+        "#BFE3CF",
+        "#C9E9D7"
+      ],
+      "base": [
+        [
+          "#FFFDF6",
+          "#FFFFFF"
+        ],
+        "#CDEBDA",
+        "#FFFDF6"
+      ],
+      "baseType": "tile"
+    },
+    "floor": {
+      "type": "check",
+      "c": [
+        "#FFF8E8",
+        "#FBD9B4"
+      ],
+      "line": "#E3B78C"
+    },
+    "edge": [
+      "#FFFDF6",
+      "#D9EBD3",
+      "#B9D9C2",
+      "#E3A97A",
+      "#CF9062"
+    ]
+  },
+  "stickers": [
+    {"id":"checkrug","x":0.4862,"y":0.7677,"z":1},
+    {"id":"fridge","x":0.4816,"y":0.5675,"z":44},
+    {"id":"counter","x":0.6472,"y":0.6229,"z":81},
+    {"id":"ktable","x":0.4954,"y":0.7634,"z":173},
+    {"id":"stove","x":0.7806,"y":0.6868,"z":123},
+    {"id":"kwindow","x":0.2424,"y":0.36,"z":2},
+    {"id":"cupshelf","x":0.684,"y":0.3398,"z":3},
+    {"id":"stoolA","x":0.3344,"y":0.7869,"z":188},
+    {"id":"panrack","x":0.845,"y":0.3958,"z":4},
+    {"id":"souppot","x":0.7852,"y":0.5851,"z":124,"on":"stove"},
+    {"id":"stoolB","x":0.6334,"y":0.7975,"z":195},
+    {"id":"toaster","x":0.707,"y":0.5468,"z":82,"on":"counter"},
+    {"id":"fruit","x":0.4954,"y":0.6782,"z":174,"on":"ktable"},
+    {"id":"momoChef","x":0.2792,"y":0.7017,"z":132}
+  ]
+}

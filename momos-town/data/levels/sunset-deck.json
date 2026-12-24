@@ -1,0 +1,73 @@
+{
+  "id": "sunset-deck",
+  "title": "Beach Deck at Sunset",
+  "zh": "日落沙灘",
+  "icon": "campfire",
+  "page": "#FFE0D2",
+  "print": "#F9BFAE",
+  "tolerance": 0.064,
+  "background": {
+    "wall": {
+      "type": "sunset",
+      "c": [
+        [
+          "#9A8FD8",
+          "#F3A9B8",
+          "#FFD2A6"
+        ],
+        [
+          "#A594DA",
+          "#F7B0B4",
+          "#FFDCA2"
+        ]
+      ],
+      "rail": null
+    },
+    "floor": {
+      "type": "sand",
+      "c": [
+        "#FBE0B0",
+        "#F0CD96"
+      ],
+      "deck": 4
+    },
+    "edge": [
+      "#FFF3DC",
+      "#E9A9A6",
+      "#D98F93",
+      "#DDB27C",
+      "#C39660"
+    ],
+    "sun": "#FFD9A0"
+  },
+  "stickers": [
+    {"id":"towelmat","x":0.3068,"y":0.8039,"z":1},
+    {"id":"tikibar","x":0.6495,"y":0.6325,"z":87},
+    {"id":"stageB","x":0.776,"y":0.7357,"z":155},
+    {"id":"palmA","x":0.5,"y":0.5654,"z":43},
+    {"id":"lanternsR","x":0.73,"y":0.2083,"z":2},
+    {"id":"dlounger","x":0.3206,"y":0.6868,"z":123},
+    {"id":"campfire","x":0.5,"y":0.7911,"z":191},
+    {"id":"lanternsL","x":0.27,"y":0.2083,"z":3},
+    {"id":"dparasol","x":0.2424,"y":0.6931,"z":127},
+    {"id":"boatw","x":0.1044,"y":0.5026,"z":4},
+    {"id":"surfA","x":0.3896,"y":0.5994,"z":65},
+    {"id":"surfB","x":0.3436,"y":0.6207,"z":79},
+    {"id":"sunbird","x":0.8956,"y":0.4054,"z":5},
+    {"id":"cooler","x":0.5828,"y":0.7017,"z":132},
+    {"id":"sandcastle","x":0.1918,"y":0.7592,"z":170},
+    {"id":"firebox","x":0.73,"y":0.8081,"z":202},
+    {"id":"rabbitFest","x":0.7806,"y":0.7006,"z":156,"on":"stageB"},
+    {"id":"bearFest","x":0.6242,"y":0.8614,"z":237},
+    {"id":"momoFest","x":0.4034,"y":0.7634,"z":173},
+    {"id":"coconutT","x":0.6012,"y":0.4965,"z":88,"on":"tikibar"},
+    {"id":"starjarT","x":0.6978,"y":0.5412,"z":89,"on":"tikibar"},
+    {"id":"icepopT","x":0.5828,"y":0.6392,"z":133,"on":"cooler"},
+    {"id":"melonT","x":0.3252,"y":0.8081,"z":202},
+    {"id":"crabT","x":0.4448,"y":0.872,"z":244},
+    {"id":"sstarT","x":0.362,"y":0.855,"z":233},
+    {"id":"dflopsT","x":0.293,"y":0.7634,"z":173},
+    {"id":"lanternT","x":0.5184,"y":0.9061,"z":267},
+    {"id":"bball","x":0.4172,"y":0.8081,"z":202}
+  ]
+}

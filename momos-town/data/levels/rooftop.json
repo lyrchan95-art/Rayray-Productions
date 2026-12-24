@@ -1,0 +1,68 @@
+{
+  "id": "rooftop",
+  "title": "Rooftop Café",
+  "zh": "天台咖啡店",
+  "icon": "latteT",
+  "page": "#FFE9DE",
+  "print": "#F6C9B8",
+  "tolerance": 0.072,
+  "background": {
+    "wall": {
+      "type": "dusk",
+      "c": [
+        [
+          "#F7B9A8",
+          "#FFD3B0",
+          "#FFE9BC"
+        ],
+        [
+          "#F9C2AC",
+          "#FFD9B4",
+          "#FFEEC4"
+        ]
+      ],
+      "rail": "#8A5A4A"
+    },
+    "floor": {
+      "type": "tiles",
+      "c": [
+        "#F6E3D3",
+        "#EBCDB8"
+      ],
+      "line": "#CDA58E"
+    },
+    "edge": [
+      "#FFF3DC",
+      "#D9A58E",
+      "#C48C76",
+      "#C98A72",
+      "#AC6E5A"
+    ],
+    "sun": "#FFE3A0"
+  },
+  "fixed": [
+    {"id":"bulbs2","x":0.27,"y":0.2083}
+  ],
+  "stickers": [
+    {"id":"stripemat","x":0.5,"y":0.7741,"z":1},
+    {"id":"cafebar","x":0.6909,"y":0.6559,"z":102},
+    {"id":"umbtable","x":0.5046,"y":0.7592,"z":170},
+    {"id":"loungesofa","x":0.3114,"y":0.6697,"z":111},
+    {"id":"olive","x":0.5,"y":0.5718,"z":47},
+    {"id":"bulbs","x":0.73,"y":0.2083,"z":2},
+    {"id":"cafechairA","x":0.3988,"y":0.7357,"z":155},
+    {"id":"aboard","x":0.8128,"y":0.7698,"z":177},
+    {"id":"cafechairB","x":0.638,"y":0.7528,"z":166},
+    {"id":"espresso","x":0.6472,"y":0.5178,"z":103,"on":"cafebar"},
+    {"id":"rplanter","x":0.1205,"y":0.7262,"z":149},
+    {"id":"sidetable","x":0.2286,"y":0.7762,"z":181},
+    {"id":"lanternBig","x":0.7254,"y":0.8145,"z":207},
+    {"id":"bearWaiter","x":0.6196,"y":0.8465,"z":228},
+    {"id":"catWaiter","x":0.385,"y":0.8444,"z":226},
+    {"id":"macaronT","x":0.2286,"y":0.7188,"z":182,"on":"sidetable"},
+    {"id":"latteT","x":0.5046,"y":0.6684,"z":171,"on":"umbtable"},
+    {"id":"sugarT","x":0.7024,"y":0.5476,"z":104,"on":"cafebar"},
+    {"id":"cactusT","x":0.7576,"y":0.5689,"z":105,"on":"cafebar"},
+    {"id":"sparrowT","x":0.8128,"y":0.6842,"z":178,"on":"aboard"}
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "id": "bear-bedroom",
+  "title": "Bear's Bedroom",
+  "zh": "小熊睡房",
+  "icon": "teddy",
+  "page": "#F7F0DE",
+  "print": "#E6D6B0",
+  "tolerance": 0.074,
+  "background": {
+    "wall": {
+      "type": "planks",
+      "c": [
+        [
+          "#F3D9B4",
+          "#E9C797"
+        ],
+        [
+          "#EFD0A4",
+          "#F6DFBE"
+        ]
+      ],
+      "mc": [
+        "#D9B07C",
+        "#E2BD8C"
+      ]
+    },
+    "floor": {
+      "type": "planks",
+      "c": [
+        "#D9A878",
+        "#D29E6C",
+        "#DEB186"
+      ],
+      "line": "#B07F58"
+    },
+    "edge": [
+      "#FFF3DC",
+      "#E2BD8C",
+      "#CDA06A",
+      "#B8875F",
+      "#9E6E4A"
+    ],
+    "sun": "#FFE9B8"
+  },
+  "stickers": [
+    {"id":"bearrug","x":0.4954,"y":0.8018,"z":1},
+    {"id":"wardrobe","x":0.5483,"y":0.5771,"z":51},
+    {"id":"bbed","x":0.4862,"y":0.6484,"z":97},
+    {"id":"bookcase","x":0.8197,"y":0.6942,"z":128},
+    {"id":"nightwin","x":0.7254,"y":0.3266,"z":2},
+    {"id":"armchair","x":0.7208,"y":0.7698,"z":177},
+    {"id":"nightst","x":0.2746,"y":0.6569,"z":103},
+    {"id":"starstrand","x":0.2792,"y":0.2133,"z":3},
+    {"id":"honeypic","x":0.178,"y":0.3944,"z":4},
+    {"id":"bplant","x":0.1366,"y":0.7251,"z":148},
+    {"id":"nlamp","x":0.2838,"y":0.5651,"z":104,"on":"nightst"},
+    {"id":"blanketbsk","x":0.3068,"y":0.7528,"z":166},
+    {"id":"bearPj","x":0.4954,"y":0.7932,"z":193},
+    {"id":"teddy","x":0.4678,"y":0.5461,"z":98,"on":"bbed"},
+    {"id":"alarm","x":0.2608,"y":0.5864,"z":105,"on":"nightst"},
+    {"id":"honeyT","x":0.8174,"y":0.4406,"z":129,"on":"bookcase"},
+    {"id":"slippers","x":0.408,"y":0.7315,"z":152},
+    {"id":"storybook","x":0.5322,"y":0.8614,"z":237},
+    {"id":"sockT","x":0.339,"y":0.8486,"z":229}
+  ]
+}

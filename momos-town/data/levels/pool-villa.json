@@ -1,0 +1,79 @@
+{
+  "id": "pool-villa",
+  "title": "Living Room + Pool",
+  "zh": "泳池客廳",
+  "icon": "duckfloat",
+  "page": "#F1ECFC",
+  "print": "#D9CBF3",
+  "tolerance": 0.068,
+  "background": {
+    "wall": {
+      "type": "paper",
+      "c": [
+        [
+          "#ECE4FC",
+          "#D9CCF5"
+        ],
+        [
+          "#E2D7F8",
+          "#F0E9FD"
+        ]
+      ],
+      "motif": [
+        "moon",
+        "star",
+        "dot"
+      ],
+      "mc": [
+        "#C9B8EE",
+        "#D3C5F2"
+      ]
+    },
+    "floor": {
+      "type": "tiles",
+      "c": [
+        "#FFFDFF",
+        "#F0E8F8"
+      ],
+      "line": "#D3C6E6"
+    },
+    "edge": [
+      "#FFFDFF",
+      "#D3C2F0",
+      "#BBA6E2",
+      "#C9A9DB",
+      "#A888C4"
+    ],
+    "pool": [
+      5.5,
+      5.4,
+      9.3,
+      9.3
+    ],
+    "sun": 0
+  },
+  "stickers": [
+    {"id":"moonrug","x":0.4678,"y":0.674,"z":1},
+    {"id":"moonsofa","x":0.3758,"y":0.6399,"z":92},
+    {"id":"tvunit","x":0.661,"y":0.6229,"z":81},
+    {"id":"seawin","x":0.2976,"y":0.3067,"z":2},
+    {"id":"tv","x":0.6932,"y":0.4181,"z":3},
+    {"id":"glasst","x":0.4954,"y":0.691,"z":125},
+    {"id":"plounger","x":0.2332,"y":0.7528,"z":166},
+    {"id":"bigpalm","x":0.8726,"y":0.7336,"z":153},
+    {"id":"pparasol","x":0.2286,"y":0.6868,"z":123},
+    {"id":"vposter","x":0.8358,"y":0.3777,"z":4},
+    {"id":"speaker","x":0.7737,"y":0.6729,"z":114},
+    {"id":"moonlamp","x":0.4908,"y":0.5654,"z":43},
+    {"id":"pouf","x":0.6472,"y":0.6931,"z":127},
+    {"id":"floatring","x":0.4908,"y":0.8081,"z":202},
+    {"id":"coolcat","x":0.7116,"y":0.7996,"z":197},
+    {"id":"duckfloat","x":0.4954,"y":0.8699,"z":243},
+    {"id":"towels","x":0.3896,"y":0.7656,"z":174},
+    {"id":"bballT","x":0.5966,"y":0.8316,"z":218},
+    {"id":"remoteT","x":0.4816,"y":0.6211,"z":126,"on":"glasst"},
+    {"id":"mocktailT","x":0.5092,"y":0.6467,"z":127,"on":"glasst"},
+    {"id":"sunglT","x":0.2838,"y":0.7369,"z":167,"on":"plounger"},
+    {"id":"flopsT","x":0.2792,"y":0.8209,"z":211}
+  ]
+}

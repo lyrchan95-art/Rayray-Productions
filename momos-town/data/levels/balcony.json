@@ -1,0 +1,61 @@
+{
+  "id": "balcony",
+  "title": "Garden Balcony",
+  "zh": "花園露台",
+  "icon": "sunflower",
+  "page": "#EAF6FB",
+  "print": "#CBE6D2",
+  "tolerance": 0.078,
+  "background": {
+    "wall": {
+      "type": "sky",
+      "c": [
+        [
+          "#A9DDF6",
+          "#DDF3FB",
+          "#FFF6DF"
+        ],
+        [
+          "#B5E2F8",
+          "#E6F6FC",
+          "#FFF6DF"
+        ]
+      ],
+      "rail": "#FFFDF6"
+    },
+    "floor": {
+      "type": "deck",
+      "c": [
+        "#EFC795",
+        "#EBBF88",
+        "#F2CDA0"
+      ],
+      "line": "#C99660"
+    },
+    "edge": [
+      "#FFFDF6",
+      "#E9DCC8",
+      "#D6C4AA",
+      "#D9A56E",
+      "#BC8650"
+    ],
+    "sun": "#FFF6D2"
+  },
+  "stickers": [
+    {"id":"striperug","x":0.4908,"y":0.7656,"z":1},
+    {"id":"lemontree","x":0.5,"y":0.5739,"z":48},
+    {"id":"swing","x":0.7438,"y":0.6995,"z":131},
+    {"id":"bistro","x":0.5092,"y":0.7613,"z":172},
+    {"id":"fplanter","x":0.638,"y":0.6144,"z":75},
+    {"id":"tplanter","x":0.3183,"y":0.6346,"z":88},
+    {"id":"fcart","x":0.569,"y":0.8444,"z":226},
+    {"id":"gchair","x":0.3988,"y":0.723,"z":146},
+    {"id":"sunflower","x":0.1872,"y":0.7102,"z":138},
+    {"id":"fairy","x":0.73,"y":0.2222,"z":2},
+    {"id":"birdhouse","x":0.845,"y":0.7677,"z":176},
+    {"id":"wcan","x":0.661,"y":0.7805,"z":184},
+    {"id":"lemonade","x":0.5092,"y":0.6669,"z":173,"on":"bistro"},
+    {"id":"bluebird","x":0.845,"y":0.5269,"z":177,"on":"birdhouse"},
+    {"id":"momoStraw","x":0.3298,"y":0.8103,"z":204}
+  ]
+}

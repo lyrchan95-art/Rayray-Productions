@@ -1,0 +1,74 @@
+{
+  "id": "bakery",
+  "title": "Bakery Shop",
+  "zh": "小熊麵包店",
+  "icon": "croissantT",
+  "page": "#FFF0DC",
+  "print": "#F6D3A6",
+  "tolerance": 0.076,
+  "background": {
+    "wall": {
+      "type": "brick",
+      "c": [
+        [
+          "#FFDDB8",
+          "#FBC79A"
+        ],
+        [
+          "#FCD3A8",
+          "#FFE2C2"
+        ]
+      ],
+      "mc": [
+        "#F2B384",
+        "#F6BF92"
+      ],
+      "base": [
+        [
+          "#FFF3DC",
+          "#FFF8E8"
+        ],
+        "#F0D3A8",
+        "#FFF9EC"
+      ]
+    },
+    "floor": {
+      "type": "tiles",
+      "c": [
+        "#FFEBCB",
+        "#F6CF9E"
+      ],
+      "line": "#DDAA74"
+    },
+    "edge": [
+      "#FFF3DC",
+      "#F2C79A",
+      "#DDA672",
+      "#D9976A",
+      "#BC7A4E"
+    ]
+  },
+  "fixed": [
+    {"id":"bunting2","x":0.7162,"y":0.2066}
+  ],
+  "stickers": [
+    {"id":"doormat","x":0.385,"y":0.8103,"z":1},
+    {"id":"bcase","x":0.5506,"y":0.7379,"z":156},
+    {"id":"breadshelf","x":0.6564,"y":0.6207,"z":79},
+    {"id":"brickoven","x":0.4701,"y":0.5792,"z":52},
+    {"id":"btable","x":0.2746,"y":0.7379,"z":156},
+    {"id":"menuboard","x":0.8726,"y":0.3994,"z":2},
+    {"id":"bakesign","x":0.247,"y":0.2421,"z":3},
+    {"id":"bwindow","x":0.2194,"y":0.4031,"z":4},
+    {"id":"flour","x":0.8542,"y":0.7379,"z":156},
+    {"id":"bchair","x":0.1918,"y":0.7081,"z":137},
+    {"id":"register","x":0.6334,"y":0.6512,"z":157,"on":"bcase"},
+    {"id":"bearBaker","x":0.592,"y":0.6591,"z":104},
+    {"id":"cookiejar","x":0.5069,"y":0.5926,"z":158,"on":"bcase"},
+    {"id":"cupcakeT","x":0.4724,"y":0.5767,"z":159,"on":"bcase"},
+    {"id":"croissantT","x":0.2746,"y":0.6453,"z":157,"on":"btable"},
+    {"id":"donutT","x":0.5391,"y":0.6118,"z":160,"on":"bcase"},
+    {"id":"opensign","x":0.0906,"y":0.4488,"z":5},
+    {"id":"bakemouse","x":0.5782,"y":0.8529,"z":232}
+  ]
+}

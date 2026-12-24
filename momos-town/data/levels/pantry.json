@@ -1,0 +1,81 @@
+{
+  "id": "pantry",
+  "title": "Pantry Tea Room",
+  "zh": "茶室儲物間",
+  "icon": "letter",
+  "page": "#F2F5E4",
+  "print": "#D3DFB8",
+  "tolerance": 0.07,
+  "background": {
+    "wall": {
+      "type": "paper",
+      "c": [
+        [
+          "#F0F4DC",
+          "#DDE8BF"
+        ],
+        [
+          "#E6EECD",
+          "#F4F7E4"
+        ]
+      ],
+      "motif": [
+        "leaf",
+        "dot",
+        "flower"
+      ],
+      "mc": [
+        "#CBDBA6",
+        "#D5E3B6"
+      ],
+      "base": [
+        [
+          "#C9DDB0",
+          "#D3E4BD"
+        ],
+        "#B2CB95",
+        "#DCEBC8"
+      ]
+    },
+    "floor": {
+      "type": "planks",
+      "c": [
+        "#EFC795",
+        "#EBBF88",
+        "#F2CDA0"
+      ],
+      "line": "#C99660"
+    },
+    "edge": [
+      "#FFFDF6",
+      "#C2DAA8",
+      "#A8C58C",
+      "#D9A56E",
+      "#BC8650"
+    ]
+  },
+  "stickers": [
+    {"id":"pantryrug","x":0.4724,"y":0.7783,"z":1},
+    {"id":"pantryunit","x":0.431,"y":0.5845,"z":55},
+    {"id":"hutch","x":0.6449,"y":0.6218,"z":80},
+    {"id":"teatable","x":0.477,"y":0.7762,"z":181},
+    {"id":"jarwallA","x":0.684,"y":0.2472,"z":2},
+    {"id":"pwindow","x":0.8634,"y":0.3905,"z":3},
+    {"id":"herbs","x":0.1872,"y":0.3346,"z":4},
+    {"id":"jarwallB","x":0.684,"y":0.3583,"z":5},
+    {"id":"barrel","x":0.8542,"y":0.7379,"z":156},
+    {"id":"cushA","x":0.362,"y":0.74,"z":158},
+    {"id":"sugarsack","x":0.7668,"y":0.6931,"z":127},
+    {"id":"potatobox","x":0.7392,"y":0.7911,"z":191},
+    {"id":"cushB","x":0.3712,"y":0.8252,"z":214},
+    {"id":"bearTea","x":0.5736,"y":0.8337,"z":219},
+    {"id":"teaset","x":0.4678,"y":0.7079,"z":182,"on":"teatable"},
+    {"id":"pickleT","x":0.868,"y":0.6544,"z":157,"on":"barrel"},
+    {"id":"jamT","x":0.8312,"y":0.6501,"z":158,"on":"barrel"},
+    {"id":"scaleT","x":0.6403,"y":0.5196,"z":81,"on":"hutch"},
+    {"id":"teacupT","x":0.4954,"y":0.7462,"z":183,"on":"teatable"},
+    {"id":"cinnamon","x":0.2286,"y":0.7847,"z":187},
+    {"id":"pantrymouse","x":0.3712,"y":0.6719,"z":113},
+    {"id":"letter","x":0.201,"y":0.7166,"z":142}
+  ]
+}

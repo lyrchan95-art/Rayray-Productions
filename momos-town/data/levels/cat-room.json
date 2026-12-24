@@ -1,0 +1,76 @@
+{
+  "id": "cat-room",
+  "title": "Cat's Room",
+  "zh": "貓貓房",
+  "icon": "tabby",
+  "page": "#FFF4E0",
+  "print": "#F6DDBD",
+  "tolerance": 0.085,
+  "background": {
+    "wall": {
+      "type": "paper",
+      "c": [
+        [
+          "#FFE6D8",
+          "#FBD5C6"
+        ],
+        [
+          "#FCDFCE",
+          "#FFEDDF"
+        ]
+      ],
+      "motif": [
+        "heart",
+        "paw",
+        "dot"
+      ],
+      "mc": [
+        "#F9CDBF",
+        "#FBD9C8"
+      ],
+      "base": [
+        [
+          "#FFF3E0",
+          "#FFF8EA"
+        ],
+        "#F3DCC0",
+        "#FFF9EC"
+      ]
+    },
+    "floor": {
+      "type": "planks",
+      "c": [
+        "#F9D9AC",
+        "#F6D09E",
+        "#FADDB3",
+        "#F4CB96",
+        "#F8D5A5"
+      ],
+      "line": "#DDAA74"
+    },
+    "socket": 1
+  },
+  "fixed": [
+    {"id":"window","x":0.27,"y":0.3315},
+    {"id":"garland","x":0.73,"y":0.185},
+    {"id":"portrait","x":0.563,"y":0.243},
+    {"id":"shelf","x":0.698,"y":0.361},
+    {"id":"basket","x":0.655,"y":0.656}
+  ],
+  "stickers": [
+    {"id":"rug","x":0.528,"y":0.7611,"z":1},
+    {"id":"sofa","x":0.332,"y":0.675,"z":12},
+    {"id":"cattree","x":0.813,"y":0.7272,"z":20},
+    {"id":"lamp","x":0.491,"y":0.5654,"z":10},
+    {"id":"plant","x":0.134,"y":0.74,"z":24},
+    {"id":"table","x":0.522,"y":0.747,"z":26},
+    {"id":"sleeper","x":0.4,"y":0.572,"z":15,"on":"sofa"},
+    {"id":"cushion","x":0.268,"y":0.609,"z":14,"on":"sofa"},
+    {"id":"teapot","x":0.473,"y":0.668,"z":27,"on":"table"},
+    {"id":"cake","x":0.571,"y":0.674,"z":28,"on":"table"},
+    {"id":"kitten","x":0.813,"y":0.486,"z":21,"on":"cattree"},
+    {"id":"box","x":0.668,"y":0.823,"z":34},
+    {"id":"bowl","x":0.386,"y":0.856,"z":36},
+    {"id":"tabby","x":0.352,"y":0.785,"z":30}
+  ]
+}
