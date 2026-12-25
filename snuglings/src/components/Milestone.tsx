@@ -15,7 +15,7 @@ export function Milestone({ beat, found, onDone }: { beat: Beat; found: readonly
   const hour = beat.kind === 'hour';
   const panel = useRef<HTMLDivElement>(null);
   useEffect(() => { panel.current?.focus({ preventScroll: true }); const t = setTimeout(() => sound(hour ? 'success' : 'levelup'), hour ? 1300 : 350); return () => clearTimeout(t); }, [hour]);
-  const title = hour ? 'You found a lost hour!' : `${z.name} is open!`;
+  const title = hour ? 'A lost hour, found' : `${z.name} is open`;
   return (
     <motion.div ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className="scroll-soft absolute inset-0 z-40 flex flex-col overflow-x-hidden bg-[linear-gradient(#fff0c9,#ffd9d2)] px-6 py-6 text-center outline-none" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
       <div className="m-auto flex w-full max-w-88 flex-col items-center gap-3">

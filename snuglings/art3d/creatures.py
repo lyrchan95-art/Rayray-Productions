@@ -1,5 +1,8 @@
 """The 24 companions. Each function builds a body and returns (face blob, face settings, yaw)."""
+import kit
 from kit import *
+
+kit.TONE = 1.28
 
 CREAM = '#fff4e4'
 sheet = lambda p: (p[:, 0] * S + 256, 462 - p[:, 2] * S)
@@ -31,8 +34,16 @@ def inner(x, y, rx, ry, col, tilt, cx=256):
     return [spot(cx + s * (x - 256), y, rx, ry, col, tilt=s * tilt, soft=0.3) for s in (-1, 1)]
 
 
-def cheeks(cx, y, gap, col='#ff8f7a', a=0.55, r=19):
-    return [spot(cx + s * gap, y, r, r * 0.68, col, soft=0.6, a=a) for s in (-1, 1)]
+MARK = {  # swept face markings and dark points, one deep tone per companion
+    'emberkit': '#4a1f1c', 'emberlynx': '#46201d', 'emberlord': '#3d1a1a', 'sproutle': '#23502f', 'mossback': '#1f4a35', 'elderoot': '#3b4a2c', 'bubblit': '#8d2f55', 'puddlefin': '#3d3a86', 'tidequeen': '#3a4a9c',
+    'petalit': '#6b4a5e', 'sparkit': '#4b3420', 'emberbee': '#3c1d22', 'flinty': '#3a343f', 'cindermole': '#3a2320', 'shroomie': '#8a4a3a', 'leafdeer': '#2f5b4a', 'shadowmoth': '#2b1f5c', 'bubble': '#1f5590', 'voltjelly': '#a8651a',
+    'tidepup': '#27496f', 'frostnip': '#3f5f94', 'crystalcrab': '#8f4334', 'snowowl': '#4a5c8c', 'starling': '#3a2d80'}
+WHO = 'emberkit'
+
+
+def cheeks(cx, y, gap, *_, **__):
+    """no blush: two slim streaks swept back from under each eye"""
+    return [spot(cx + s * (gap + 8), y - 8 + k * 13, 21 - k * 5, 3.6, MARK[WHO], soft=0.35, a=0.85, tilt=s * -16) for s in (-1, 1) for k in (0, 1)]
 
 
 def sitting(c, paw=None, by=374, bw=78, bh=80, spread=50):
@@ -44,7 +55,7 @@ def emberkit():
     O, D = '#ffa64f', '#ef7a26'
     b = Blob(sitting(O) + [ell(256, 218, 26, 122, 102, 98, O, k=30), ell(256, 254, 112, 40, 26, 26, O, k=26, fur=0.45), *ears(342, 128, 33, 46, O, 22),
                            tube(curve([(318, 412, -40), (384, 410, -60), (412, 364, -60), (404, 318, -50)]), np.linspace(23, 17, 43), O, fur=1.2)],
-             [spot(256, 388, 48, 62, CREAM), spot(256, 268, 66, 40, CREAM), spot(204, 446, 30, 17, CREAM), spot(308, 446, 30, 17, CREAM), *inner(346, 122, 17, 40, '#ffd3bd', 22), *cheeks(256, 254, 84),
+             [spot(256, 388, 48, 62, CREAM), spot(256, 268, 66, 40, CREAM), spot(204, 440, 30, 34, MARK[WHO], soft=0.5), spot(308, 440, 30, 34, MARK[WHO], soft=0.5), *inner(346, 122, 15, 36, '#8a3a2c', 22), *inner(360, 74, 22, 22, MARK[WHO], 22), *cheeks(256, 254, 84),
               spot(256, 146, 13, 36, D, a=0.8), spot(216, 152, 8, 24, D, tilt=-18, a=0.7), spot(296, 152, 8, 24, D, tilt=18, a=0.7), spot(148, 232, 24, 6, D, a=0.6), spot(364, 232, 24, 6, D, a=0.6)])
     furry(b, (256, 216, 52, 1.08))
     flame(256, 136, 46, 112, 30, tongues=4); flame(404, 336, -50, 138, 36, lean=0.05, seed=3, tongues=4)
@@ -56,11 +67,11 @@ def emberlynx():
     b = Blob(sitting(O, bw=74, bh=88, by=368) + [ell(256, 214, 24, 112, 94, 92, O, k=30), ell(256, 250, 106, 38, 25, 26, O, k=24, fur=0.45), *ears(340, 122, 34, 62, O, 20),
                                                  ell(150, 256, 10, 34, 20, 20, CREAM, tilt=60, fur=1.9), ell(362, 256, 10, 34, 20, 20, CREAM, tilt=-60, fur=1.9),
                                                  tube(curve([(318, 410, -40), (404, 416, -60), (430, 350, -60), (400, 296, -50)]), np.linspace(24, 17, 43), O, fur=1.2)],
-             [spot(256, 384, 46, 66, CREAM), spot(256, 262, 58, 36, CREAM), spot(204, 446, 30, 17, CREAM), spot(308, 446, 30, 17, CREAM), *inner(344, 114, 17, 54, '#ffd3bd', 20), *cheeks(256, 246, 76, a=0.4),
+             [spot(256, 384, 46, 66, CREAM), spot(256, 262, 58, 36, CREAM), spot(204, 440, 30, 34, MARK[WHO], soft=0.5), spot(308, 440, 30, 34, MARK[WHO], soft=0.5), *inner(344, 114, 15, 48, '#8a3a2c', 20), *inner(362, 56, 22, 26, MARK[WHO], 20), *cheeks(256, 246, 76, a=0.4),
               *[spot(x, y, 10, 8, D, a=0.85) for x, y in [(188, 160), (210, 142), (324, 160), (302, 142), (190, 350), (178, 384), (196, 408), (322, 350), (334, 384), (316, 408)]], spot(256, 142, 10, 30, D, a=0.7)])
     furry(b, (256, 212, 48, 1.0), length=0.066)
     flame(151, 58, 4, 58, 15, tongues=2, seed=1); flame(361, 58, 4, 58, 15, tongues=2, seed=2); flame(256, 134, 44, 88, 24, tongues=3); flame(402, 312, -50, 150, 38, seed=4, tongues=4)
-    return b, dict(cx=256, cy=212, gap=48, s=1.0, iris='#f0a52a', nose=243, my=258, mouth='grin', brow=9), 14
+    return b, dict(cx=256, cy=212, gap=48, s=1.0, iris='#f0a52a', nose=243, my=258), 14
 
 
 def emberlord():
@@ -69,13 +80,13 @@ def emberlord():
     add_blob(mane, tone=0.7); add_fur(mane, 75000, 0.17, seed=4, flow=lambda p, n: np.stack([p[:, 0] * 2.2, np.full(len(p), 0.35), (p[:, 2] - 1.24) * 2.2 - 0.15], -1), lift=0.3, clump=0.6, thick=0.0056)
     b = Blob(sitting(O, bw=84, bh=88, by=374, spread=56) + [ell(256, 220, 34, 100, 86, 86, O, k=30), ell(256, 252, 108, 38, 26, 26, O, k=24, fur=0.4), *ears(330, 150, 26, 28, O, 28, d=34, tip=False),
                                                            tube(curve([(322, 414, -40), (414, 420, -60), (444, 356, -60), (424, 306, -50)]), np.linspace(24, 16, 43), O)],
-             [spot(256, 400, 50, 54, CREAM), spot(256, 264, 58, 36, CREAM), spot(198, 446, 32, 17, CREAM), spot(314, 446, 32, 17, CREAM), *inner(332, 150, 14, 18, '#ffd3bd', 28), *cheeks(256, 248, 72, a=0.35)])
+             [spot(256, 400, 50, 54, CREAM), spot(256, 264, 58, 36, CREAM), spot(198, 440, 32, 34, MARK[WHO], soft=0.5), spot(314, 440, 32, 34, MARK[WHO], soft=0.5), *inner(332, 150, 14, 18, '#ffd3bd', 28), *cheeks(256, 248, 72, a=0.35)])
     furry(b, (256, 216, 43, 0.92), length=0.05, count=80000)
-    gold = mat_flat('#f0b63a', rough=0.22, metal=0.9); wire([W(x, y, d) for x, y, d in curve([(176, 316, 66), (216, 338, 104), (256, 346, 112), (296, 338, 104), (336, 316, 66)])], 8 / S, gold, taper=False)
-    ball(W(256, 366, 122), 19 / S, gold); ball(W(256, 378, 138), 4.5 / S, mat_flat('#3a2320')); flame(256, 142, 74, 92, 26, tongues=4); flame(424, 324, -50, 146, 38, seed=6, tongues=4)
+    gold = mat_flat('#f0b63a', rough=0.22, metal=0.9); wire([W(x, y, d) for x, y, d in curve([(176, 316, 58), (216, 338, 90), (256, 346, 97), (296, 338, 90), (336, 316, 58)])], 8 / S, gold, taper=False)
+    ball(W(256, 366, 103), 19 / S, gold); ball(W(256, 378, 119), 4.5 / S, mat_flat('#3a2320')); flame(256, 142, 74, 92, 26, tongues=4); flame(424, 324, -50, 146, 38, seed=6, tongues=4)
     for i in range(9):
         a = math.radians(-120 + i * 30); flame(256 + 138 * math.sin(a), 214 - 130 * math.cos(a) + 16, -36, 58, 17, lean=0.25 * math.sin(a), seed=i, tongues=2)
-    return b, dict(cx=256, cy=216, gap=43, s=0.92, iris='#f2b233', nose=246, my=261, brow=5), 12
+    return b, dict(cx=256, cy=216, gap=43, s=0.92, iris='#f2b233', nose=246, my=261), 12
 
 
 def turtle_shell(cx, cy, rx, ry, col, rimc, cells=True, moss=None):
@@ -95,13 +106,13 @@ SCALY = dict(rough=0.42, sss=0.3, coat=0.18, bump=0.1, scale=26, sheen=0.25)
 
 
 def sproutle():
-    G, L = '#8fd05a', '#c9ec93'
+    G, L = '#74b64c', '#c9e59a'
     b = Blob([ell(256, 232, 40, 112, 98, 94, G, k=30), ell(256, 356, 16, 74, 62, 60, G, k=30), *[ell(x, 432, d, 32, 27, 34, G, k=18) for x, d in ((186, 46), (326, 46), (166, -36), (346, -36))], ell(256, 268, 116, 40, 24, 22, G, k=26)],
              [spot(256, 282, 86, 48, L, soft=0.6), spot(256, 370, 56, 50, L), *cheeks(256, 272, 78), *[spot(x, y, 6, 5, '#5fa63d', a=0.7) for x, y in ((190, 176), (206, 162), (316, 160), (330, 178), (318, 190))]])
     add_blob(b, mat_skin(**SCALY)); turtle_shell(256, 372, 118, 92, '#3f9a63', '#e9d9a8')
     wire([W(256, 142, 36), W(256, 116, 34), W(255, 100, 32)], 6 / S, mat_flat('#4c9a3c', sss=0.2), taper=False)
     leaf(255, 104, 32, 88, 34, -58, '#3f9f3a', col2='#8fdc4f', bend=0.1); leaf(255, 104, 32, 88, 34, 54, '#3f9f3a', col2='#8fdc4f', bend=0.1)
-    return b, dict(cx=256, cy=228, gap=50, s=1.1, iris='#4f8f3a', my=268, mouth='smile'), 14
+    return b, dict(cx=256, cy=228, gap=50, s=1.1, iris='#4f8f3a', my=268), 14
 
 
 def mossback():
@@ -114,7 +125,7 @@ def mossback():
     for t in (-44, 2, 46):
         leaf(280, 148, 70, 74 if t == 2 else 58, 24, t, '#3f9f3a', col2='#9be05a', bend=0.12)
     s = '#2f8f74'; wire([W(*q) for q in curve([(200, 306, 84), (240, 330, 128), (284, 336, 142), (330, 328, 128), (366, 300, 84)])], 15 / S, mat_flat(s, rough=0.85, sss=0.1), taper=False); leaf(262, 336, 146, -76, 18, 8, s, bend=0, coat=0); leaf(280, 338, 146, -62, 16, -14, '#3aa184', bend=0, coat=0)
-    return b, dict(cx=282, cy=222, gap=44, s=1.0, iris='#3f7f4a', my=256, mouth='smile'), 12
+    return b, dict(cx=282, cy=222, gap=44, s=1.0, iris='#3f7f4a', my=256), 12
 
 
 def elderoot():
@@ -130,7 +141,7 @@ def elderoot():
     beard = Blob([ell(300, 344, 136, 28, 40, 18, '#f3f4e4')]); add_blob(beard); add_fur(beard, 16000, 0.13, lift=0.15, flow=lambda p, n: np.array([0, -0.1, -1.0]) + p * np.array([0.6, 0, 0]))
     for s in (-1, 1):
         br = Blob([ell(300 + s * 40, 226, 158, 25, 10, 10, '#f3f4e4', tilt=s * 14)]); add_fur(br, 6000, 0.075, lift=0.25, flow=lambda p, n, s=s: np.array([s * 0.9, 0, -0.5]))
-    return b, dict(cx=300, cy=258, gap=40, s=0.9, iris='#5f7f3a', my=292, mouth='smile'), 12
+    return b, dict(cx=300, cy=258, gap=40, s=0.9, iris='#5f7f3a', my=292), 12
 
 
 WET = dict(rough=0.3, sss=0.45, coat=0.4, sheen=0.2)
@@ -146,13 +157,13 @@ def frill(cx, cy, d, side, col, tips, n=3, length=74, w=9, wool=True):
 
 
 def bubblit():
-    P, L = '#f7a3b5', '#ffe3e6'
+    P, L = '#ee7fa0', '#ffd9de'
     frill(154, 216, 0, -1, '#e2557c', '#ff86a4'); frill(358, 216, 0, 1, '#e2557c', '#ff86a4')
     b = Blob([ell(256, 226, 30, 126, 98, 92, P, k=30), ell(256, 370, 4, 72, 72, 66, P, k=30), ell(210, 432, 44, 28, 26, 34, P, k=18), ell(302, 432, 44, 28, 26, 34, P, k=18), ell(184, 366, 34, 18, 32, 20, P, tilt=28), ell(328, 366, 34, 18, 32, 20, P, tilt=-28), tube(curve([(300, 412, -40), (366, 414, -60), (412, 372, -66)]), np.linspace(32, 10, 29), P, k=20)],
              [spot(256, 382, 46, 56, L, soft=0.5), spot(256, 268, 80, 38, L, soft=0.8, a=0.7), *cheeks(256, 262, 92, '#ff6f8f', 0.55, 22), *[spot(x, y, 5, 4, '#e07b95', a=0.6) for x, y in ((192, 160), (210, 150), (304, 150), (322, 162), (334, 178))]])
     add_blob(b, mat_skin(**WET))
     w = mat_flat('#8fd6ff', rough=0.03, trans=0.85, coat=1, ior=1.33, emit=0.12); V, F = _drop(); mesh(V * np.array([21, 21, 58]) / S + W(256, 128, 40), F, w)
-    return b, dict(cx=256, cy=222, gap=62, s=1.06, iris='#a8465f', my=256, mouth='smile'), 14
+    return b, dict(cx=256, cy=222, gap=62, s=1.06, iris='#a8465f', my=256), 14
 
 
 def _drop():
@@ -170,11 +181,11 @@ def puddlefin():
     b = Blob([ell(256, 218, 28, 114, 94, 90, P, k=30), ell(256, 366, 4, 68, 78, 62, V, k=34), ell(210, 432, 44, 29, 25, 34, V, k=18), ell(302, 432, 44, 29, 25, 34, V, k=18), ell(186, 356, 34, 17, 36, 20, V, tilt=30), ell(326, 356, 34, 17, 36, 20, V, tilt=-30), tube(curve([(300, 410, -40), (366, 410, -60), (408, 366, -66)]), np.linspace(30, 12, 29), V, k=20)],
              [spot(256, 378, 42, 60, L, soft=0.5), spot(256, 258, 74, 36, L, soft=0.8, a=0.6), *cheeks(256, 254, 82, '#ff6fa5', 0.5, 21), *[spot(x, y, 5, 4, '#b06ab8', a=0.6) for x, y in ((190, 170), (204, 156), (308, 156), (322, 170))]])
     add_blob(b, mat_skin(**WET)); fin(410, 372, -66, 40, '#5a9fe0', '#a8dcff', length=92, w=24, spread=34)
-    gl = mat_flat('#d9f2ff', rough=0.02, trans=0.95, coat=1, ior=1.2)
+    gl = mat_flat('#bfe6ff', rough=0.03, trans=0.5, coat=1, ior=1.2, emit=0.45)
     for x, y, r in ((448, 280, 17), (424, 250, 10), (84, 330, 12)):
         ball(W(x, y, 0), r / S, gl)
     ball(on(b, 256, 150, 2), 10 / S, mat_flat('#bfe9ff', rough=0.05, coat=1, metal=0.3))
-    return b, dict(cx=256, cy=214, gap=53, s=1.0, iris='#5a5fc0', my=250, mouth='cat', lash=True), 14
+    return b, dict(cx=256, cy=214, gap=53, s=1.0, iris='#5a5fc0', my=250, lash=True), 14
 
 
 def tidequeen():
@@ -198,7 +209,7 @@ def tidequeen():
     for i in range(9):
         a = math.radians(i * 40 - 90); x, d = 256 + 62 * math.cos(a), 30 - 48 * math.sin(a); h = 44 if i % 2 == 0 else 26; V2, F2 = _drop(); mesh(V2 * np.array([9, 6, h + 10]) / S + W(x, 126, d), F2, gold); ball(W(x, 126 - h - 10, d), (7 if i % 2 == 0 else 5) / S, pearl)
     ball(W(256, 118, 82), 9 / S, mat_flat('#ff7fa8', rough=0.05, coat=1))
-    return b, dict(cx=256, cy=220, gap=54, s=0.98, iris='#3f7fd0', my=254, mouth='smile', lash=True), 10
+    return b, dict(cx=256, cy=220, gap=54, s=0.98, iris='#3f7fd0', my=254, lash=True), 10
 
 
 def petalit():
@@ -214,7 +225,7 @@ def petalit():
     leaf(150, 190, 60, 40, 12, -70, '#58ad4a', col2='#9fdc6a'); leaf(212, 150, 72, 34, 11, 30, '#58ad4a', col2='#9fdc6a')
     for i in range(7):
         a = math.radians(-70 + i * 23.3); flower(256 + 62 * math.sin(a), 322 + 14 * math.cos(a), 30 + 62 * math.cos(a), 13, ['#ff9dbb', '#ffffff', '#ffd76a'][i % 3], face_out=(math.sin(a), -math.cos(a), 0.3))
-    return b, dict(cx=256, cy=230, gap=50, s=1.08, iris='#b8567a', nose=259, my=270, nose_col='#e8688a'), 14
+    return b, dict(cx=256, cy=230, gap=50, s=1.08, iris='#b8567a', nose=259, my=270, nose_col='#7a3a52'), 14
 
 
 def sparkit():
@@ -228,7 +239,7 @@ def sparkit():
     for x, y, d, a in ((372, 290, 20, 20), (446, 296, 0, -25), (128, 128, 40, -20), (100, 340, 30, 15)):
         z = [(0, 0), (9, -16), (1, -18), (11, -38), (-9, -14), (0, -12)]; t = math.radians(a); mesh(np.array([W(x + u * math.cos(t) - v * math.sin(t), y + u * math.sin(t) + v * math.cos(t), d) for u, v in z]), [(0, 1, 2, 3, 4, 5)], glow, smooth_shade=False)
     wire([W(*q) for q in curve([(256, 150, 40), (262, 122, 36), (256, 98, 34)])], 3.4 / S, mat_flat('#e0912a')); ball(W(256, 90, 34), 13 / S, mat_flat('#fff3b0', emit=1.5))
-    return b, dict(cx=256, cy=230, gap=44, s=1.0, iris='#c07a1c', nose=257, my=269, mouth='open'), 14
+    return b, dict(cx=256, cy=230, gap=44, s=1.0, iris='#c07a1c', nose=257, my=269), 14
 
 
 def emberbee():
@@ -242,7 +253,7 @@ def emberbee():
     for s in (-1, 1):
         wire([W(*q) for q in curve([(256 + s * 30, 182, 50), (256 + s * 40, 140, 54), (256 + s * 66, 118, 60)])], 4 / S, mat_flat(B), taper=False); ball(W(256 + s * 66, 114, 60), 11 / S, mat_flat('#ffa33a', emit=1.2))
     flame(388, 356, -60, 84, 24, lean=0.35, tongues=3)
-    return b, dict(cx=256, cy=262, gap=56, s=1.12, iris='#b86a1c', my=302, mouth='open'), 14
+    return b, dict(cx=256, cy=262, gap=56, s=1.12, iris='#b86a1c', my=302), 14
 
 
 def lava(b, lines, w=5):
@@ -258,7 +269,7 @@ def flinty():
     c, _ = b.colour(b.v, n); edge = smooth(0, 0.035, d[:, 1] - d[:, 0])[:, None]; tint = (0.86 + 0.3 * q.random(210))[near][:, None]; sx, sy = sheet(b.v); calm = (np.maximum(smooth(0.8, 1.2, np.abs(sx - 256) / 88), smooth(0.8, 1.2, np.abs(sy - 238) / 58)) * (n[:, 1] < 0))[:, None] + (n[:, 1] >= 0)[:, None]
     mesh(b.v + n * (edge - 1) * calm * 5 / S, b.f, mat_skin(rough=0.78, sss=0, bump=0.55, scale=28, sheen=0), c * (1 - calm * (1 - (0.55 + 0.45 * edge) * tint)))
     lava(b, [[(256, 126), (246, 146), (264, 160), (254, 182)], [(216, 350), (234, 368), (222, 388), (240, 408)], [(296, 346), (286, 368), (304, 384), (292, 402)], [(334, 164), (320, 180), (330, 196)]]); flame(256, 134, 26, 70, 20, tongues=3)
-    return b, dict(cx=256, cy=220, gap=50, s=1.04, iris='#e07a2c', nose=248, my=266, mouth='open', nose_col='#3c3440'), 14
+    return b, dict(cx=256, cy=220, gap=50, s=1.04, iris='#e07a2c', nose=248, my=266, nose_col='#3c3440'), 14
 
 
 def cindermole():
@@ -271,7 +282,7 @@ def cindermole():
         for i in range(3):
             x = 256 + s * (122 - i * 17); wire([W(x, 342, 70), W(x + s * 2, 350, 76), W(x + s * 1, 359, 72)], 4.2 / S, claw)
     ball(on(b, 256, 238, 6), np.array([17, 13, 13]) / S, mat_flat('#ff7a2a', rough=0.2, emit=0.55, coat=0.6))
-    return b, dict(cx=256, cy=198, gap=46, s=0.98, iris='#c2662c', my=262, mouth='open'), 14
+    return b, dict(cx=256, cy=198, gap=46, s=0.98, iris='#c2662c', my=262), 14
 
 
 def shroomie():
@@ -282,8 +293,8 @@ def shroomie():
     for x, y, d, r in dots:
         p = on(cap, x, y); m = 1 - smooth(0.8, 1.05, np.linalg.norm(cap.v - p, axis=1) * S / r); c = c * (1 - m[:, None]) + rgb('#fff3e2') * m[:, None]; bump = np.maximum(bump, m)
     v = cap.v + n * bump[:, None] * 5 / S; z = v[:, 2]; cut = (462 - 268) / S; low = z < cut; r = np.linalg.norm(v[:, :2], axis=1); v[low, 2] = cut + 0.0 - 0.10 * smooth(0.55, 0.95, r[low]) + 0.04; c[low] = rgb('#f3d3ad') * (0.75 + 0.25 * np.sin(np.arctan2(v[low, 1], v[low, 0]) * 46))[:, None]
-    mesh(v, cap.f, mat_skin(rough=0.28, sss=0.25, coat=0.6), c)
-    return b, dict(cx=256, cy=346, gap=38, s=0.92, iris='#7a4a3a', my=378, mouth='o' if False else 'smile'), 12
+    mesh(v, cap.f, mat_skin(rough=0.5, sss=0.25, coat=0.12), c)
+    return b, dict(cx=256, cy=346, gap=38, s=0.92, iris='#7a4a3a', my=378), 12
 
 
 def leafdeer():
@@ -296,7 +307,7 @@ def leafdeer():
         a = [(256 + s * 32, 146, 26), (256 + s * 46, 108, 24), (256 + s * 76, 72, 20), (256 + s * 84, 38, 18)]; wire([W(*q) for q in curve(a)], 7.5 / S, bark); wire([W(*q) for q in curve([(256 + s * 46, 106, 24), (256 + s * 30, 76, 28), (256 + s * 28, 54, 28)])], 5.5 / S, bark); wire([W(*q) for q in curve([(256 + s * 66, 82, 22), (256 + s * 98, 74, 18), (256 + s * 114, 58, 16)])], 5 / S, bark)
         for x, y, t, l in ((84, 38, 10, 34), (80, 54, 60, 30), (28, 56, -20, 32), (30, 74, -64, 26), (114, 60, 50, 30), (96, 76, 100, 24), (74, 74, -30, 28)):
             leaf(256 + s * x, y, 22, l, l * 0.36, s * t, '#4ca04a', col2='#b5e06a', bend=0.15)
-    return b, dict(cx=256, cy=220, gap=46, s=1.05, iris='#3f8f6a', nose=250, my=267, mouth='smile', lash=True), 14
+    return b, dict(cx=256, cy=220, gap=46, s=1.05, iris='#3f8f6a', nose=250, my=267, lash=True), 14
 
 
 def shadowmoth():
@@ -308,7 +319,7 @@ def shadowmoth():
     furry(b, (256, 212, 42, 1.02), length=0.06, count=80000, c=(256, 214))
     for s in (-1, 1):
         a = Blob([tube(curve([(256 + s * 28, 142, 40), (256 + s * 46, 96, 40), (256 + s * 92, 74, 40)]), np.linspace(5, 3, 29), D)]); add_blob(a); add_fur(a, 3200, 0.09, lift=0.9, clump=0.1, flow=lambda p, n: n, thick=0.005); ball(W(256 + s * 96, 73, 40), 9 / S, mat_flat('#ffe9a0', emit=1.6))
-    return b, dict(cx=256, cy=212, gap=42, s=1.02, iris='#d9a52c', my=246, mouth='smile'), 10
+    return b, dict(cx=256, cy=212, gap=42, s=1.02, iris='#d9a52c', my=246), 10
 
 
 def _wing(s, pts, cols, d, moon):
@@ -325,7 +336,7 @@ def bubble():
     B, L = '#59b4ee', '#f2fbff'
     b = Blob([ell(262, 282, 10, 118, 100, 96, B, k=30), ell(262, 312, 96, 40, 24, 18, B, k=26), ell(168, 320, 50, 30, 16, 12, '#3f97d9', tilt=-34, k=12), ell(356, 320, 50, 30, 16, 12, '#3f97d9', tilt=34, k=12)], [spot(262, 344, 100, 52, L, soft=0.4), *cheeks(262, 304, 78, '#ff8fb0', 0.5), *[spot(x, y, 6, 5, '#8fd6ff', a=0.8) for x, y in ((210, 206), (228, 196), (300, 196), (316, 208))]]); add_blob(b, mat_skin(**WET))
     fin(262, 196, 0, 8, '#3f97d9', '#9fe0ff', length=62, w=18, spread=30); fin(150, 280, -40, -84, '#3f97d9', '#9fe0ff', length=72, w=24, spread=40)
-    return b, dict(cx=262, cy=272, gap=52, s=1.02, iris='#2f74b8', my=308, mouth='smile'), 10
+    return b, dict(cx=262, cy=272, gap=52, s=1.02, iris='#2f74b8', my=308), 10
 
 
 def voltjelly():
@@ -337,7 +348,7 @@ def voltjelly():
     glow = mat_flat('#fff3a0', emit=2.2)
     for x, y, a in ((112, 352, 16), (404, 344, -18), (384, 412, 10)):
         z = [(0, 0), (11, -20), (2, -22), (14, -46), (-11, -17), (0, -15)]; t = math.radians(a); mesh(np.array([W(x + u * math.cos(t) - q * math.sin(t), y + u * math.sin(t) + q * math.cos(t), 10) for u, q in z]), [(0, 1, 2, 3, 4, 5)], glow, smooth_shade=False)
-    return b, dict(cx=256, cy=222, gap=54, s=1.08, iris='#c07f1c', my=260, mouth='smile'), 12
+    return b, dict(cx=256, cy=222, gap=54, s=1.08, iris='#c07f1c', my=260), 12
 
 
 def tidepup():
@@ -370,7 +381,7 @@ def frostnip():
     F, I = '#f3f8ff', '#8fcdf5'
     b = Blob(sitting(F, bw=68, bh=80, by=376, spread=44) + [ell(256, 222, 26, 108, 90, 88, F, k=30), ell(256, 256, 108, 34, 23, 26, F, k=22, fur=0.5), *ears(336, 128, 33, 52, F, 18), ell(160, 256, 14, 30, 20, 20, F, tilt=54, fur=1.7), ell(352, 256, 14, 30, 20, 20, F, tilt=-54, fur=1.7),
                                                        tube(curve([(310, 416, -40), (378, 416, -56), (420, 370, -60), (418, 312, -56)]), np.interp(np.linspace(0, 1, 43), [0, .6, 1], [22, 40, 14]), F, fur=1.6)],
-             [*inner(340, 120, 17, 44, '#8fcdf5', 18), spot(204, 446, 30, 18, I, a=0.8), spot(308, 446, 30, 18, I, a=0.8), *cheeks(256, 256, 78, '#ff9fbc', 0.5), spot(420, 306, 60, 46, I, soft=0.5), spot(158, 78, 20, 26, I, soft=0.6), spot(354, 78, 20, 26, I, soft=0.6), spot(256, 160, 60, 22, '#cfe6fb', soft=0.8, a=0.7)])
+             [*inner(340, 120, 17, 44, '#8fcdf5', 18), spot(204, 440, 30, 34, MARK[WHO], soft=0.5), spot(308, 440, 30, 34, MARK[WHO], soft=0.5), *cheeks(256, 256, 78, '#ff9fbc', 0.5), spot(420, 306, 60, 46, I, soft=0.5), spot(158, 78, 20, 26, I, soft=0.6), spot(354, 78, 20, 26, I, soft=0.6), spot(256, 160, 60, 22, '#cfe6fb', soft=0.8, a=0.7)])
     furry(b, (256, 220, 50, 1.06), length=0.08, c=(256, 220), tone=0.08); flake(b, 256, 166, 17, 12)
     return b, dict(cx=256, cy=220, gap=50, s=1.06, iris='#2f8fd0', nose=250, my=265, nose_col='#3a3f5a'), 14
 
@@ -391,7 +402,7 @@ def crystalcrab():
              [spot(256, 384, 84, 34, L, soft=0.5), *cheeks(256, 352, 84, '#ff6f5a', 0.55, 22), *[spot(x, y, 6, 5, '#d97a5c', a=0.6) for x, y in ((186, 270), (206, 260), (306, 260), (326, 270))]]); add_blob(b, mat_skin(rough=0.35, sss=0.3, coat=0.5, bump=0.12, scale=22))
     for s in (-1, 1):
         crystal(256 + s * 158, 238, 48, 104, 27, s * -12, '#7fd6ff', 10); crystal(256 + s * 186, 232, 44, 78, 21, s * 26, '#a8e8ff', 40); crystal(256 + s * 138, 226, 40, 56, 15, s * -34, '#d0f4ff', 70)
-    return b, dict(cx=256, cy=322, gap=52, s=1.06, iris='#3f7fd0', my=358, mouth='cat'), 10
+    return b, dict(cx=256, cy=322, gap=52, s=1.06, iris='#3f7fd0', my=358), 10
 
 
 def snowowl():
@@ -433,3 +444,17 @@ def starling():
 
 
 ALL = [emberkit, emberlynx, emberlord, sproutle, mossback, elderoot, bubblit, puddlefin, tidequeen, petalit, sparkit, emberbee, flinty, cindermole, shroomie, leafdeer, shadowmoth, bubble, voltjelly, tidepup, frostnip, crystalcrab, snowowl, starling]
+
+# where the neck is, and how far each body stretches: (neck, head, body, width)
+SHAPE = {n: (318, 0.84, 1.26, 0.96) for n in ('emberkit', 'emberlynx', 'petalit', 'sparkit', 'leafdeer', 'frostnip')}
+SHAPE |= {'emberlord': (320, 0.88, 1.2, 1.06), 'sproutle': (322, 0.84, 1.22, 1.0), 'mossback': (312, 0.86, 1.18, 1.0), 'elderoot': (322, 0.9, 1.12, 1.0), 'bubblit': (318, 0.84, 1.26, 0.98), 'puddlefin': (308, 0.84, 1.24, 0.98), 'tidequeen': (300, 0.84, 1.2, 1.0),
+          'flinty': (312, 0.84, 1.24, 1.1), 'cindermole': (290, 0.88, 1.12, 1.08), 'tidepup': (312, 0.84, 1.22, 1.0), 'snowowl': (290, 0.86, 1.14, 1.0), 'starling': (300, 0.86, 1.16, 1.0), 'shadowmoth': (290, 0.86, 1.2, 1.0), 'shroomie': (268, 0.86, 1.2, 1.0)}
+FACE = {'emberkit': dict(iris='#ffb21f', fang=1), 'emberlynx': dict(iris='#ffc21f', fang=1, mouth='smirk'), 'emberlord': dict(iris='#ffb000', fang=2), 'sproutle': dict(iris='#c6e02c', mouth='smirk'), 'mossback': dict(iris='#d3c23a', lid=0.2), 'elderoot': dict(iris='#e0b83a', lid=0.12, slit=1.0), 'bubblit': dict(iris='#ff5f8f', slit=1.0), 'puddlefin': dict(iris='#4fd0ff', mouth='smirk'), 'tidequeen': dict(iris='#45c8ff'),
+        'petalit': dict(iris='#e0487f', mouth='smirk'), 'sparkit': dict(iris='#4fc3ff', mouth='smirk', fang=1), 'emberbee': dict(iris='#ff9a1f', mouth='smirk'), 'flinty': dict(iris='#ff7a1f'), 'cindermole': dict(iris='#ff9a3a', mouth='smirk', lid=0.18), 'shroomie': dict(iris='#e8a03a', lid=0.12), 'leafdeer': dict(iris='#3fd09a'), 'shadowmoth': dict(iris='#ffcf2f'), 'bubble': dict(iris='#ffd23a', mouth='smirk'), 'voltjelly': dict(iris='#2fa8ff'), 'tidepup': dict(iris='#4fb0ff'),
+        'frostnip': dict(iris='#3fc0ff', mouth='smirk'), 'crystalcrab': dict(iris='#5fd0ff'), 'snowowl': dict(iris='#ffb21f'), 'starling': dict(iris='#ffd23a', mouth='smirk')}
+
+
+def build(make):
+    """a companion ready to shoot: (face blob, face settings, yaw, warp settings)"""
+    global WHO
+    WHO = make.__name__; b, f, yaw = make(); return b, {**f, **FACE[WHO]}, yaw, SHAPE.get(WHO)

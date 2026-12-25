@@ -15,7 +15,7 @@ import { MOVES } from '../src/data/moves';
 import { companion } from './helpers';
 
 describe('rhythm', () => {
-  const start = () => { const s = createBattle(makeFighter(companion('emberkit', 5)), makeWild('petalit', 5, false)); s.player.hp = s.player.maxHp = s.wild.hp = s.wild.maxHp = 9999; s.wild.moves = ['nuzzle-bump']; return s; };
+  const start = () => { const s = createBattle(makeFighter(companion('emberkit', 5)), makeWild('petalit', 5)); s.player.hp = s.player.maxHp = s.wild.hp = s.wild.maxHp = 9999; s.wild.moves = ['nuzzle-bump']; return s; };
   it('builds on a different move each turn, stops at the cap, and resets on a repeat', () => {
     let s = start(); const rng = seededRng(1); const seen: number[] = [];
     for (const move of ['nuzzle-bump', 'ember-puff', 'nuzzle-bump', 'ember-puff', 'nuzzle-bump', 'nuzzle-bump'] as const) { s = takeTurn(s, { kind: 'move', move }, rng).state; seen.push(s.player.rhythm); }
@@ -69,17 +69,8 @@ describe('naps and health', () => {
     const c = companion('sproutle', 6, { hp: 3 });
     expect(moodOf(c)).toBe('sleepy');
     const s = { ...newSave(0), started: true, companions: { [c.uid]: c }, party: [c.uid] };
-    s.counters = { ...s.counters, feed: 1, explore: 3, catch: 1 };
+    s.counters = { ...s.counters, feed: 1, explore: 3, catch: 1, win: 1, train: 1 };
     expect(nextGoal(s, 3).action).toBe('rest');
-  });
-});
-
-describe('sparkling friends', () => {
-  it('hang on at 1 health once, then can be tuckered out', () => {
-    let s = createBattle(makeFighter(companion('emberlord', 30)), makeWild('petalit', 3, true)); const rng = seededRng(4);
-    const first = takeTurn(s, { kind: 'move', move: 'nuzzle-bump' }, rng); s = first.state;
-    expect(s.over).toBeNull(); expect(s.wild.hp).toBeGreaterThan(0); expect(first.events.some((e) => e.t === 'hangOn')).toBe(true);
-    expect(takeTurn(s, { kind: 'move', move: 'nuzzle-bump' }, rng).state.over).toBe('won');
   });
 });
 

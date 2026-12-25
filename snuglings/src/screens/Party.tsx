@@ -1,6 +1,6 @@
 import { CompanionSprite } from '../components/CompanionSprite';
 import { Icon } from '../components/AssetImage';
-import { Button, EmptyState, hpTone, Meter, Page } from '../components/ui';
+import { Button, EmptyState, hpTone, Meter, Page, PartyTabs } from '../components/ui';
 import { SPECIES } from '../data/companions';
 import { TYPE_INFO } from '../data/ui';
 import { useGame } from '../store/gameStore';
@@ -17,7 +17,7 @@ export function Party() {
   const den = g.den.map((u) => g.companions[u]).filter((c): c is Companion => c !== undefined).sort((a, b) => b.level - a.level);
   const hurt = party.some((c) => c.hp < maxHp(c) * 0.99 || c.energy < 60);
   return (
-    <Page title="Your party" note={`${party.length} of ${PARTY_SIZE}. The first one leads.`} side={hurt && <Button tone="sky" icon="rest" className="shrink-0" onClick={() => { g.restParty(); ui.toast('Everyone had a good nap.', 'good'); }}>Rest</Button>}>
+    <Page title="Your party" note={`${party.length} of ${PARTY_SIZE}. The first one leads.`} top={<PartyTabs value="party" />} side={hurt && <Button tone="sky" icon="rest" className="shrink-0" onClick={() => { g.restParty(); ui.toast('Everyone is rested and ready.', 'good'); }}>Rest</Button>}>
       <ul className="mt-3 space-y-3">
         {party.map((c, i) => (
           <li key={c.uid}><button type="button" onClick={() => ui.open({ kind: 'companion', uid: c.uid })} className="press flex w-full items-center gap-3 rounded-card bg-white p-2.5 text-left">

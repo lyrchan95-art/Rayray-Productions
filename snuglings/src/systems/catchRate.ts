@@ -4,14 +4,13 @@ import { clamp, type Rng } from './rng';
 
 export interface CatchInput {
   speciesId: SpeciesId;
-  hp: number;
-  maxHp: number;
+  /** 0 to 100, earned by answering its mood */
+  trust: number;
   orbMultiplier: number;
-  /** level of your active companion minus the wild one's */
+  /** level of your lead minus the wild one's */
   levelEdge: number;
   failedThrows: number;
-  drowsy: boolean;
-  /** the very first throw of a new game always works */
+  /** the very first invitation of a new game always works */
   firstEver: boolean;
 }
 
@@ -20,9 +19,10 @@ export const MAX_CATCH = 0.97;
 
 export function catchChance(i: CatchInput): number {
   if (i.firstEver) return 1;
-  const tired = 1 + 1.5 * (1 - clamp(i.hp / i.maxHp, 0, 1));
+  // Trust does most of the work: from a bit over half the base rate to well over double.
+  const trust = 0.6 + 1.8 * clamp(i.trust / 100, 0, 1);
   const edge = clamp(1 + 0.03 * i.levelEdge, 0.7, 1.15);
-  const base = SPECIES[i.speciesId].catchRate * tired * i.orbMultiplier * edge * (i.drowsy ? 1.25 : 1);
+  const base = SPECIES[i.speciesId].catchRate * trust * i.orbMultiplier * edge;
   return clamp(base + 0.08 * i.failedThrows, MIN_CATCH, MAX_CATCH);
 }
 
@@ -35,4 +35,4 @@ export function throwOrb(chance: number, rng: Rng): { caught: boolean; wobbles: 
 }
 
 export const catchLabel = (chance: number): string =>
-  chance >= 0.8 ? 'Nearly certain' : chance >= 0.55 ? 'Good chance' : chance >= 0.3 ? 'Maybe' : 'Shy';
+  chance >= 0.8 ? 'Nearly certain' : chance >= 0.55 ? 'Good chance' : chance >= 0.3 ? 'Maybe' : 'Not yet';

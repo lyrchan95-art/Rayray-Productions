@@ -1,11 +1,13 @@
-"""python finish.py RAW_DIR ASSET_DIR  Joins faces, adds the contact shadow (and Bubble's bubble), saves WebP."""
+"""python finish.py RAW_DIR ASSET_DIR         Joins faces, adds the contact shadow (and Bubble's bubble), saves WebP.
+python finish.py SPIN_DIR ASSET_DIR --spin   Joins 24 angles into one 6 by 4 sheet per companion, for the profile page."""
 import sys
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from kit import ZOOM
 
-raw, out = Path(sys.argv[1]), Path(sys.argv[2]); N = 576; k = N / 512
+raw, out = Path(sys.argv[1]), Path(sys.argv[2]); SPIN = '--spin' in sys.argv; N = 384 if SPIN else 576; k = N / 512
+FRAMES, ACROSS = 24, 6
 at = lambda v: (256 + (v - 256) / ZOOM) * k
 
 
@@ -29,7 +31,19 @@ def glass(im):
     a = np.clip(a + hi * 0.85, 0, 1); col = np.clip(tint + hi[..., None] * 70, 0, 255); return Image.alpha_composite(im, Image.fromarray(np.dstack([col, a * 255]).astype(np.uint8), 'RGBA'))
 
 
-for box in sorted(raw.glob('*.box')):
+def spin(name):
+    sheet = Image.new('RGBA', (N * ACROSS, N * (FRAMES // ACROSS)))
+    for i in range(FRAMES):
+        im = lift(raw / f'{name}_{i:02d}.png')
+        sheet.paste(shadow(glass(im) if name == 'bubble' else im, name), (i % ACROSS * N, i // ACROSS * N))
+    sheet.save(out / f'{name}.webp', quality=74, alpha_quality=80, method=6)
+
+
+if SPIN:
+    for last in sorted(raw.glob(f'*_{FRAMES - 1:02d}.png')):
+        spin(last.stem.rsplit('_', 1)[0])
+
+for box in [] if SPIN else sorted(raw.glob('*.box')):
     name = box.stem; base = lift(raw / f'{name}.png'); b = [at(float(v)) for v in box.read_text().split()]
     m = Image.new('L', (N, N)); ImageDraw.Draw(m).rectangle((b[0] + 9, b[1] + 9, b[2] - 9, b[3] - 9), fill=255); m = m.filter(ImageFilter.GaussianBlur(3))
     for kind in ('', '-happy', '-asleep', '-hurt'):

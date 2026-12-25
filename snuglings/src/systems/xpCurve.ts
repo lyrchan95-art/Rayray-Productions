@@ -5,11 +5,14 @@ export const MAX_LEVEL = 40;
 /** XP needed to go from `level` to `level + 1`. */
 export const xpToNext = (level: number): number => Math.round(12 + 6 * level + 1.1 * level * level);
 
-/** XP for beating or befriending a wild companion of this level. */
+/** XP for beating a companion of this level in the ring. */
 export const xpForBattle = (wildLevel: number): number => 8 + 6 * wildLevel;
 
 /** Party members who watched from the sidelines learn this share. */
 export const SIDELINE_SHARE = 0.5;
+/** Making a friend teaches less than a bout, and a meeting that comes to nothing still teaches a little. */
+export const FRIEND_SHARE = 0.6;
+export const PARTED_SHARE = 0.2;
 /** Losing still teaches something. */
 export const LOSS_SHARE = 0.3;
 

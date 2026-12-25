@@ -1,6 +1,6 @@
 # Snuglings
 
-A cozy pet-collecting game for the phone. Care for a companion, wander through five patched-together old ages, befriend 24 creatures, and bring home the five hours that escaped from your clock.
+A cozy pet-collecting game for the phone. Care for a companion, wander through five patched-together old ages, meet 24 creatures, train, beat 25 rivals at the ring, and bring home the five hours that escaped from your clock.
 
 ```bash
 npm install

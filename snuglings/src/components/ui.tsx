@@ -53,9 +53,8 @@ export function TypeBadge({ type, small = false }: { type: TypeId; small?: boole
   return <span className={`inline-flex items-center gap-1 rounded-full font-bold ${small ? 'py-0.5 pl-0.5 pr-2 text-[13px]' : 'py-1 pl-1 pr-3 text-sm'}`} style={{ backgroundColor: t.tint }}><Icon id={t.assetId} className={small ? 'size-5' : 'size-6'} />{t.name}</span>;
 }
 
-/** Bottom sheet. Closes on backdrop, the close button or Escape, and gives focus back afterwards. */
-export function Sheet({ title, onClose, children, footer, tall = false }: { title: string; onClose: () => void; children: ReactNode; footer?: ReactNode; tall?: boolean }) {
-  const id = useId();
+/** Makes a panel modal: the screen behind is inert, Tab stays inside, Escape closes, and focus goes back afterwards. */
+export function useDialog(onClose: () => void) {
   const ref = useRef<HTMLDivElement>(null);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
@@ -80,6 +79,13 @@ export function Sheet({ title, onClose, children, footer, tall = false }: { titl
     document.addEventListener('keydown', key);
     return () => { document.removeEventListener('keydown', key); if (before instanceof HTMLElement) requestAnimationFrame(() => before.focus({ preventScroll: true })); };
   }, []);
+  return { ref, present };
+}
+
+/** Bottom sheet. Closes on backdrop, the close button or Escape, and gives focus back afterwards. */
+export function Sheet({ title, onClose, children, footer, tall = false }: { title: string; onClose: () => void; children: ReactNode; footer?: ReactNode; tall?: boolean }) {
+  const id = useId();
+  const { ref, present } = useDialog(onClose);
   // Rendered over the whole phone, navigation included.
   return createPortal(
     <motion.div className={`absolute inset-0 z-40 flex items-end ${present ? '' : 'pointer-events-none'}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.16 }}>
@@ -149,10 +155,17 @@ export function TopBar({ light = false }: { light?: boolean }) {
     </div>
   );
 }
-export const Page = ({ title, note, side, children }: { title: string; note?: string; side?: ReactNode; children: ReactNode }) => (
+export const Page = ({ title, note, side, top, children }: { title: string; note?: string; side?: ReactNode; top?: ReactNode; children: ReactNode }) => (
   <div className="page scroll-soft min-h-0 flex-1 px-4 pb-6 pt-3">
     <TopBar />
+    {top && <div className="mt-3">{top}</div>}
     <header className="mt-4 flex items-end justify-between gap-3"><div className="min-w-0"><h1 className="text-[26px] max-[359px]:text-[22px]">{title}</h1>{note && <p className="text-[15px] font-semibold text-ink-soft">{note}</p>}</div>{side}</header>
     {children}
   </div>
 );
+
+/** Party and Collection share one place in the navigation. */
+export function PartyTabs({ value }: { value: 'party' | 'book' }) {
+  const setTab = useUi((s) => s.setTab);
+  return <Tabs label="Companions" value={value} options={[{ id: 'party', label: 'Your party' }, { id: 'book', label: 'Collection' }]} onChange={setTab} />;
+}

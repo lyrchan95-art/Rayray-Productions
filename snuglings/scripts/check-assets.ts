@@ -11,6 +11,7 @@ const root = new URL('../src/assets', import.meta.url).pathname;
 const wanted: Record<string, string[]> = {
   // Expressions are drawn with the vector art. A species repainted as PNG or WebP may go without them.
   companions: SPECIES_LIST.flatMap((s) => [s.assetId, ...(['png', 'webp'].some((x) => existsSync(join(root, 'companions', `${s.assetId}.${x}`))) ? [] : ['happy', 'asleep', 'hurt'].map((f) => `${s.assetId}-${f}`))]),
+  spins: SPECIES_LIST.map((s) => s.assetId),
   zones: [MAP_ART, ...ZONES.flatMap((z) => [z.assetId, z.badgeAssetId])],
   home: [...Object.values(HOME_ART), ...DECOR.map((d) => d.id)],
   items: ITEM_LIST.map((i) => i.assetId),

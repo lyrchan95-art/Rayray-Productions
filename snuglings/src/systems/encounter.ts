@@ -30,6 +30,12 @@ export function wildLevel(zone: Zone, leadLevel: number, rng: Rng): number {
   return clamp(leadLevel + randInt(rng, -2, 0), zone.minLevel, zone.maxLevel);
 }
 
+/** Whoever is passing the ring today: a local companion near your lead's level. */
+export function openFoe(zone: Zone, leadLevel: number, rng: Rng): { species: SpeciesId; level: number } {
+  const locals = zone.wild.filter((w) => SPECIES[w.species].rarity !== 'rare');
+  return { species: pickWeighted(rng, locals.map((w) => ({ value: w.species, weight: w.weight }))), level: wildLevel(zone, leadLevel, rng) };
+}
+
 /** For the first five trips: nobody your starter is weak against, and new faces before repeats. */
 export const GENTLE_TRIPS = 5;
 function wildFor(ctx: EncounterContext): Zone['wild'] {

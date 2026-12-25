@@ -25,3 +25,9 @@ Where the roles disagreed, and who won. Game Designer decides fun and balance, D
 | 19 | Swap or Run as the fourth battle button? | The reference has Run. Swap is used far more, and leaving is free. | Swap in the tray, leave with the back button. |
 | 20 | "Catch" or "Befriend"? | The reference says Catch. | Befriend. It is our own word and fits the tone. |
 | 21 | 24 friends or 48? | The reference shows 48. | 24, the number in the brief and the number that exist. |
+| 22 | One encounter that is both a meeting and a fight? | The genre does it, and it was built. The player asked why they were fighting someone they wanted to befriend. | Split. Explore is for meeting and has no fighting. Fight is a ring where rivals agreed to be there. Decisions 13 and 14 no longer apply. |
+| 23 | What is training for? | It gave XP, which bouts gave faster, so it had no reason to exist. | Three drills, each raising one stat for good, with a limit that forces a style. |
+| 24 | How do you befriend without fighting? | Engineer suggested a timing game. Designer wanted attention rewarded. | Read a line, pick the answer. It takes about 10 seconds, and your care at home gives a head start. |
+| 25 | What makes a companion look cool? | Angry faces read as villains. Blank ones read as bored. | Heavy lids, a level mouth or half a smirk, one small highlight in the eye, darker feet and ears. Smiles are saved for when you earn one. |
+| 26 | Real 3D on the profile? | A live model means a 3D engine and a fur shader on a phone. | 24 rendered angles. It keeps the real fur and works offline, for about 200 KB each. |
+| 27 | Six tabs? | Home, Explore, Train, Fight, Party, Collection and Shop is seven. | Collection sits beside Party, since both are about who you know. |

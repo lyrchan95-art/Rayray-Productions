@@ -8,6 +8,7 @@ export const UI_ICONS = [
   'fire', 'water', 'grass', 'electric', 'ice', 'earth', 'shadow', 'light',
   'lock', 'check', 'close', 'back', 'plus', 'sparkle', 'evolution-arrow',
   'gift', 'gear', 'sound-on', 'sound-off',
+  'drill', 'bout', 'guard', 'dash', 'still',
 ] as const;
 export type UiIconId = (typeof UI_ICONS)[number];
 
@@ -21,6 +22,9 @@ export const TYPE_INFO: Record<TypeId, { name: string; assetId: UiIconId; tint: 
   shadow: { name: 'Shadow', assetId: 'shadow', tint: '#D6C9F5' },
   light: { name: 'Light', assetId: 'light', tint: '#FFEFC6' },
 };
+
+/** A full turn of each companion is one sheet: 24 pictures, 6 across and 4 down, starting from the front. */
+export const SPIN = { frames: 24, across: 6, down: 4 } as const;
 
 export type HomeArtId = 'cozy-room-day' | 'cozy-room-evening' | 'cozy-room-night';
 export const HOME_ART: Record<'day' | 'evening' | 'night', HomeArtId> = {

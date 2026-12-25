@@ -10,11 +10,14 @@ S = 200.0  # sheet pixels per Blender unit
 ZOOM = 1.07  # headroom for antlers, ears and flames
 
 
+TONE = 1.0  # above 1 deepens every colour; white stays white
+
+
 def rgb(h):
     """hex to linear light"""
     h = h.lstrip('#')
     c = np.array([int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)])
-    return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+    return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4) ** TONE
 
 
 def W(x, y, d=0.0):
@@ -255,14 +258,15 @@ def ball(c, r, mat, tilt=0, seg=40, turn=0, nod=0):
 INK = '#2b1b2f'
 
 
-def mat_eye(iris):
+def mat_eye(iris, slit=1.0):
+    """a pupil, a lit iris and a dark rim, drawn on the front of a unit ball"""
     def build(nt):
-        g = nt.nodes.new('ShaderNodeTexCoord'); s = nt.nodes.new('ShaderNodeSeparateXYZ'); r = nt.nodes.new('ShaderNodeValToRGB')
-        nt.links.new(g.outputs['Object'], s.inputs[0]); nt.links.new(s.outputs['Z'], r.inputs[0])
-        m = nt.nodes.new('ShaderNodeMapRange'); m.inputs[1].default_value = -1; m.inputs[2].default_value = 1; nt.links.new(s.outputs['Z'], m.inputs[0]); nt.links.new(m.outputs[0], r.inputs[0])
-        e = r.color_ramp.elements; c = rgb(iris); e[0].position = 0.08; e[0].color = (*(c * 0.9), 1); e[1].position = 0.55; e[1].color = (*(rgb('#1a0f1c')), 1)
-        k = r.color_ramp.elements.new(0.3); k.color = (*(c * 0.42), 1)
-        b = pbsdf(nt, Roughness=0.08, Coat_Weight=1.0, Coat_Roughness=0.03); nt.links.new(r.outputs[0], b.inputs['Base Color']); nt.links.new(r.outputs[0], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = 0.22
+        g = nt.nodes.new('ShaderNodeTexCoord'); mp = nt.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (slit, 0, 1); ln = nt.nodes.new('ShaderNodeVectorMath'); ln.operation = 'LENGTH'; r = nt.nodes.new('ShaderNodeValToRGB')
+        nt.links.new(g.outputs['Object'], mp.inputs[0]); nt.links.new(mp.outputs[0], ln.inputs[0]); nt.links.new(ln.outputs['Value'], r.inputs[0])
+        e = r.color_ramp.elements; c = rgb(iris); ink = (*rgb('#0d080f'), 1); e[0].position = 0.36; e[0].color = ink; e[1].position = 0.97; e[1].color = ink
+        for q, k in ((0.42, 0.55), (0.6, 1.15), (0.8, 0.6)):
+            n = r.color_ramp.elements.new(q); n.color = (*np.clip(c * k, 0, 1), 1)
+        b = pbsdf(nt, Roughness=0.06, Coat_Weight=1.0, Coat_Roughness=0.02); nt.links.new(r.outputs[0], b.inputs['Base Color']); nt.links.new(r.outputs[0], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = 0.4
         return b.outputs[0]
     return nodes('eye', build)
 
@@ -274,44 +278,77 @@ def on(b, x, y, out=0.0):
     return p + b.normal(p[None])[0] * out / S
 
 
-def face(b, cx, cy, gap, s, kind, iris='#8a5a3c', nose=None, mouth='cat', my=None, blush=None, brow=None, lash=False, nose_col='#5b2f38'):
-    """eyes, brows, nose and mouth on the front of a blob. kind: open, happy, asleep or hurt"""
-    ink = mat_flat(INK, rough=0.35); made = []
+def _lid(c, r, M, cut, slope, col):
+    """the part of a shell around the eye that lies above a slanted line"""
+    v, f = [], []; n, m = 16, 28
+    for i in range(n + 1):
+        for k in range(m + 1):
+            x = (k / m * 2 - 1) * 0.999; lo = cut + slope * x; hi = math.sqrt(1 - x * x); z = lo + (max(hi, lo) - lo) * i / n; z = min(max(z, -hi), hi)
+            v.append(M @ (np.array([x, -math.sqrt(max(1 - x * x - z * z, 0)), z]) * r) + c)
+    f = [(i * (m + 1) + k, i * (m + 1) + k + 1, (i + 1) * (m + 1) + k + 1, (i + 1) * (m + 1) + k) for i in range(n) for k in range(m)]
+    return mesh(np.array(v), f, mat_skin(rough=0.6, sss=0.15), np.tile(col, (len(v), 1)), name='lid'), np.array(v[:m + 1])
+
+
+def face(b, cx, cy, gap, s, kind, iris='#8a5a3c', nose=None, mouth='flat', my=None, lid=0.24, tilt=0.17, slit=1.35, lash=False, nose_col='#2b1a22', fang=0):
+    """hooded eyes, nose and a composed mouth on the front of a blob. kind: open, happy, asleep or hurt"""
+    ink = mat_flat('#1d1220', rough=0.4); made = []
     line = lambda pts, w, out=1.5: made.append(wire([on(b, x, y, out) for x, y in pts], w / S, ink))
-    arc = lambda x, y, w, h, n=13: [(x + w * t, y + h * (1 - t * t)) for t in np.linspace(-1, 1, n)]
     for side in (-1, 1):
-        x = cx + side * gap; rx, ry = 17.5 * s, 20.5 * s
-        if kind == 'open':
-            p = on(b, x, cy, -2.5 * s); n = b.normal(p[None])[0]; turn = math.degrees(math.atan2(n[0], -n[1])); nod = math.degrees(math.asin(np.clip(-n[2], -1, 1)))
-            made.append(ball(p, np.array([rx, 9 * s, ry]) / S, mat_eye(iris), turn=turn * 0.8, nod=-nod * 0.5))
-            f = p + np.array([n[0] * 0.6, -1, n[2] * 0.3]) * 8.4 * s / S; white = mat_flat('#ffffff', emit=1.5)
-            made.append(ball(f + np.array([-5.5 * s, 0.6 * s, 7.5 * s]) / S, np.array([5.2, 1.6, 6.0]) * s / S, white)); made.append(ball(f + np.array([6 * s, 1.4 * s, -7 * s]) / S, np.array([2.3, 1, 2.3]) * s / S, white))
-            line([(x + rx * 1.12 * math.cos(a), cy - ry * 1.05 * math.sin(a)) for a in np.linspace(0.25, math.pi - 0.25, 15)], 2.6 * s, 2.5)
-            if lash:
-                for k in (0.35, 0.75):
-                    a = k if side > 0 else math.pi - k
-                    line([(x + rx * 1.1 * math.cos(a), cy - ry * 1.05 * math.sin(a)), (x + rx * 1.6 * math.cos(a), cy - ry * 1.4 * math.sin(a) - 2)], 1.7 * s, 4)
-        elif kind == 'happy': line(arc(x, cy + 5 * s, rx, -15 * s), 3.6 * s, 3)
-        elif kind == 'asleep': line(arc(x, cy, rx, 10 * s), 3.4 * s, 3)
-        else: line([(x + side * rx * 0.8, cy - ry * 0.55), (x - side * rx * 0.7, cy), (x + side * rx * 0.8, cy + ry * 0.55)], 3.6 * s, 3)
-        if brow:
-            line([(x - 13 * s * side, cy - 34 * s + brow * s), (x, cy - 38 * s), (x + 14 * s * side, cy - 36 * s)], 2.6 * s, 4)
+        x = cx + side * gap; rx, ry = 21.5 * s, 20 * s
+        if kind in ('open', 'happy') or (kind == 'hurt' and side > 0):
+            cut = {'open': lid, 'happy': lid - 0.22, 'hurt': -0.05}[kind]; sl = tilt * side * (1 if kind != 'hurt' else 1.6)
+            p = on(b, x, cy, -3.0 * s); n = b.normal(p[None])[0]; turn = math.degrees(math.atan2(n[0], -n[1])) * 0.8; nod = -math.degrees(math.asin(np.clip(-n[2], -1, 1))) * 0.5; r = np.array([rx, 10 * s, ry]) / S
+            made.append(ball(p, r, mat_eye(iris, slit), turn=turn, nod=nod)); a, c = math.radians(turn), math.radians(nod)
+            M = np.array([[math.cos(a), -math.sin(a), 0], [math.sin(a), math.cos(a), 0], [0, 0, 1]]) @ np.array([[1, 0, 0], [0, math.cos(c), -math.sin(c)], [0, math.sin(c), math.cos(c)]])
+            q = on(b, x, cy - 34 * s)[None]; skin = b.colour(q, b.normal(q))[0][0] * 0.62
+            made += [_lid(p, r * 1.09, M, cut, sl, skin)[0]]; edge = _lid(p, r * 1.13, M, cut, sl, skin); bpy.data.objects.remove(edge[0], do_unlink=True); e = edge[1]
+            tip = e[-1] if side > 0 else e[0]; flick = tip + np.array([side * (4 if not lash else 10) * s, 2 * s, (1 if not lash else 9) * s]) / S; pts = list(e) + [flick] if side > 0 else [flick] + list(e); made.append(wire(pts, 3.1 * s / S, ink))
+            low = [M @ (np.array([math.cos(k), -0.12, math.sin(k)]) * r * 1.06) + p for k in np.linspace(math.pi * 1.04, math.pi * 1.96, 17)]; made.append(wire(low, 1.5 * s / S, ink))
+            f = p + M @ (np.array([-0.32, -0.93, 0.12]) * r) * 1.0; made.append(ball(f, np.array([3.1, 1.6, 3.4]) * s / S, mat_flat('#ffffff', emit=1.6)))
+        elif kind == 'asleep': line([(x + rx * t, cy + 3 * s + 3 * s * (1 - t * t) - side * t * 2.5 * s) for t in np.linspace(-1.05, 1.05, 13)], 3.3 * s, 3)
+        else: line([(x + rx * t, cy + 2 * s - side * t * 7 * s) for t in np.linspace(-1.05, 1.05, 11)], 3.6 * s, 3)
     my = cy + 34 * s if my is None else my
     if nose:
-        p = on(b, cx, nose, 1); made.append(ball(p, np.array([8.5, 6, 6]) * s / S, mat_flat(nose_col, rough=0.18, coat=0.8)))
+        p = on(b, cx, nose, 1); made.append(ball(p, np.array([9, 6, 6]) * s / S, mat_flat(nose_col, rough=0.25, coat=0.6)))
     if mouth == 'none':
         return made
-    style = {'happy': 'open', 'asleep': 'smile', 'hurt': 'wavy'}.get(kind, mouth)
-    if style == 'open':
-        for (w, h, col, o) in ((13, 13, '#7a2a3c', 0.5), (7.5, 6, '#f08a96', 2.4)):
-            c0 = my + (0 if o < 1 else 6 * s); ring = [(cx + w * s * math.cos(a), c0 + h * s * max(math.sin(a), 0) * 1.0) for a in np.linspace(0, math.pi, 17)]
-            pts = [on(b, *q, o + 1) for q in ring]; made.append(mesh(np.array(pts), [list(range(len(pts)))], mat_flat(col, rough=0.4), name='mouth'))
-        line([(cx + 14 * s * t, my - 1 + 0 * t) for t in np.linspace(-1, 1, 9)], 2.0 * s, 2.5)
-    elif style == 'wavy': line([(cx + 15 * s * t, my + 5 * s + 4 * s * math.sin(t * 7)) for t in np.linspace(-1, 1, 19)], 2.5 * s, 2)
-    elif style == 'cat': line(arc(cx - 7.5 * s, my, 7.5 * s, 6 * s, 9), 2.4 * s, 2); line(arc(cx + 7.5 * s, my, 7.5 * s, 6 * s, 9), 2.4 * s, 2)
-    elif style == 'smile': line(arc(cx, my, 10 * s, 6.5 * s), 2.4 * s, 2)
-    elif style == 'grin': line([(cx - 15 * s, my), (cx - 2 * s, my + 8 * s), (cx + 10 * s, my + 5 * s), (cx + 18 * s, my - 4 * s)], 2.5 * s, 2)
+    style = {'happy': 'smirk', 'asleep': 'flat', 'hurt': 'set'}.get(kind, mouth); w = 14 * s; my = my + 2 * s
+    f = {'flat': lambda t: 1.2 * t * t, 'smirk': lambda t: -7.5 * smooth(0.05, 1.0, t) + 1.5 * (1 - t * t), 'set': lambda t: 3.5 * t * t}[style]
+    line([(cx + w * t, my + f(t) * s) for t in np.linspace(-1, 1, 19)], 2.3 * s, 2)
+    if fang and kind != 'asleep':
+        for q in ((0.45,) if fang == 1 else (-0.55, 0.55)):
+            x0 = cx + w * q; v = [on(b, x0 - 3 * s, my + f(q) * s, 2.5), on(b, x0 + 3 * s, my + f(q) * s, 2.5), on(b, x0, my + 8 * s, 3.5)]; made.append(mesh(np.array(v), [(0, 1, 2)], mat_flat('#fffaf0', rough=0.25, emit=0.35), smooth_shade=False)); made[-1].modifiers.new('t', 'SOLIDIFY').thickness = 3 / S
     return made
+
+
+def lengthen(objs, neck, head=0.86, body=1.2, wide=1.0):
+    """grown-up proportions: a smaller head on a longer body. neck is a sheet height"""
+    zn = (462 - neck) / S; band = 0.22
+    grid = np.linspace(-0.6, 3.4, 4001); k = lambda z, a, b: a + (b - a) * smooth(zn - band, zn + band, z)
+    lift = np.concatenate([[0], np.cumsum(k(grid[:-1], body, head) * np.diff(grid))]); lift -= np.interp(0, grid, lift)
+
+    def warp(p):
+        p = np.array(p, float); z = p[:, 2]; w = k(z, wide, head); return np.stack([p[:, 0] * w, p[:, 1] * w, np.interp(z, grid, lift)], -1)
+    for o in objs:
+        d = o.data
+        if o.type == 'MESH':
+            if d.users > 1:
+                o.data = d = d.copy()
+            v = np.empty(len(d.vertices) * 3); d.vertices.foreach_get('co', v); m = np.array(o.matrix_basis); v = v.reshape(-1, 3)
+            if not np.allclose(m, np.eye(4)):
+                d['ball'] = 1
+                if d.materials[0] and d.materials[0].name.startswith('eye'):  # shaded in its own space, so move it whole
+                    c = m[:3, 3]; q = warp([c, c + [0.01, 0, 0], c + [0, 0, 0.01]]); o.location = q[0]; o.scale = tuple(np.array(o.scale) * [(q[1] - q[0])[0] / 0.01, (q[1] - q[0])[0] / 0.01, (q[2] - q[0])[2] / 0.01]); continue
+                v = v @ m[:3, :3].T + m[:3, 3]; o.matrix_basis = __import__('mathutils').Matrix.Identity(4)
+            d.vertices.foreach_set('co', warp(v).ravel()); d.update()
+        elif o.type == 'CURVES':
+            a = d.attributes['position'].data; v = np.empty(len(a) * 3, np.float32); a.foreach_get('vector', v); a.foreach_set('vector', warp(v.reshape(-1, 3)).astype(np.float32).ravel())
+        elif o.type == 'CURVE':
+            for sp in d.splines:
+                q = warp([tuple(x.co)[:3] for x in sp.points])
+                for x, c in zip(sp.points, q):
+                    x.co = (*c, 1)
+    return warp
 
 
 # ---- props
@@ -366,7 +403,7 @@ def flower(x, y, d, r, col, mid='#ffc94d', petals=5, face_out=(0, -1, 0.15), col
 
 
 # ---- studio
-def studio(res=576, samples=40, yaw=0, objs=None, key='#fff1dd', fill='#dfe6ff', rim='#fff3e0'):
+def studio(res=576, samples=40, yaw=0, objs=None, key='#fff1dd', fill='#dfe6ff', rim='#ffe2c0'):
     sc = bpy.context.scene; sc.render.engine = 'CYCLES'; cy = sc.cycles; cy.device = 'CPU'; cy.samples = samples; cy.use_adaptive_sampling = True; cy.adaptive_threshold = 0.03; cy.use_denoising = True; cy.denoiser = 'OPENIMAGEDENOISE'
     cy.max_bounces = 6; cy.transparent_max_bounces = 12; sc.render.resolution_x = sc.render.resolution_y = res; sc.render.film_transparent = True; sc.render.threads_mode = 'AUTO'; sc.render.use_persistent_data = True
     sc.view_settings.view_transform = 'Khronos PBR Neutral'; sc.view_settings.look = 'None'; sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGBA'
@@ -378,11 +415,11 @@ def studio(res=576, samples=40, yaw=0, objs=None, key='#fff1dd', fill='#dfe6ff',
         e.rotation_euler[2] = math.radians(yaw)
     cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); link(cam); sc.camera = cam; cam.data.lens = 85; cam.data.sensor_width = 36
     dist = 2.56 * ZOOM * 85 / 36; el = math.radians(7); tgt = Vector((0, 0, (462 - 256) / S - 0.0)); cam.location = tgt + Vector((0, -math.cos(el), math.sin(el))) * dist; cam.rotation_euler = (tgt - cam.location).to_track_quat('-Z', 'Y').to_euler()
-    w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; bg.inputs[0].default_value = (*rgb('#f3ecff'), 1); bg.inputs[1].default_value = 0.55
+    w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; bg.inputs[0].default_value = (*rgb('#f3ecff'), 1); bg.inputs[1].default_value = 0.36
 
     def area(loc, size, power, col):
         l = bpy.data.lights.new('l', 'AREA'); l.size = size; l.energy = power; l.color = tuple(rgb(col)); o = link(bpy.data.objects.new('l', l)); o.location = loc; o.rotation_euler = (Vector((0, 0, 0.9)) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler()
-    area((-2.4, -3.2, 3.6), 2.2, 190, key); area((3.2, -2.4, 1.4), 2.6, 45, fill); area((1.8, 2.8, 3.2), 1.6, 230, rim); area((-2.6, 2.4, 2.0), 1.4, 110, '#ffd9e8')
+    area((-2.6, -2.8, 3.8), 1.6, 205, key); area((3.2, -2.4, 1.2), 2.6, 20, fill); area((2.2, 2.4, 3.0), 1.3, 330, rim); area((-2.6, 2.2, 2.2), 1.2, 210, '#9fb4ff')
 
 
 def shoot(path, box=None):

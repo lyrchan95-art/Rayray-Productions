@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { AssetImage, Icon } from '../components/AssetImage';
 import { CompanionSprite } from '../components/CompanionSprite';
-import { Button, Page, Sheet, Tabs, TypeBadge, Presence } from '../components/ui';
+import { Button, Page, PartyTabs, Sheet, Tabs, TypeBadge, Presence } from '../components/ui';
 import { SPECIES, SPECIES_LIST } from '../data/companions';
 import { TYPE_INFO } from '../data/ui';
 import { ZONES, STARLING } from '../data/zones';
@@ -29,9 +29,9 @@ export function Book() {
   const parent = open ? SPECIES_LIST.find((x) => x.evolvesTo?.species === open) : undefined;
   const home = homes[0];
   return (
-    <Page title="Collection book" note={`${n} of ${SPECIES_LIST.length} discovered`} side={<span className="mb-2 flex w-32 shrink-0" role="meter" aria-label="Collection" aria-valuenow={n} aria-valuemin={0} aria-valuemax={SPECIES_LIST.length}><span className="block h-2.5 w-full overflow-hidden rounded-full bg-ink/10"><span className="block h-full rounded-full bg-[linear-gradient(90deg,#ff8f86,#b27be6_60%,#6d9df0)]" style={{ width: `${pct}%` }} /></span></span>}>
+    <Page top={<PartyTabs value="book" />} title="Collection book" note={`${n} of ${SPECIES_LIST.length} discovered`} side={<span className="mb-2 flex w-32 shrink-0" role="meter" aria-label="Collection" aria-valuenow={n} aria-valuemin={0} aria-valuemax={SPECIES_LIST.length}><span className="block h-2.5 w-full overflow-hidden rounded-full bg-ink/10"><span className="block h-full rounded-full bg-[linear-gradient(90deg,#ff8f86,#b27be6_60%,#6d9df0)]" style={{ width: `${pct}%` }} /></span></span>}>
       <p className="mt-1 text-[14px] font-semibold text-ink-soft">{note}</p>
-      <div className="mt-3"><Tabs label="Book pages" value={tab} onChange={setTab} options={[{ id: 'friends', label: 'Friends' }, { id: 'types', label: 'Type guide' }]} /></div>
+      <div className="mt-3"><Tabs label="Book pages" value={tab} onChange={setTab} options={[{ id: 'friends', label: 'Companions' }, { id: 'types', label: 'Type guide' }]} /></div>
       {tab === 'friends' ? <><div role="group" aria-label="Show" className="no-bar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 py-1">{(['all', ...TYPES] as const).map((t) => <button key={t} type="button" aria-pressed={only === t} onClick={() => { sound('tap'); setOnly(t); }} className={`flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[14px] font-bold ${only === t ? 'g-plum shadow-soft' : 'bg-white shadow-soft'}`}>{t === 'all' ? 'All' : <><Icon id={TYPE_INFO[t].assetId} className="size-5" />{TYPE_INFO[t].name}</>}</button>)}</div>
         <ul className="mt-2 grid grid-cols-2 gap-2.5">{SPECIES_LIST.filter((s) => only === 'all' || s.types.includes(only)).map((s) => { const e = g.book[s.id]; const got = (e?.caught ?? 0) > 0; const best = Object.values(g.companions).reduce((m, c) => (c.speciesId === s.id ? Math.max(m, c.level) : m), 0); const tint = TYPE_INFO[s.types[0]].tint; return (
         <li key={s.id}><button type="button" onClick={() => { sound('tap'); setOpen(s.id); }} aria-label={got ? s.name : e ? `${s.name}, seen` : 'Not met yet'} className="press relative flex h-28 w-full items-center gap-1 rounded-card pr-2 text-left" style={{ background: got ? `linear-gradient(135deg, color-mix(in srgb, ${tint} 72%, white), ${tint})` : 'linear-gradient(135deg, #ddd4ec, #c9bddf)' }}>
@@ -44,7 +44,7 @@ export function Book() {
         <div className="flex flex-col items-center gap-3 text-center">
           <div className="w-48 rounded-sheet p-3" style={{ backgroundColor: entry ? TYPE_INFO[sp.types[0]].tint : 'rgb(74 53 90 / .08)' }}><div style={(entry?.caught ?? 0) > 0 ? undefined : { filter: 'brightness(0)', opacity: entry ? 0.4 : 0.15 }}><CompanionSprite speciesId={sp.id} idle /></div></div>
           {entry && <div className="flex gap-1.5">{sp.types.map((t) => <TypeBadge key={t} type={t} />)}</div>}
-          <p className="text-[17px] font-semibold">{(entry?.caught ?? 0) > 0 ? sp.description : entry ? 'You have met, but you are not friends yet.' : 'Someone you have not met.'}</p>
+          <p className="text-[17px] font-semibold">{(entry?.caught ?? 0) > 0 ? sp.description : entry ? 'You have met, but it has not joined you yet.' : 'Someone you have not met.'}</p>
           <p className="flex items-center gap-2 rounded-card bg-white px-4 py-2.5 text-[15px] font-bold">{home && <AssetImage kind="zones" id={home.badgeAssetId} className="size-9" eager />}{sp.id === STARLING ? 'Turns up anywhere, once in a while. The longer you look, the likelier it gets.' : home ? `Lives in ${home.name}, Lv ${home.minLevel}-${home.maxLevel}${sp.rarity === 'rare' ? '. A rare sight.' : ''}` : parent?.evolvesTo ? `Raise ${g.book[parent.id] ? parent.name : 'someone small'} to Lv ${parent.evolvesTo.level}` : sp.habitat}</p>
           {(entry?.caught ?? 0) > 0 && <p className="text-sm font-bold text-ink-soft">Welcomed {entry?.caught} time{entry?.caught === 1 ? '' : 's'}</p>}
           {home && home.unlockLevel <= topLevel(g) && <Button tone="plum" big icon="map" className="w-full" onClick={() => { ui.setZone(home.id); ui.setTab('map'); }}>Show on map</Button>}

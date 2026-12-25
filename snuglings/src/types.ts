@@ -1,8 +1,9 @@
 export type TypeId = 'fire' | 'water' | 'grass' | 'electric' | 'ice' | 'earth' | 'shadow' | 'light';
 export type StatId = 'atk' | 'def' | 'spd';
+export type Training = Record<StatId, number>;
 export type StatusId = 'toasty' | 'drowsy';
 export type ZoneId = 'sunpetal-meadow' | 'ember-ridge' | 'whisper-woods' | 'dewdrop-shores' | 'starlight-peaks';
-export type AssetKind = 'companions' | 'zones' | 'home' | 'items' | 'ui' | 'effects';
+export type AssetKind = 'companions' | 'spins' | 'zones' | 'home' | 'items' | 'ui' | 'effects';
 
 export type SpeciesId =
   | 'emberkit' | 'emberlynx' | 'emberlord' | 'sproutle' | 'mossback' | 'elderoot' | 'bubblit' | 'puddlefin' | 'tidequeen'
@@ -121,6 +122,8 @@ export interface Companion {
   energy: number;
   shiny: boolean;
   moves: MoveId[];
+  /** permanent points from drills */
+  training: Training;
   metZone: ZoneId | 'home';
   metAt: number;
 }

@@ -21,7 +21,7 @@ export function Journal() {
   const quests = g.quests.ids.map((id) => QUEST_LIST.find((q) => q.id === id)).filter((q) => q !== undefined);
   const tomorrow = breezeFor(nextDayKey(Date.now()), topLevel(g));
   const met = g.book[tomorrow.speciesId] !== undefined;
-  const cheer = (r: Reward | null) => { if (!r) return; sound('coin'); ui.toast('Tucked into your bag!', 'good'); };
+  const cheer = (r: Reward | null) => { if (!r) return; sound('coin'); ui.toast('In your bag.', 'good'); };
   const badges = [...ACHIEVEMENTS].map((a) => { const v = Math.min(a.goal, achievementValue(g, a)); const taken = g.achievements.includes(a.id); return { a, v, taken, open: !taken && v >= a.goal }; }).sort((x, y) => Number(y.open) - Number(x.open) || Number(x.taken) - Number(y.taken) || y.v / y.a.goal - x.v / x.a.goal);
   const giftOf = DAILY_GIFTS[g.gift.index];
   const doneToday = g.quests.claimed.length;

@@ -1,9 +1,9 @@
 import type { Item, ItemId } from '../types';
 
 const list: Item[] = [
-  { id: 'berry-snack', name: 'Berry Snack', assetId: 'berry-snack', type: 'food', permanent: false, priceCoins: 10, priceGems: null, effect: { kind: 'food', hunger: 25, happiness: 6, energy: 0 }, description: 'A bowl of red berries. Fills 25 tummy.' },
-  { id: 'veggie-bento', name: 'Veggie Bento', assetId: 'veggie-bento', type: 'food', permanent: false, priceCoins: 25, priceGems: null, effect: { kind: 'food', hunger: 50, happiness: 6, energy: 20 }, description: 'Carrot stars and rice. Fills 50 tummy and 20 energy.' },
-  { id: 'honey-cake', name: 'Honey Cake', assetId: 'honey-cake', type: 'food', permanent: false, priceCoins: 30, priceGems: null, effect: { kind: 'food', hunger: 35, happiness: 25, energy: 0 }, description: 'Three soft layers. Fills 35 tummy and 25 happiness.' },
+  { id: 'berry-snack', name: 'Berry Snack', assetId: 'berry-snack', type: 'food', permanent: false, priceCoins: 10, priceGems: null, effect: { kind: 'food', hunger: 25, happiness: 6, energy: 0 }, description: 'A bowl of red berries. Fills 25 hunger.' },
+  { id: 'veggie-bento', name: 'Veggie Bento', assetId: 'veggie-bento', type: 'food', permanent: false, priceCoins: 25, priceGems: null, effect: { kind: 'food', hunger: 50, happiness: 6, energy: 20 }, description: 'Carrot stars and rice. Fills 50 hunger and 20 energy.' },
+  { id: 'honey-cake', name: 'Honey Cake', assetId: 'honey-cake', type: 'food', permanent: false, priceCoins: 30, priceGems: null, effect: { kind: 'food', hunger: 35, happiness: 25, energy: 0 }, description: 'Three soft layers. Fills 35 hunger and 25 happiness.' },
   { id: 'star-fruit', name: 'Star Fruit', assetId: 'star-fruit', type: 'food', permanent: false, priceCoins: 110, priceGems: 2, effect: { kind: 'food', hunger: 100, happiness: 100, energy: 100 }, description: 'Glows faintly. Fills everything to the top.' },
   { id: 'cozy-orb', name: 'Cozy Orb', assetId: 'cozy-orb', type: 'orb', permanent: false, priceCoins: 15, priceGems: null, effect: { kind: 'orb', multiplier: 1 }, description: 'A pocket-sized blanket fort.' },
   { id: 'great-orb', name: 'Plush Orb', assetId: 'great-orb', type: 'orb', permanent: false, priceCoins: 40, priceGems: null, effect: { kind: 'orb', multiplier: 1.5 }, description: 'Extra pillows inside. 1.5x more inviting.' },

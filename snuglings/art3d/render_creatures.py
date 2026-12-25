@@ -1,25 +1,49 @@
-"""python render_creatures.py OUT_DIR [--draft] [id ...]  Renders four faces of each companion."""
+"""python render_creatures.py OUT_DIR [--draft] [--spin N] [id ...]
+Four faces of each companion, or with --spin a full turn in N steps."""
 import sys
 import time
 import traceback
 from pathlib import Path
-import kit
 import creatures
 from kit import *
 
-out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True); draft = '--draft' in sys.argv; ids = [a for a in sys.argv[2:] if not a.startswith('-')]
+args = sys.argv[1:]; out = Path(args.pop(0)); out.mkdir(parents=True, exist_ok=True); draft = '--draft' in args; steps = 0
+if '--spin' in args:
+    i = args.index('--spin'); steps = int(args[i + 1]); del args[i:i + 2]
+ids = [a for a in args if not a.startswith('-')]
+
+
+def sheet_box(objs, margin):
+    """where some objects land on the picture, as a sheet rectangle"""
+    bpy.context.view_layer.update(); p = np.array([o.matrix_world @ Vector(c) for o in objs for c in o.bound_box])
+    x, y = p[:, 0] * S + 256, 462 - p[:, 2] * S; return x.min() - margin, y.min() - margin, x.max() + margin, y.max() + margin
+
+
 for make in creatures.ALL:
-    if ids and make.__name__ not in ids:
+    name = make.__name__
+    if ids and name not in ids:
         continue
-    t = time.time(); name = make.__name__
+    t = time.time()
     try:
-        reset(); b, f, yaw = make(); a = math.radians(yaw)
-        made = face(b, kind='open', **f); studio(yaw=yaw, res=300 if draft else 576, samples=14 if draft else 48)
-        shoot(out / f'{name}.png')
-        if not draft:
-            p = b.front(f['cx'], f['cy'] + 20 * f['s']); cx = 256 + S * (p[0] * math.cos(a) - p[1] * math.sin(a)); w = (f['gap'] + 44 * f['s']); box = (cx - w, f['cy'] - 62 * f['s'], cx + w, f['my'] + 40 * f['s']); turn = bpy.data.objects['turn']
-            for kind in ('happy', 'asleep', 'hurt'):
-                remove(made); made = face(b, kind=kind, **f)
+        reset(); b, f, yaw, shape = creatures.build(make); body = list(bpy.context.scene.collection.objects)
+
+        def pose(kind):
+            made = face(b, kind=kind, **f)
+            if shape:
+                lengthen(made, *shape)
+            return made
+        made = pose('open')
+        if shape:
+            lengthen(body, *shape)
+        if steps:
+            studio(yaw=0.001, res=384, samples=18); bpy.context.scene.render.use_persistent_data = True; turn = bpy.data.objects['turn']
+            for i in range(steps):
+                turn.rotation_euler[2] = math.radians(yaw + i * 360 / steps); shoot(out / f'{name}_{i:02d}.png')
+        else:
+            studio(yaw=yaw, res=360 if draft else 576, samples=16 if draft else 48); turn = bpy.data.objects['turn']; shoot(out / f'{name}.png')
+            box = sheet_box([o for o in made if o.type == 'MESH' or o.type == 'CURVE'], 26)
+            for kind in ('happy',) if draft else ('happy', 'asleep', 'hurt'):
+                remove(made); made = pose(kind)
                 for o in made:
                     o.parent = turn
                 shoot(out / f'{name}-{kind}.png', box); (out / f'{name}.box').write_text(' '.join(str(round(v, 1)) for v in box))

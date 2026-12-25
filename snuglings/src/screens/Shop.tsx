@@ -16,7 +16,7 @@ import { sound } from '../systems/sound';
 import type { Item, SpeciesId } from '../types';
 
 type Shelf = 'orb' | 'food' | 'healing' | 'care' | 'room';
-const SHELVES: { id: Shelf; label: string }[] = [{ id: 'orb', label: 'Orbs' }, { id: 'food', label: 'Food' }, { id: 'healing', label: 'Battle' }, { id: 'care', label: 'Toys' }, { id: 'room', label: 'Room' }];
+const SHELVES: { id: Shelf; label: string }[] = [{ id: 'orb', label: 'Orbs' }, { id: 'food', label: 'Food' }, { id: 'healing', label: 'Ring' }, { id: 'care', label: 'Toys' }, { id: 'room', label: 'Room' }];
 const LINES = ['is minding the shop. It has priced everything by smell.', 'is minding the shop and has eaten only two of the samples.', 'is minding the shop. The apron is on backwards, proudly.', 'is minding the shop and will gift-wrap anything, including itself.'];
 
 export function Shop() {
@@ -58,7 +58,7 @@ export function Shop() {
           <motion.div initial={{ scale: 0.7 }} animate={{ scale: 1 }}><AssetImage kind="home" id={piece.id} className="size-44" eager /></motion.div><p className="font-semibold">{piece.description}</p>
           {g.decor.includes(piece.id) ? <p className="rounded-card bg-mint-soft px-4 py-3 font-bold">It is in your room. Tap it there.</p> : <>
             <Button tone="plum" big quiet icon="coin" className="w-full" aria-disabled={g.coins < piece.priceCoins} onClick={() => { const r = g.buyDecor(piece.id); if (!r.ok) { ui.toast(r.reason, 'oops'); return; } sound('levelup'); setPiece(null); ui.setTab('home'); ui.toast(`The ${piece.name} looks right at home.`, 'good'); }}>Bring it home for {piece.priceCoins}</Button>
-            {g.coins < piece.priceCoins && <p className="text-sm font-bold">You have {g.coins}. Battles, presents and goals all bring in more.</p>}</>}
+            {g.coins < piece.priceCoins && <p className="text-sm font-bold">You have {g.coins}. Bouts, presents and goals all bring in more.</p>}</>}
         </div></Sheet>}</AnimatePresence>
       <AnimatePresence>{item && <Sheet key="buy" title={item.name} onClose={() => setItem(null)}>
         <div className="flex flex-col items-center gap-3 text-center">
@@ -68,7 +68,7 @@ export function Shop() {
             {item.id === 'pocket-hourglass' && owned > 0 && <Button tone="lavender" className="w-full" onClick={() => { const r = g.useHourglass(); if (r.ok) { sound('levelup'); ui.toast('The whole party feels brand new.', 'good'); setItem(null); } }}>Use one now ({owned} in bag)</Button>}
             {item.priceCoins !== null && <Button tone="plum" big quiet icon="coin" className="w-full" aria-disabled={g.coins < item.priceCoins * n} onClick={() => buy('coins')}>Buy for {item.priceCoins * n}</Button>}
             {item.priceGems !== null && <Button tone={item.priceCoins === null ? 'plum' : 'lavender'} big quiet icon="gem" className="w-full" aria-disabled={g.gems < item.priceGems * n} onClick={() => buy('gems')}>Buy for {item.priceGems * n}</Button>}
-            {(item.priceCoins ?? Infinity) * n > g.coins && (item.priceGems ?? Infinity) * n > g.gems && <p className="text-sm font-bold">Battles, daily presents and small goals all bring in more.</p>}</>}
+            {(item.priceCoins ?? Infinity) * n > g.coins && (item.priceGems ?? Infinity) * n > g.gems && <p className="text-sm font-bold">Bouts, daily presents and small goals all bring in more.</p>}</>}
         </div></Sheet>}</AnimatePresence>
     </Page>
   );

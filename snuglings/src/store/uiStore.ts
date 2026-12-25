@@ -1,22 +1,33 @@
 import { create } from 'zustand';
+import { PASSING_LINES, RIVALS, type Foe } from '../data/rivals';
+import { ZONE_BY_ID } from '../data/zones';
+import { openFoe } from '../systems/encounter';
+import { pick } from '../systems/rng';
 import type { ItemId, SpeciesId, ZoneId } from '../types';
 import { sound } from '../systems/sound';
 import { isNapping } from '../systems/care';
 import { useGame } from './gameStore';
 
-export type Tab = 'home' | 'map' | 'party' | 'book' | 'shop';
+export type Tab = 'home' | 'map' | 'train' | 'fight' | 'party' | 'book' | 'shop';
 export interface Encounter { id: number; zoneId: ZoneId; speciesId: SpeciesId; level: number; shiny: boolean }
+/** Someone is waiting on the other side of the ring. */
+export interface Bout { id: number; zoneId: ZoneId; /** null for an open bout */ rung: number | null; name: string; title: string; line: string; team: readonly Foe[] }
+/** What to do once everyone has rested. */
+export type NextUp = { kind: 'explore'; zoneId: ZoneId } | { kind: 'fight'; zoneId: ZoneId; rung: number | null };
 export interface Toast { id: number; text: string; tone: 'info' | 'good' | 'oops' }
 export type Overlay =
   | { kind: 'journal' } | { kind: 'settings' } | { kind: 'clock' }
   | { kind: 'companion'; uid: string }
-  | { kind: 'sleepy'; zoneId: ZoneId; reason: string }
+  | { kind: 'sleepy'; next: NextUp; reason: string }
   | { kind: 'find'; zoneId: ZoneId; item: ItemId; count: number };
 
 interface UiState {
   tab: Tab;
   zone: ZoneId | null;
+  /** a wild companion you are meeting */
   encounter: Encounter | null;
+  /** a bout in the ring */
+  bout: Bout | null;
   overlay: Overlay | null;
   evolving: string | null;
   toasts: Toast[];
@@ -28,15 +39,17 @@ interface UiState {
   close: () => void;
   toast: (text: string, tone?: Toast['tone']) => void;
   explore: (zone: ZoneId) => void;
-  restThenExplore: (zone: ZoneId) => void;
-  leaveBattle: (tab: Tab) => void;
+  fight: (zone: ZoneId, rung: number | null) => void;
+  restThen: (next: NextUp) => void;
+  /** ends a meeting or a bout and goes to a tab */
+  leave: (tab: Tab) => void;
   startEvolution: (uid: string) => void;
   endEvolution: () => void;
 }
 
 let nextId = 1;
 export const useUi = create<UiState>()((set, get) => ({
-  tab: 'home', zone: null, encounter: null, overlay: null, evolving: null, toasts: [], dialogs: 0,
+  tab: 'home', zone: null, encounter: null, bout: null, overlay: null, evolving: null, toasts: [], dialogs: 0,
   setTab: (tab) => { sound('tap'); set({ tab, overlay: null }); },
   setZone: (zone) => set({ zone }),
   open: (overlay) => { sound('tap'); set({ overlay }); },
@@ -51,7 +64,7 @@ export const useUi = create<UiState>()((set, get) => ({
     if (!r.ok) {
       const g = useGame.getState();
       const tired = g.party.every((u) => { const c = g.companions[u]; return !c || isNapping(c); }) || r.reason.includes('sleepy');
-      if (tired) set({ overlay: { kind: 'sleepy', zoneId, reason: r.reason }, encounter: null });
+      if (tired) set({ overlay: { kind: 'sleepy', next: { kind: 'explore', zoneId }, reason: r.reason }, encounter: null });
       else get().toast(r.reason, 'oops');
       return;
     }
@@ -61,8 +74,18 @@ export const useUi = create<UiState>()((set, get) => ({
     useGame.getState().markSeen(f.speciesId);
     set({ overlay: null, encounter: { id: nextId++, zoneId, speciesId: f.speciesId, level: f.level, shiny: f.shiny } });
   },
-  restThenExplore: (zoneId) => { useGame.getState().restParty(); get().explore(zoneId); },
-  leaveBattle: (tab) => set({ encounter: null, tab, overlay: null }),
+  fight: (zoneId, rung) => {
+    const g = useGame.getState();
+    const lead = g.party.map((u) => g.companions[u]).find((c) => c !== undefined && !isNapping(c));
+    if (!lead) { set({ bout: null, overlay: { kind: 'sleepy', next: { kind: 'fight', zoneId, rung }, reason: 'Nobody is awake to fight.' } }); return; }
+    const rival = rung === null ? null : RIVALS[zoneId][rung];
+    const id = nextId++;
+    sound('success');
+    if (rival) set({ overlay: null, bout: { id, zoneId, rung, name: rival.name, title: rival.title, line: rival.line, team: rival.team } });
+    else set({ overlay: null, bout: { id, zoneId, rung: null, name: 'Passing keeper', title: 'Open bout', line: pick(Math.random, PASSING_LINES), team: [openFoe(ZONE_BY_ID[zoneId], lead.level, Math.random)] } });
+  },
+  restThen: (next) => { useGame.getState().restParty(); if (next.kind === 'explore') get().explore(next.zoneId); else get().fight(next.zoneId, next.rung); },
+  leave: (tab) => set({ encounter: null, bout: null, tab, overlay: null }),
   startEvolution: (uid) => set({ evolving: uid, overlay: null }),
   endEvolution: () => set({ evolving: null }),
 }));

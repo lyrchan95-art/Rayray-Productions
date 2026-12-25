@@ -3,8 +3,10 @@ import { SPECIES } from '../data/companions';
 import type { Companion, Move, MoveId, SpeciesId, StatId, StatusId, TypeId } from '../types';
 import { clamp, pick, type Rng } from './rng';
 import { defaultMoves, statsAt } from './stats';
+import { statsOf } from './training';
 import { typeMultiplier } from './typeChart';
 
+/** 'wild' is the other side of the ring: a rival's companion. */
 export type Side = 'player' | 'wild';
 
 export interface Fighter {
@@ -29,8 +31,6 @@ export interface Fighter {
   /** different moves in a row. Only your side keeps rhythm, so its bonus is always yours. */
   rhythm: number;
   keepsRhythm: boolean;
-  /** a sparkling wild friend stays on its feet once, so it cannot be tuckered out by accident */
-  hangsOn: boolean;
 }
 
 export interface BattleState { player: Fighter; wild: Fighter; turn: number; over: 'won' | 'lost' | null }
@@ -39,9 +39,7 @@ export type BattleAction =
   | { kind: 'move'; move: MoveId }
   | { kind: 'heal'; pct: number }
   | { kind: 'boost'; stat: StatId; stages: number }
-  | { kind: 'switch'; to: Fighter }
-  /** an orb was thrown and missed, so the wild companion gets its turn */
-  | { kind: 'pass' };
+  | { kind: 'switch'; to: Fighter };
 
 export type BattleEvent =
   | { t: 'move'; side: Side; move: MoveId; rhythm: number }
@@ -54,7 +52,6 @@ export type BattleEvent =
   | { t: 'toast'; side: Side; amount: number; hp: number }
   | { t: 'cured'; side: Side; status: StatusId }
   | { t: 'switch'; to: Fighter }
-  | { t: 'hangOn'; side: Side }
   | { t: 'faint'; side: Side };
 
 export const SAME_TYPE_BONUS = 1.15;
@@ -72,23 +69,23 @@ export const MAX_RHYTHM = 3;
 export const WILD_SMART_CHANCE = 0.5;
 export const WILD_ATTACK = 1.16;
 
-export function makeFighter(c: Pick<Companion, 'uid' | 'speciesId' | 'nickname' | 'level' | 'hp' | 'moves' | 'shiny' | 'hunger' | 'happiness' | 'energy'>): Fighter {
-  const st = statsAt(c.speciesId, c.level);
+export function makeFighter(c: Pick<Companion, 'uid' | 'speciesId' | 'nickname' | 'level' | 'hp' | 'moves' | 'training' | 'shiny' | 'hunger' | 'happiness' | 'energy'>): Fighter {
+  const st = statsOf(c);
   return {
     uid: c.uid, speciesId: c.speciesId, name: c.nickname, level: c.level, types: SPECIES[c.speciesId].types,
     hp: clamp(Math.round(c.hp), 0, st.hp), maxHp: st.hp, atk: st.atk, def: st.def, spd: st.spd,
     moves: [...c.moves], shiny: c.shiny, cozy: c.hunger >= 70 && c.happiness >= 70 && c.energy >= 40,
-    stages: { atk: 0, def: 0, spd: 0 }, status: null, cooldowns: {}, lastMove: null, rhythm: 0, keepsRhythm: true, hangsOn: false,
+    stages: { atk: 0, def: 0, spd: 0 }, status: null, cooldowns: {}, lastMove: null, rhythm: 0, keepsRhythm: true,
   };
 }
 
-export function makeWild(speciesId: SpeciesId, level: number, shiny: boolean): Fighter {
+export function makeWild(speciesId: SpeciesId, level: number): Fighter {
   const st = statsAt(speciesId, level);
   return {
     uid: 'wild', speciesId, name: SPECIES[speciesId].name, level, types: SPECIES[speciesId].types,
     hp: st.hp, maxHp: st.hp, atk: Math.round(st.atk * WILD_ATTACK * 10) / 10, def: st.def, spd: st.spd,
-    moves: defaultMoves(speciesId, level), shiny, cozy: false,
-    stages: { atk: 0, def: 0, spd: 0 }, status: null, cooldowns: {}, lastMove: null, rhythm: 0, keepsRhythm: false, hangsOn: shiny,
+    moves: defaultMoves(speciesId, level), shiny: false, cozy: false,
+    stages: { atk: 0, def: 0, spd: 0 }, status: null, cooldowns: {}, lastMove: null, rhythm: 0, keepsRhythm: false,
   };
 }
 
@@ -167,11 +164,8 @@ function performMove(a: Fighter, aSide: Side, d: Fighter, dSide: Side, id: MoveI
     const crit = rng() < CRIT_CHANCE;
     const raw = expectedDamage(a, d, mv, turn) * (crit ? CRIT_MULT : 1) * (0.7 + rng() * 0.6);
     dealt = Math.min(d.hp, Math.max(1, Math.round(raw)));
-    const held = d.hangsOn && dealt >= d.hp;
-    if (held) { dealt = Math.max(0, d.hp - 1); d.hangsOn = false; }
     d.hp -= dealt;
     events.push({ t: 'hit', side: dSide, amount: dealt, multiplier: typeMultiplier(mv.type, d.types), crit, hp: d.hp, type: mv.type });
-    if (held) events.push({ t: 'hangOn', side: dSide });
   }
   a.rhythm = rhythm;
   a.lastMove = id;
@@ -198,7 +192,7 @@ function endOfTurn(f: Fighter, side: Side, events: BattleEvent[]): void {
     if (left !== undefined && left > 0) f.cooldowns[m] = left - 1;
   }
   if (f.hp > 0 && f.status?.id === 'toasty') {
-    const amount = Math.min(f.hangsOn ? f.hp - 1 : f.hp, Math.max(1, Math.round(f.maxHp * 0.06)));
+    const amount = Math.min(f.hp, Math.max(1, Math.round(f.maxHp * 0.06)));
     f.hp -= amount;
     f.status.turns -= 1;
     events.push({ t: 'toast', side, amount, hp: f.hp });
@@ -207,7 +201,7 @@ function endOfTurn(f: Fighter, side: Side, events: BattleEvent[]): void {
   }
 }
 
-/** Speed decides who goes first; ties are a coin flip. Items, orbs and swaps always go before the wild companion. */
+/** Speed decides who goes first; ties are a coin flip. Items and swaps always go before the rival. */
 export function playerGoesFirst(s: BattleState, rng: Rng): boolean {
   const p = stat(s.player, 'spd');
   const w = stat(s.wild, 'spd');
@@ -250,7 +244,10 @@ export function takeTurn(prev: BattleState, action: BattleAction, rng: Rng): { s
   return { state: s, events };
 }
 
-/** Send in a fresh companion after a faint. Free: the wild companion does not get a turn. */
+/** The rival sends in their next companion. Yours keeps its health and rhythm. */
+export const nextFoe = (prev: BattleState, foe: Fighter): BattleState => ({ ...prev, wild: clone(foe), over: prev.player.hp <= 0 ? 'lost' : null });
+
+/** Send in a fresh companion after a faint. Free: the rival does not get a turn. */
 export function replaceFainted(prev: BattleState, to: Fighter): BattleState {
   return { ...prev, player: clone(to), over: prev.wild.hp <= 0 ? 'won' : null };
 }

@@ -22,7 +22,7 @@ export function WorldMap({ zoneId }: { zoneId: ZoneId }) {
   const breeze = breezeFor(dayKey(Date.now()), top);
   const wins = Math.min(KEEPSAKE_WINS, s.zoneWins[zoneId] ?? 0);
   const tough = lead !== undefined && !locked && zone.minLevel > lead.level + 2;
-  const note = tough ? 'Bigger companions live here. You can always walk away.' : breeze.zoneId === zone.id && !locked ? `Today's breeze brings ${s.book[breeze.speciesId] ? `more ${SPECIES[breeze.speciesId].name}` : 'someone new'}.` : zone.tagline;
+  const note = tough ? 'Older companions live here, and they are harder to win over.' : breeze.zoneId === zone.id && !locked ? `Today's breeze brings ${s.book[breeze.speciesId] ? `more ${SPECIES[breeze.speciesId].name}` : 'someone new'}.` : zone.tagline;
 
   return (
     <div className="scene-box relative min-h-0 flex-1 overflow-hidden bg-[#a9d6f3]">
@@ -41,19 +41,19 @@ export function WorldMap({ zoneId }: { zoneId: ZoneId }) {
         })}
       </div>
       <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-[linear-gradient(rgb(226_243_255/0.92),transparent)] short:h-24" />
-      <div className="absolute inset-x-4 top-3"><TopBar /><div className="mt-3 flex items-start justify-between short:hidden"><div><h1 className="text-[26px]">World map</h1><p className="text-[15px] font-semibold text-ink-soft">Every patch is a different old age</p></div><Icon id="explore" className="size-12 drop-shadow-[0_4px_8px_rgb(35_20_50/0.25)]" /></div></div>
+      <div className="absolute inset-x-4 top-3"><TopBar /><div className="mt-3 flex items-start justify-between short:hidden"><div className="max-w-68"><h1 className="text-[26px]">Explore</h1><p className="text-[15px] font-bold text-ink">Meet companions. No fighting out here</p></div><Icon id="explore" className="size-12 drop-shadow-[0_4px_8px_rgb(35_20_50/0.25)]" /></div></div>
 
       <section aria-label={zone.name} className="absolute inset-x-3 bottom-3 z-20 rounded-card bg-white/96 p-3 shadow-lift">
         <div className="flex items-center gap-3">
           <AssetImage kind="zones" id={zone.badgeAssetId} className="size-13 shrink-0 max-[359px]:size-10" style={locked ? { filter: 'grayscale(.8) opacity(.7)' } : undefined} eager />
-          <div className="min-w-0 flex-1"><h2 className="text-lg leading-tight">{zone.name}</h2><p className="text-[13px] font-bold leading-tight text-ink-soft">{zone.era}<span className="max-[359px]:hidden"> · Lv {zone.minLevel}-{zone.maxLevel}</span></p></div>
+          <div className="min-w-0 flex-1"><h2 className="text-lg leading-tight">{zone.name}</h2><p className="text-[13px] font-bold leading-tight text-ink-soft">{zone.era}<span className="whitespace-nowrap max-[359px]:hidden"> · Lv {zone.minLevel}-{zone.maxLevel}</span></p></div>
           {locked ? <Button icon="lock" aria-disabled className="shrink-0 px-3.5" onClick={() => ui.toast(`Reach Lv ${zone.unlockLevel} with any companion. Your best is Lv ${top}.`)}>Opens at Lv {zone.unlockLevel}</Button>
             : <Button tone="plum" className="min-h-12 shrink-0 px-5 max-[359px]:px-3.5" onClick={() => ui.explore(zone.id)}>Explore<Icon id="evolution-arrow" className="size-5 max-[359px]:hidden" /></Button>}
         </div>
         <div className="mt-2.5 flex items-center gap-2 border-t border-ink/8 pt-2.5">
           {zone.wild.map((w) => { const e = s.book[w.species]; const today = breeze.zoneId === zone.id && breeze.speciesId === w.species; return (
             <span key={w.species} className={`relative size-11 rounded-full ${today ? 'bg-gold-soft ring-2 ring-gold' : 'bg-lavender-soft'}`} title={e ? SPECIES[w.species].name : 'Not met yet'}><span className="block" style={e ? undefined : { filter: 'brightness(0) opacity(.26)' }}><CompanionSprite speciesId={w.species} name={e ? SPECIES[w.species].name : 'Not met yet'} plain /></span>{(e?.caught ?? 0) > 0 && <Tick alt="Befriended" className="absolute -bottom-0.5 -right-0.5 size-4 ring-1" />}</span>); })}
-          <span className="ml-auto flex flex-col items-end text-[12px] font-bold leading-tight text-ink-soft"><span>Lost hour</span><span className="mt-1 flex gap-1" role="img" aria-label={`${wins} of ${KEEPSAKE_WINS}`}>{Array.from({ length: KEEPSAKE_WINS }, (_, i) => <span key={i} className={`size-2.5 rounded-full ${i < wins ? 'bg-[linear-gradient(135deg,#ffd27a,#e59a2c)]' : 'bg-ink/12'}`} />)}</span></span>
+          <button type="button" onClick={() => { ui.setZone(zone.id); ui.setTab('fight'); }} aria-label={`Ring: ${wins} of ${KEEPSAKE_WINS} rivals beaten`} className="ml-auto flex min-h-11 flex-col items-end justify-center text-[12px] font-bold leading-tight text-ink-soft"><span className="flex items-center gap-1"><Icon id="bout" className="size-4" />Ring</span><span aria-hidden="true" className="mt-1 flex gap-1">{Array.from({ length: KEEPSAKE_WINS }, (_, i) => <span key={i} className={`size-2.5 rounded-full ${i < wins ? 'bg-[linear-gradient(135deg,#ffd27a,#e59a2c)]' : 'bg-ink/12'}`} />)}</span></button>
         </div>
         <p className="mt-2 text-[13px] font-semibold leading-snug text-ink-soft short:hidden">{note}</p>
       </section>

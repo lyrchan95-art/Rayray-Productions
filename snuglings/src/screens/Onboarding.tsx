@@ -10,7 +10,7 @@ import { NICKNAME_MAX } from '../systems/save';
 import { sound } from '../systems/sound';
 import type { SpeciesId } from '../types';
 
-const LINES: Partial<Record<SpeciesId, string>> = { emberkit: 'Bold and quick. Naps in fireplaces.', sproutle: 'Sturdy and calm. Smells like rain.', bubblit: 'Cheerful all-rounder. Hiccups bubbles.' };
+const LINES: Partial<Record<SpeciesId, string>> = { emberkit: 'Quick, proud and hard to impress.', sproutle: 'Patient. Has never once been moved.', bubblit: 'Calm water, strong current.' };
 
 export function Onboarding() {
   const adopt = useGame((s) => s.adoptStarter);
@@ -29,7 +29,7 @@ export function Onboarding() {
         <motion.div key="title" className="absolute inset-0 flex flex-col items-center justify-between px-6 pb-8 pt-[9cqh] text-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
           <div>
             <motion.h1 aria-label="Snuglings" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="text-[clamp(3.2rem,18cqw,5.2rem)] font-extrabold leading-none tracking-tight drop-shadow-[0_3px_0_#fff]"><span aria-hidden="true" className="text-[#6b3f8f]">Snug</span><span aria-hidden="true" className="text-[#f0664f]">lings</span></motion.h1>
-            <p className="mt-1.5 font-display text-[13px] font-semibold uppercase tracking-[0.16em] text-ink-soft">Small friends, old hours</p>
+            <p className="mt-1.5 font-display text-[13px] font-semibold uppercase tracking-[0.16em] text-ink-soft">Small companions, old hours</p>
             <p className="mx-auto mt-4 max-w-80 text-[16px] font-semibold leading-snug">The old clock in your cottage has stopped. Its hours wandered off, and small companions keep turning up at the door.</p>
           </div>
           <Button tone="plum" big className="w-full max-w-80" onClick={() => setStep('choose')}>Open the door</Button>

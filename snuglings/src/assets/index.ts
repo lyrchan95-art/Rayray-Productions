@@ -5,11 +5,11 @@ import type { AssetKind, Face, SpeciesId } from '../types';
  * and the PNG is used with no code change. Only the address is loaded here; the browser fetches
  * a picture when it is first shown, so zone backgrounds load on demand.
  */
-const files = import.meta.glob<string>('./{companions,zones,home,items,ui,effects}/*.{svg,png,webp}', { eager: true, query: '?url', import: 'default' });
+const files = import.meta.glob<string>('./{companions,spins,zones,home,items,ui,effects}/*.{svg,png,webp}', { eager: true, query: '?url', import: 'default' });
 
 type Table = Record<string, string>;
-const tables: Record<AssetKind, Table> = { companions: {}, zones: {}, home: {}, items: {}, ui: {}, effects: {} };
-const paths: Record<AssetKind, Table> = { companions: {}, zones: {}, home: {}, items: {}, ui: {}, effects: {} };
+const tables: Record<AssetKind, Table> = { companions: {}, spins: {}, zones: {}, home: {}, items: {}, ui: {}, effects: {} };
+const paths: Record<AssetKind, Table> = { companions: {}, spins: {}, zones: {}, home: {}, items: {}, ui: {}, effects: {} };
 const isKind = (k: string): k is AssetKind => Object.hasOwn(tables, k);
 /** Later wins: svg, then webp, then png. */
 export const rank = (path: string): number => ['svg', 'webp', 'png'].indexOf(path.slice(path.lastIndexOf('.') + 1));

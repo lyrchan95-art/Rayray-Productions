@@ -23,22 +23,35 @@ Plum means "this is the thing to do". One plum button per screen. A care action 
 
 | Screen | Feel | One main action | How it is found in 3 seconds |
 |---|---|---|---|
-| Home | "Someone is happy I'm here" | Explore | The only plum button. If a need is low, that care button pulses. |
+| Home | "Someone is happy I'm here" | Whatever the line beside it suggests | The only plum button. If a need is low, that care button pulses. |
 | Map | "What is over there?" | Explore this zone | The gold pin stands on your zone, and the card below holds one button. |
-| Battle | "I have a plan" | Pick a move | Four large move cards, each with power dots, what it does and whether it is strong here. The +20% chip marks a move that keeps the Rhythm. |
-| Result | "One more" | Explore more | One wide button. It turns into the evolution, or a nap and explore, when that matters more. |
+| Meeting | "Easy now" | Answer its mood | One line says how it feels, and three buttons sit below it. |
+| Train | "What kind is it?" | Start a drill | Three cards, one stat each, with the number you are raising. |
+| Fight | "Who is next?" | Step into the ring | The next rival fills the top card. |
+| Bout | "I have a plan" | Pick a move | Four large move cards, each with power dots, what it does and whether it is strong here. The +20% chip marks a move that keeps the Rhythm. |
+| Result | "One more" | The next sensible step | One wide button: explore more, the next rival, rest, or an evolution. |
+| Profile | "That one is mine" | Turn it | It turns once by itself on arrival, then follows your finger. |
 | Party | "My team" | Tap a companion | The whole card is the button. |
 | Collection | "Who is missing?" | Tap a friend | Purple silhouettes with a padlock for the ones not met. |
 | Shop | "Something nice" | Buy | Price is on the button. |
 
+### Companions
+These are for adults, so they keep their composure: heavy lids, a level mouth or half a smirk, deep colours, dark feet and ear tips. A smile only shows for a moment, after you have done something for them.
+
 ### Home
-The room fills the top (day, evening from 6pm, night from 10pm) with the companion on its cushion. Top bar: portrait, best level, XP, coins, gems. Greeting by time of day and one line about the companion's mood. A name plate with health and a mood chip sit at the foot of the room, and party friends are round portraits you tap to lead. The sheet has three needs, each with a percentage and its own shortcut, then Feed, Play, Train and Rest, then one suggestion beside Explore. The suggestion is the whole tutorial. The clock in the room shows a light for each hour found. The portrait and the gem pill open presents and goals.
+The room fills the top (day, evening from 6pm, night from 10pm) with the companion on its cushion. Top bar: portrait, best level, XP, coins, gems. Greeting by time of day and one line about the companion's mood. A name plate with health and a mood chip sit at the foot of the room, and party friends are round portraits you tap to lead. The sheet has three needs, each with a percentage and its own shortcut, then Feed, Play, Train and Rest, then one suggestion with a button that does it. The handle folds the sheet away, by tap or drag, so the companion has the room to itself. The choice is remembered. The suggestion is the whole tutorial. The clock in the room shows a light for each hour found. The portrait and the gem pill open presents and goals.
 
 ### Map
 One continuous painted land with five zones on it. Each has a name plate in its own colour and its levels. Locked ones are plum with a padlock and the level that opens them. The floating card shows the zone's age, who lives there (silhouettes until met), progress to its lost hour and today's breeze.
 
-### Battle
-Wild friend top right, yours bottom left, a card for each. What just happened is a speech bubble above your card. The tray has Fight, Befriend, Items and Swap in four colours at a fixed height, so buttons never move. Hits scatter the move's type. A sparkling friend gets its own entrance. Leaving is always free.
+### Meeting
+Daylight, no health bars, no opponent card. The companion stands further off at first and walks closer as trust grows, so progress is visible without reading the bar.
+
+### Bout
+The same place, darker, with a chalk ring on the ground, so it can never be mistaken for a meeting. Rival's companion top right, yours bottom left, a card for each. What just happened is a speech bubble above your card. The tray has Moves, Items and Swap at a fixed height, so buttons never move. Leaving is always free.
+
+### Profile
+A full page. The companion stands on a disc and turns by drag, flick or arrow keys. Below: Stats, Moves and Story.
 
 ### Collection
 Two-column cards tinted by type, filter chips for every type, and a progress bar. The type guide is the second tab.
@@ -51,7 +64,7 @@ Five keepsakes, one per age. Buying one takes you home to see it placed.
 
 ## Components
 
-`AssetImage`, `Icon`, `CompanionSprite`, `Effect`, `Button`, `IconButton`, `Meter`, `TypeBadge`, `Sheet`, `Tabs`, `RewardRow`, `EmptyState`, `CompanionSheet`, `TrainingGame`, `BattleResult`, `Milestone`, `ClockFace`, `Evolution`, `Journal`, `SleepySheet`, `FindSheet`, `ClockSheet`, `SettingsSheet`, `TopBar`, `Page`, `Tick`, `ErrorBoundary`.
+`AssetImage`, `Icon`, `CompanionSprite`, `Effect`, `Button`, `IconButton`, `Meter`, `TypeBadge`, `Sheet`, `Tabs`, `RewardRow`, `EmptyState`, `Spinner`, `Drill`, `PartyTabs`, `BattleResult`, `Milestone`, `ClockFace`, `Evolution`, `Journal`, `SleepySheet`, `FindSheet`, `ClockSheet`, `SettingsSheet`, `TopBar`, `Page`, `Tick`, `ErrorBoundary`.
 
 ## Empty, loading and error states
 
@@ -59,11 +72,12 @@ Five keepsakes, one per age. Buying one takes you home to see it placed.
 |---|---|
 | Art missing or broken | Lavender rounded card with a paw and the name. Small icons show only the paw. |
 | Art still loading | The cream background shows through. Zone scenes load when the zone opens. |
-| No orbs in battle | Buy one or five on the spot, or how many coins are missing |
-| Empty bag in battle | A sentence saying where more come from |
+| No orbs in a meeting | Buy one on the spot, or say goodbye |
+| No food in a meeting | That button is off, and it is never the right answer |
+| Empty bag in a bout | A sentence saying where more come from |
 | Empty pantry | Free porridge |
-| Party of one | "New friends can take turns with you here." |
-| Everyone napping or tired | Sheet with a free nap that continues to exploring |
+| Party of one | "Companions you befriend can take turns here." |
+| Everyone napping or tired | Sheet with a free rest that continues to where you were going |
 | Not enough coins or gems | How many more are needed |
 | Party full | The new friend waits in the den, and the result says so |
 | Locked zone | Level needed and your best level |
@@ -78,9 +92,10 @@ All of it is original and made by code in this repo, with nothing downloaded.
 | What | Files | Made by |
 |---|---|---|
 | Companions, four faces each | 96 WebP | `art3d/creatures.py`, `finish.py` |
+| Companions from 24 angles, for the profile | 24 WebP | `render_creatures.py spin`, `finish.py --spin` |
 | Battle scenes, world map, cottage at three times of day | 9 WebP | `art3d/zones.py`, `worldmap.py`, `room.py` |
 | Items, keepsakes, zone badges, picture icons | 55 WebP | `art3d/props.py` |
-| Line icons and battle effects | 21 SVG | `scripts/gen-art.mjs` |
+| Line icons and battle effects | 26 SVG | `scripts/gen-art.mjs` |
 
 Data points to art by `assetId` only. To replace one, drop `petalit.png` next to `petalit.webp`: the PNG wins and no code changes. `npm run build` stops if any id has no art. Sparkling companions are the same file with a 45 degree hue shift and a sparkle.
 

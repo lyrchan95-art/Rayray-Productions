@@ -9,6 +9,7 @@ python3.13 -m venv .venv && .venv/bin/pip install bpy scikit-image scipy pillow
 | Command (from this folder) | Makes |
 |---|---|
 | `python render_creatures.py raw emberkit` then `python finish.py raw ../src/assets/companions` | A companion and its four faces |
+| `python render_creatures.py spin --spin 24 emberkit` then `python finish.py spin ../src/assets/spins --spin` | The 24 angles for its profile page |
 | `python zones.py out sunpetal-meadow` | A battle scene |
 | `python worldmap.py out` | The world map |
 | `python room.py out day evening night` | The cottage |

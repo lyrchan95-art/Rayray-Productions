@@ -5,44 +5,44 @@ const m = (id: MoveId, name: string, type: Move['type'], power: number, accuracy
 
 const list: Move[] = [
   // Neutral
-  m('nuzzle-bump', 'Nuzzle Bump', null, 38, 1, 0, 'A friendly forehead bonk. Heals a quarter of the damage dealt.', { kind: 'drain', pct: 0.25 }),
-  m('tail-twirl', 'Tail Twirl', null, 34, 1, 0, 'A dizzy spin that lowers defense.', { kind: 'lower', stat: 'def', stages: 1 }),
-  m('pillow-toss', 'Pillow Toss', null, 64, 0.95, 1, 'Fluffy, but surprisingly heavy.'),
-  m('warm-hug', 'Warm Hug', null, 0, 1, 3, 'Hugs itself better. Restores 35% health.', { kind: 'heal', pct: 0.35 }),
-  m('puff-up', 'Puff Up', null, 0, 1, 2, 'Gets very round. Raises defense.', { kind: 'boost', stat: 'def', stages: 2 }),
-  m('cheer-up', 'Cheer Up', null, 0, 1, 2, 'A little pep talk. Raises attack.', { kind: 'boost', stat: 'atk', stages: 2 }),
+  m('nuzzle-bump', 'Low Shoulder', null, 38, 1, 0, 'Leans in and takes something back. Heals a quarter of the damage.', { kind: 'drain', pct: 0.25 }),
+  m('tail-twirl', 'Tail Sweep', null, 34, 1, 0, 'Takes the legs out. Lowers defense.', { kind: 'lower', stat: 'def', stages: 1 }),
+  m('pillow-toss', 'Dead Weight', null, 64, 0.95, 1, 'Falls on you. On purpose.'),
+  m('warm-hug', 'Second Wind', null, 0, 1, 3, 'Breathes out, stands up. Restores 35% health.', { kind: 'heal', pct: 0.35 }),
+  m('puff-up', 'Dig In', null, 0, 1, 2, 'Plants its feet. Raises defense.', { kind: 'boost', stat: 'def', stages: 2 }),
+  m('cheer-up', 'Cold Stare', null, 0, 1, 2, 'Says nothing. Raises attack.', { kind: 'boost', stat: 'atk', stages: 2 }),
   // Fire
-  m('ember-puff', 'Ember Puff', 'fire', 42, 1, 0, 'A small cough of warm sparks.'),
-  m('toasty-breath', 'Toasty Breath', 'fire', 52, 0.95, 1, 'May leave the other one toasty.', { kind: 'status', status: 'toasty', chance: 0.4 }),
-  m('hearth-burst', 'Hearth Burst', 'fire', 74, 0.95, 2, 'A whole fireplace in one breath.'),
+  m('ember-puff', 'Cinder Spit', 'fire', 42, 1, 0, 'Small, hot and rude.'),
+  m('toasty-breath', 'Kiln Breath', 'fire', 52, 0.95, 1, 'May leave the other one smouldering.', { kind: 'status', status: 'toasty', chance: 0.4 }),
+  m('hearth-burst', 'Open Furnace', 'fire', 74, 0.95, 2, 'A whole fireplace in one breath.'),
   // Water
-  m('bubble-pop', 'Bubble Pop', 'water', 42, 1, 0, 'Pop! Right on the nose.'),
-  m('splashy-slide', 'Splashy Slide', 'water', 58, 0.95, 1, 'Belly first, brakes never.'),
-  m('tidal-lullaby', 'Tidal Lullaby', 'water', 46, 0.95, 1, 'Soft waves that may cause drowsiness.', { kind: 'status', status: 'drowsy', chance: 0.35 }),
-  m('moonlit-wave', 'Moonlit Wave', 'water', 74, 0.95, 2, 'The tide owes the moon a favour.'),
+  m('bubble-pop', 'Cold Splash', 'water', 42, 1, 0, 'Straight in the face.'),
+  m('splashy-slide', 'Undertow', 'water', 58, 0.95, 1, 'You notice it when your feet go.'),
+  m('tidal-lullaby', 'Slack Tide', 'water', 46, 0.95, 1, 'Slow water. May cause drowsiness.', { kind: 'status', status: 'drowsy', chance: 0.35 }),
+  m('moonlit-wave', 'Moon Tide', 'water', 74, 0.95, 2, 'The tide owes the moon a favour.'),
   // Grass
-  m('leaf-flick', 'Leaf Flick', 'grass', 42, 1, 0, 'A crisp leaf to the cheek.'),
-  m('petal-sip', 'Petal Sip', 'grass', 44, 1, 1, 'Heals for half the damage dealt.', { kind: 'drain', pct: 0.5 }),
-  m('pollen-yawn', 'Pollen Yawn', 'grass', 0, 0.85, 3, 'Yawns are contagious. Causes drowsiness.', { kind: 'status', status: 'drowsy', chance: 1 }),
-  m('old-oak-slam', 'Old Oak Slam', 'grass', 74, 0.95, 2, 'Three hundred rings of oak.'),
+  m('leaf-flick', 'Leaf Edge', 'grass', 42, 1, 0, 'A crisp leaf to the cheek.'),
+  m('petal-sip', 'Slow Root', 'grass', 44, 1, 1, 'Heals for half the damage dealt.', { kind: 'drain', pct: 0.5 }),
+  m('pollen-yawn', 'Pollen Haze', 'grass', 0, 0.85, 3, 'Heavy summer air. Causes drowsiness.', { kind: 'status', status: 'drowsy', chance: 1 }),
+  m('old-oak-slam', 'Old Oak', 'grass', 74, 0.95, 2, 'Three hundred rings, all at once.'),
   // Electric
-  m('static-tickle', 'Static Tickle', 'electric', 42, 1, 0, 'Like touching a wool jumper.'),
-  m('zip-zap', 'Zip Zap', 'electric', 48, 1, 1, 'Quick hop that raises speed.', { kind: 'boost', stat: 'spd', stages: 1 }),
-  m('thunder-purr', 'Thunder Purr', 'electric', 74, 0.95, 2, 'You feel it in the floorboards.'),
+  m('static-tickle', 'Static Snap', 'electric', 42, 1, 0, 'The door handle, but personal.'),
+  m('zip-zap', 'Live Wire', 'electric', 48, 1, 1, 'Hits and keeps moving. Raises speed.', { kind: 'boost', stat: 'spd', stages: 1 }),
+  m('thunder-purr', 'Rolling Thunder', 'electric', 74, 0.95, 2, 'You feel it in the floorboards.'),
   // Ice
-  m('snow-boop', 'Snow Boop', 'ice', 42, 1, 0, 'A cold paw on a warm nose.'),
-  m('frosty-mist', 'Frosty Mist', 'ice', 48, 1, 1, 'Chilly fog that lowers speed.', { kind: 'lower', stat: 'spd', stages: 1 }),
-  m('aurora-chime', 'Aurora Chime', 'ice', 74, 0.95, 2, 'The sky rings like a glass bell.'),
+  m('snow-boop', 'Black Ice', 'ice', 42, 1, 0, 'You never see it.'),
+  m('frosty-mist', 'Frost Haze', 'ice', 48, 1, 1, 'Stiffens every joint. Lowers speed.', { kind: 'lower', stat: 'spd', stages: 1 }),
+  m('aurora-chime', 'Glass Sky', 'ice', 74, 0.95, 2, 'The sky rings like a glass bell.'),
   // Earth
-  m('pebble-toss', 'Pebble Toss', 'earth', 42, 1, 0, 'It picked this one out for you.'),
-  m('crystal-guard', 'Crystal Guard', 'earth', 40, 1, 1, 'Bumps, then hides. Raises defense.', { kind: 'boost', stat: 'def', stages: 1 }),
-  m('burrow-rumble', 'Burrow Rumble', 'earth', 74, 0.95, 2, 'Something large turns over below.'),
+  m('pebble-toss', 'Flint Throw', 'earth', 42, 1, 0, 'It picked this one out for you.'),
+  m('crystal-guard', 'Stone Guard', 'earth', 40, 1, 1, 'Hits, then closes up. Raises defense.', { kind: 'boost', stat: 'def', stages: 1 }),
+  m('burrow-rumble', 'Deep Rumble', 'earth', 74, 0.95, 2, 'Something large turns over below.'),
   // Shadow
-  m('dusk-flutter', 'Dusk Flutter', 'shadow', 44, 1, 0, 'Soft wings, long shadows.'),
-  m('midnight-cloak', 'Midnight Cloak', 'shadow', 72, 0.95, 2, 'Wraps the room in blanket dark.'),
+  m('dusk-flutter', 'Dusk Cut', 'shadow', 44, 1, 0, 'Soft wings, long shadows.'),
+  m('midnight-cloak', 'Lights Out', 'shadow', 72, 0.95, 2, 'Every lamp in the room, at once.'),
   // Light
-  m('sunbeam-wink', 'Sunbeam Wink', 'light', 44, 1, 0, 'A wink you can feel from here.'),
-  m('star-parade', 'Star Parade', 'light', 72, 0.95, 2, 'Tiny stars, marching in step.'),
+  m('sunbeam-wink', 'Hard Glare', 'light', 44, 1, 0, 'Noon, aimed.'),
+  m('star-parade', 'Falling Stars', 'light', 72, 0.95, 2, 'Old light, arriving late.'),
 ];
 
 export const MOVES = Object.fromEntries(list.map((x) => [x.id, x])) as Record<MoveId, Move>;

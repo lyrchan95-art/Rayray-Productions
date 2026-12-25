@@ -2,7 +2,6 @@ import { motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import { AssetImage, Icon } from '../components/AssetImage';
 import { CompanionSprite, Effect } from '../components/CompanionSprite';
-import { TrainingGame } from '../components/TrainingGame';
 import { Button, hpTone, IconButton, Meter, Presence, Sheet, TopBar } from '../components/ui';
 import { SPECIES } from '../data/companions';
 import { DECOR } from '../data/decor';
@@ -12,7 +11,7 @@ import { ZONES } from '../data/zones';
 import { claimableCount, pantryEmpty, useGame, type ActionResult } from '../store/gameStore';
 import { useUi } from '../store/uiStore';
 import { isCozy, moodOf, type Mood } from '../systems/care';
-import { nextGoal } from '../systems/nextGoal';
+import { nextGoal, type GoalAction } from '../systems/nextGoal';
 import { sound } from '../systems/sound';
 import { maxHp } from '../systems/stats';
 import type { Face, ItemId, ZoneId } from '../types';
@@ -38,7 +37,9 @@ const POSES: Record<Act['pose'], { [k: string]: number[] }> = {
   sway: { rotate: [0, -7, 7, -5, 0] },
   doze: { scaleY: [1, 0.9, 0.93, 0.9, 1] },
 };
-type Picker = 'food' | 'toy' | 'train' | null;
+/** The button always does what the line beside it says. */
+const GOAL_WORD: Record<GoalAction, string> = { feed: 'Feed', rest: 'Rest', map: 'Explore', explore: 'Explore', evolve: 'Evolve', book: 'See', journal: 'Open', train: 'Train', fight: 'Fight' };
+type Picker = 'food' | 'toy' | null;
 
 export function Home({ zoneForExplore }: { zoneForExplore: ZoneId }) {
   const s = useGame();
@@ -46,6 +47,8 @@ export function Home({ zoneForExplore }: { zoneForExplore: ZoneId }) {
   const [picker, setPicker] = useState<Picker>(null);
   const [act, setAct] = useState<Act | null>(null);
   const n = useRef(0);
+  /** a drag on the drawer handle must not also count as a tap */
+  const dragged = useRef(false);
   const [face, setFace] = useState<Face | null>(null);
   const faceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (faceTimer.current) clearTimeout(faceTimer.current); }, []);
@@ -72,9 +75,9 @@ export function Home({ zoneForExplore }: { zoneForExplore: ZoneId }) {
     if (goal.action === 'feed') setPicker('food');
     else if (goal.action === 'rest') rest();
     else if (goal.action === 'explore') ui.explore(zoneForExplore);
-    else if (goal.action === 'evolve' && goal.uid) ui.startEvolution(goal.uid);
+    else if (goal.action === 'evolve') { if (goal.uid) ui.startEvolution(goal.uid); }
     else if (goal.action === 'journal') ui.open({ kind: 'journal' });
-    else ui.setTab(goal.action === 'book' ? 'book' : 'map');
+    else ui.setTab(goal.action);
   };
   const hour = new Date().getHours();
   const time = timeOfDay(hour);
@@ -84,14 +87,16 @@ export function Home({ zoneForExplore }: { zoneForExplore: ZoneId }) {
   const stats: { label: string; icon: UiIconId; value: number; tone: string; act: string; actIcon: UiIconId; go: () => void }[] = [
     { label: 'Happiness', icon: 'heart', value: lead.happiness, tone: '#ec5f7f', act: 'Brush', actIcon: 'groom', go: brush },
     { label: 'Hunger', icon: 'carrot', value: lead.hunger, tone: '#f08c35', act: 'Give a snack', actIcon: 'plus', go: () => setPicker('food') },
-    { label: 'Energy', icon: 'moon', value: lead.energy, tone: '#4a90dc', act: 'Take a nap', actIcon: 'plus', go: rest },
+    { label: 'Energy', icon: 'moon', value: lead.energy, tone: '#4a90dc', act: 'Rest', actIcon: 'plus', go: rest },
   ];
   const actions: { id: string; icon: UiIconId; label: string; tone: string; go: () => void; hint: boolean }[] = [
     { id: 'feed', icon: 'carrot', label: 'Feed', tone: 'g-coral', go: () => setPicker('food'), hint: goal.action === 'feed' || mood === 'hungry' },
     { id: 'play', icon: 'play', label: 'Play', tone: 'g-mint', go: play, hint: mood === 'bored' },
-    { id: 'train', icon: 'train', label: 'Train', tone: 'g-lavender', go: () => setPicker('train'), hint: false },
+    { id: 'train', icon: 'train', label: 'Train', tone: 'g-lavender', go: () => ui.setTab('train'), hint: goal.action === 'train' },
     { id: 'rest', icon: 'rest', label: 'Rest', tone: 'g-sky', go: rest, hint: mood === 'sleepy' || mood === 'napping' },
   ];
+  const shut = s.drawerShut;
+  const fold = (to: boolean) => { if (to === shut) return; sound('tap'); s.setDrawer(to); };
   const lamp = time === 'day' ? 0 : 1;
 
   return (
@@ -102,7 +107,7 @@ export function Home({ zoneForExplore }: { zoneForExplore: ZoneId }) {
           <div aria-hidden="true" className="pointer-events-none absolute bottom-[50.8%] left-[12.6%] aspect-square w-[7%] -translate-x-1/2 translate-y-1/2">{ZONES.map((z, i) => s.keepsakes.includes(z.id) && <span key={z.id} className="absolute size-1.5 -translate-1/2 rounded-full bg-[#f0a42e] shadow-[0_0_6px_2px_#ffd36e]" style={{ left: `${50 + Math.cos((i * 72 - 90) * Math.PI / 180) * 50}%`, top: `${50 + Math.sin((i * 72 - 90) * Math.PI / 180) * 50}%` }} />)}</div>
           {DECOR.filter((d) => s.decor.includes(d.id)).map((d) => <button key={d.id} type="button" aria-label={d.name} onClick={() => { sound('tap'); ui.toast(d.line); }} className="absolute aspect-square -translate-x-1/2 transition-transform active:scale-95" style={{ left: `${d.spot.x}%`, bottom: `${d.spot.floor}%`, width: `${d.spot.width}%` }}><AssetImage kind="home" id={d.id} className="size-full" style={lamp ? { filter: time === 'night' ? 'brightness(.72) saturate(.9) hue-rotate(8deg)' : 'brightness(.94) sepia(.12)' } : undefined} eager /></button>)}
           <button type="button" aria-label="The old clock" onClick={() => ui.open({ kind: 'clock' })} className="absolute bottom-[31%] left-[4%] h-[27%] w-[18%] rounded-card" />
-          <div className="absolute bottom-[14%] left-1/2 w-[54%] -translate-x-1/2 short:w-[44%]" style={time === 'night' ? { filter: 'brightness(.88)' } : undefined}>
+          <div className={`absolute left-1/2 -translate-x-1/2 transition-[width,bottom] duration-300 ${shut ? 'bottom-[10%] w-[74%] short:w-[62%]' : 'bottom-[14%] w-[54%] short:w-[44%]'}`} style={time === 'night' ? { filter: 'brightness(.88)' } : undefined}>
             <motion.button type="button" key={act?.n ?? 0} aria-label={`Pet ${lead.nickname}`} className="block w-full rounded-full" animate={act ? POSES[act.pose] : { y: 0 }} transition={{ duration: act?.pose === 'doze' ? 1.6 : 0.75 }}
               onClick={() => { n.current += 1; setAct({ n: n.current, effect: 'heartBurst', pose: 'munch', prop: null }); feel('happy', 1100); sound('tap'); }}>
               <CompanionSprite speciesId={lead.speciesId} shiny={lead.shiny} idle napping={mood === 'napping'} face={face ?? (mood === 'sleepy' ? 'asleep' : null)} name={lead.nickname} />
@@ -122,20 +127,24 @@ export function Home({ zoneForExplore }: { zoneForExplore: ZoneId }) {
           <IconButton icon={s.muted ? 'sound-off' : 'sound-on'} label={s.muted ? 'Turn sound on' : 'Turn sound off'} onClick={s.toggleMute} />
         </div>
         {s.party.length > 1 && (
-          <div className="absolute bottom-21 right-3 flex flex-col gap-2 short:bottom-8 short:right-1/2 short:translate-x-1/2 short:flex-row" role="group" aria-label="Choose who leads">
+          <div className={`absolute right-3 flex flex-col gap-2 ${shut ? 'bottom-24' : 'bottom-21 short:bottom-8 short:right-1/2 short:translate-x-1/2 short:flex-row'}`} role="group" aria-label="Choose who leads">
             {s.party.map((u) => { const c = s.companions[u]; return c && u !== lead.uid && <button key={u} type="button" aria-label={`${c.nickname} leads`} onClick={() => { sound('tap'); s.setLead(u); }} className="glass relative size-11 rounded-full p-0.5 transition-transform active:scale-95"><CompanionSprite speciesId={c.speciesId} shiny={c.shiny} napping={c.hp < 1} plain /></button>; })}
           </div>
         )}
-        <div className="absolute inset-x-3 bottom-9 flex items-end justify-between gap-2 short:hidden">
-          <button type="button" aria-label={`About ${lead.nickname}`} onClick={() => { sound('tap'); ui.open({ kind: 'companion', uid: lead.uid }); }} className="glass w-46 rounded-2xl px-3 py-1.5 text-left transition-transform active:scale-[0.98]">
-            <span className="flex items-center gap-1.5"><Icon id={TYPE_INFO[SPECIES[lead.speciesId].types[0]].assetId} className="size-5.5" /><b className="min-w-0 flex-1 truncate font-display text-lg leading-tight">{lead.nickname}</b><b className="shrink-0 text-[13px] text-ink-soft">Lv {lead.level}</b></span>
+        <div className={`absolute inset-x-3 bottom-9 flex items-end justify-between gap-2 ${shut ? '' : 'short:hidden'}`}>
+          <button type="button" aria-label={`${lead.nickname}'s profile`} onClick={() => { sound('tap'); ui.open({ kind: 'companion', uid: lead.uid }); }} className="glass w-46 rounded-2xl px-3 py-1.5 text-left transition-transform active:scale-[0.98]">
+            <span className="flex items-center gap-1.5"><Icon id={TYPE_INFO[SPECIES[lead.speciesId].types[0]].assetId} className="size-5.5" /><b className="min-w-0 flex-1 truncate font-display text-lg leading-tight">{lead.nickname}</b><b className="shrink-0 text-[13px] text-ink-soft">Lv {lead.level}</b><Icon id="evolution-arrow" className="size-4 text-plum" /></span>
             <span className="mt-1 flex"><Meter slim value={lead.hp} max={maxHp(lead)} tone={hpTone(lead.hp, maxHp(lead))} label="Health" /></span>
           </button>
           <span className="glass flex h-9 items-center gap-1.5 rounded-full pl-2 pr-3 text-[14px] font-bold"><Icon id={MOODS[mood].icon} className="size-5" />{MOODS[mood].chip}{cozy && <span className="text-plum-deep">+10% attack</span>}</span>
         </div>
       </div>
 
-      <section aria-label={`${lead.nickname}'s care`} className="relative z-10 -mt-6 rounded-t-sheet bg-cream px-4 pb-3 pt-3.5 shadow-[0_-8px_28px_rgb(63_43_77/0.14)] short:px-3 short:pb-2 short:pt-2.5">
+      <section aria-label={`${lead.nickname}'s care`} className="relative z-10 -mt-6 rounded-t-sheet bg-cream px-4 pb-3 pt-0 shadow-[0_-8px_28px_rgb(63_43_77/0.14)] short:px-3 short:pb-2">
+        <motion.button type="button" aria-expanded={!shut} aria-controls="care" aria-label={shut ? 'Open the care drawer' : 'Fold the care drawer away'} onClick={() => { if (!dragged.current) fold(!shut); }} onPanStart={() => { dragged.current = true; }} onPanEnd={(_, i) => { if (Math.abs(i.offset.y) > 24) fold(i.offset.y > 0); setTimeout(() => { dragged.current = false; }, 0); }} className="flex h-8 w-full touch-none items-center justify-center gap-2 rounded-t-sheet text-[13px] font-bold text-ink-soft short:h-7">
+          {shut ? <><Icon id="back" className="size-4 rotate-90" />Care for {lead.nickname}</> : <span className="h-1.5 w-12 rounded-full bg-ink/20" />}
+        </motion.button>
+        <motion.div id="care" inert={shut} className="-mx-4 overflow-hidden px-4 short:-mx-3 short:px-3" initial={false} animate={{ height: shut ? 0 : 'auto', opacity: shut ? 0 : 1 }} transition={{ duration: 0.3, ease: [0.3, 0.9, 0.4, 1] }}>
         <div className="space-y-1.5 short:flex short:gap-3 short:space-y-0">
           {stats.map((st) => (
             <div key={st.label} className="flex items-center gap-2.5 short:min-w-0 short:flex-1 short:flex-col short:items-stretch short:gap-1">
@@ -154,8 +163,10 @@ export function Home({ zoneForExplore }: { zoneForExplore: ZoneId }) {
         </div>
         <div className="mt-2.5 flex items-center gap-2.5 rounded-pill bg-white p-1.5 shadow-soft short:mt-2">
           <button type="button" onClick={doGoal} className="flex min-h-11 min-w-0 flex-1 items-center gap-2 pl-2 text-left text-[14px] font-bold leading-tight"><Icon id="star" className="size-6" /><span className="line-clamp-2">{goal.text}</span></button>
-          <Button tone="plum" className="min-h-11 shrink-0 px-4.5" onClick={() => ui.explore(zoneForExplore)}>Explore<Icon id="evolution-arrow" className="size-5" /></Button>
+          <Button tone="plum" className="min-h-11 shrink-0 px-4.5" onClick={() => (goal.action === 'map' ? ui.explore(zoneForExplore) : doGoal())}>{GOAL_WORD[goal.action]}<Icon id="evolution-arrow" className="size-5" /></Button>
         </div>
+        <span className="block h-1" />
+        </motion.div>
       </section>
 
       <Presence>
@@ -176,7 +187,6 @@ export function Home({ zoneForExplore }: { zoneForExplore: ZoneId }) {
             <div className="grid grid-cols-3 gap-3">{toys.map((i) => <button key={i.id} type="button" onClick={() => playWith(i.id)} className="press flex flex-col items-center rounded-card bg-white p-3"><AssetImage kind="items" id={i.assetId} className="size-18" eager /><span className="font-display font-bold leading-tight">{i.name}</span></button>)}</div>
           </Sheet>
         )}
-        {picker === 'train' && <TrainingGame key="train" companion={lead} onClose={() => setPicker(null)} />}
       </Presence>
     </div>
   );

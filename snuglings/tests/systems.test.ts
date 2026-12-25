@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { SPECIES_LIST } from '../src/data/companions';
 import { MOVES } from '../src/data/moves';
-import { ZONE_BY_ID } from '../src/data/zones';
-import { availableMoves, createBattle, expectedDamage, makeFighter, makeWild, replaceFainted, takeTurn, type BattleState } from '../src/systems/battleEngine';
+import { RIVALS } from '../src/data/rivals';
+import { KEEPSAKE_WINS, ZONE_BY_ID, ZONES } from '../src/data/zones';
+import { availableMoves, createBattle, expectedDamage, makeFighter, makeWild, nextFoe, replaceFainted, takeTurn, type BattleState } from '../src/systems/battleEngine';
 import { NEED_FLOOR, passTime, rest } from '../src/systems/care';
 import { catchChance, throwOrb } from '../src/systems/catchRate';
 import { explore, starlingChance } from '../src/systems/encounter';
+import { ANSWER, approach, CUES, PATIENCE, startMeeting } from '../src/systems/meeting';
+import { readCompanion } from '../src/systems/save';
+import { addTraining, MAX_PER_STAT, MAX_TRAINING, noTraining, STATS, trainedPoints } from '../src/systems/training';
 import { pick, seededRng } from '../src/systems/rng';
 import { canEvolve, maxHp } from '../src/systems/stats';
 import { MAX_MULTIPLIER, STRONG, typeMultiplier, WEAK } from '../src/systems/typeChart';
@@ -39,7 +43,7 @@ describe('type multipliers', () => {
 });
 
 describe('battle', () => {
-  const start = (p = companion('emberkit', 5), lv = 5): BattleState => createBattle(makeFighter(p), makeWild('petalit', lv, false));
+  const start = (p = companion('emberkit', 5), lv = 5): BattleState => createBattle(makeFighter(p), makeWild('petalit', lv));
   it('faster companion acts first; a tie is a fair coin flip', () => {
     const s = start(); s.player.spd = 99; s.wild.spd = 1;
     expect(takeTurn(s, { kind: 'move', move: 'ember-puff' }, seededRng(1)).events[0]).toMatchObject({ t: 'move', side: 'player' });
@@ -66,10 +70,10 @@ describe('battle', () => {
   });
   it('cooldown moves rest for exactly the stated turns, then return', () => {
     const p = companion('emberkit', 16, { moves: ['hearth-burst', 'ember-puff'] });
-    let s = createBattle(makeFighter(p), makeWild('elderoot', 40, false)); s.player.hp = s.player.maxHp = 9999;
+    let s = createBattle(makeFighter(p), makeWild('elderoot', 40)); s.player.hp = s.player.maxHp = 9999;
     s = takeTurn(s, { kind: 'move', move: 'hearth-burst' }, seededRng(2)).state;
-    for (let i = 0; i < 40 && s.player.status; i++) s = takeTurn(s, { kind: 'pass' }, seededRng(i)).state;
-    s = createBattle(makeFighter(p), makeWild('bubble', 16, false)); s.wild.moves = ['nuzzle-bump']; s.player.hp = s.player.maxHp = s.wild.hp = s.wild.maxHp = 9999;
+    for (let i = 0; i < 40 && s.player.status; i++) s = takeTurn(s, { kind: 'boost', stat: 'spd', stages: 0 }, seededRng(i)).state;
+    s = createBattle(makeFighter(p), makeWild('bubble', 16)); s.wild.moves = ['nuzzle-bump']; s.player.hp = s.player.maxHp = s.wild.hp = s.wild.maxHp = 9999;
     s = takeTurn(s, { kind: 'move', move: 'hearth-burst' }, seededRng(2)).state; expect(availableMoves(s.player)).not.toContain('hearth-burst');
     s = takeTurn(s, { kind: 'move', move: 'ember-puff' }, seededRng(2)).state; expect(availableMoves(s.player)).not.toContain('hearth-burst');
     s = takeTurn(s, { kind: 'move', move: 'ember-puff' }, seededRng(2)).state; expect(availableMoves(s.player)).toContain('hearth-burst');
@@ -82,7 +86,7 @@ describe('battle', () => {
     const rng = seededRng(42);
     for (let i = 0; i < 2000; i++) {
       const lv = 1 + Math.floor(rng() * 40);
-      let s = createBattle(makeFighter(companion(pick(rng, SPECIES_LIST).id, lv)), makeWild(pick(rng, SPECIES_LIST).id, lv, false));
+      let s = createBattle(makeFighter(companion(pick(rng, SPECIES_LIST).id, lv)), makeWild(pick(rng, SPECIES_LIST).id, lv));
       while (!s.over) {
         expect(s.turn).toBeLessThan(80);
         s = takeTurn(s, { kind: 'move', move: pick(rng, availableMoves(s.player)) }, rng).state;
@@ -93,21 +97,52 @@ describe('battle', () => {
   it('does not mutate the state it was given', () => { const s = start(); const copy = structuredClone(s); takeTurn(s, { kind: 'move', move: 'ember-puff' }, seededRng(1)); expect(s).toEqual(copy); });
 });
 
-describe('catching', () => {
-  const input = { speciesId: 'petalit' as const, hp: 50, maxHp: 100, orbMultiplier: 1, levelEdge: 0, failedThrows: 0, drowsy: false, firstEver: false };
+describe('inviting', () => {
+  const input = { speciesId: 'petalit' as const, trust: 50, orbMultiplier: 1, levelEdge: 0, failedThrows: 0, firstEver: false };
   it('1000 throws land within 4 points of the formula', () => {
-    for (const hp of [100, 60, 30]) for (const speciesId of ['petalit', 'shadowmoth', 'emberlord'] as const) {
-      const chance = catchChance({ ...input, speciesId, hp }); const rng = seededRng(hp); let ok = 0;
+    for (const trust of [0, 40, 100]) for (const speciesId of ['petalit', 'shadowmoth', 'emberlord'] as const) {
+      const chance = catchChance({ ...input, speciesId, trust }); const rng = seededRng(trust + 1); let ok = 0;
       for (let i = 0; i < 1000; i++) if (throwOrb(chance, rng).caught) ok++;
       expect(Math.abs(ok / 1000 - chance)).toBeLessThan(0.04);
     }
   });
-  it('lower health, better orbs and repeat throws always help; first throw is certain', () => {
-    const b = catchChance({ ...input, speciesId: 'shadowmoth', hp: 100 });
-    expect(catchChance({ ...input, speciesId: 'shadowmoth', hp: 20 })).toBeGreaterThan(b);
-    expect(catchChance({ ...input, speciesId: 'shadowmoth', hp: 100, orbMultiplier: 2.4 })).toBeGreaterThan(b);
-    expect(catchChance({ ...input, speciesId: 'shadowmoth', hp: 100, failedThrows: 1 })).toBeGreaterThan(b);
+  it('trust, better orbs and repeat throws always help; the first ever is certain', () => {
+    const b = catchChance({ ...input, speciesId: 'shadowmoth', trust: 0 });
+    for (const better of [{ trust: 80 }, { orbMultiplier: 2.4 }, { failedThrows: 1 }]) expect(catchChance({ ...input, speciesId: 'shadowmoth', trust: 0, ...better })).toBeGreaterThan(b);
     expect(catchChance({ ...input, firstEver: true })).toBe(1);
+  });
+});
+
+describe('meetings', () => {
+  const open = { cozyLead: false, shiny: false, hasFood: true };
+  it('three right answers nearly fill trust with patience to spare, and a mood never repeats', () => {
+    const rng = seededRng(3); let m = startMeeting(rng, open);
+    for (let i = 0; i < 3; i++) { const r = approach(m, ANSWER[m.mood], true, rng); expect(r.right).toBe(true); expect(r.meeting.mood).not.toBe(m.mood); m = r.meeting; }
+    expect(m.trust).toBeGreaterThan(90); expect(m.patience).toBe(PATIENCE - 3);
+  });
+  it('is never hungry when you have no food, so there is always a right answer', () => {
+    const rng = seededRng(8); let m = startMeeting(rng, { ...open, hasFood: false });
+    for (let i = 0; i < 300; i++) { expect(m.mood).not.toBe('hungry'); m = { ...approach(m, 'play', false, rng).meeting, patience: 5 }; }
+  });
+  it('every mood has its own answer, and every cue belongs to one mood', () => { expect(new Set(Object.values(ANSWER)).size).toBe(3); const all = Object.values(CUES).flat(); expect(new Set(all).size).toBe(all.length); });
+});
+
+describe('training', () => {
+  it('respects the cap for one stat, the cap for all, and the room each level gives', () => {
+    let training = noTraining(); for (let i = 0; i < 30; i++) training = addTraining({ level: 40, training }, 'atk', 2).training;
+    expect(training.atk).toBe(MAX_PER_STAT); for (let i = 0; i < 30; i++) for (const id of STATS) training = addTraining({ level: 40, training }, id, 2).training;
+    expect(trainedPoints(training)).toBe(MAX_TRAINING); expect(addTraining({ level: 3, training: { atk: 3, def: 0, spd: 0 } }, 'def', 2).gained).toBe(0);
+  });
+  it('repairs a hand-edited save', () => { const c = readCompanion('a', { speciesId: 'petalit', level: 4, training: { atk: 99, def: -3, spd: 'x' } }); expect(c?.training).toEqual({ atk: 4, def: 0, spd: 0 }); expect(readCompanion('a', { speciesId: 'petalit', level: 4 })?.training).toEqual(noTraining()); });
+});
+
+describe('rivals', () => {
+  it('every age has five, climbing in level inside reach of its band, and the last brings two', () => {
+    for (const z of ZONES) { const l = RIVALS[z.id]; expect(l).toHaveLength(KEEPSAKE_WINS); const lv = l.map((r) => Math.max(...r.team.map((f) => f.level))); expect([...lv].sort((a, b) => a - b)).toEqual(lv); expect(lv[0]).toBeGreaterThanOrEqual(z.minLevel); expect(lv[4]).toBeLessThanOrEqual(z.maxLevel + 1); expect(l[4]?.team).toHaveLength(2); for (const r of l) expect(new Set(r.team.map((f) => f.species)).size).toBe(r.team.length); }
+  });
+  it('the next companion steps in fresh while yours keeps its health', () => {
+    const s = createBattle(makeFighter(companion('emberkit', 5)), makeWild('petalit', 5)); s.player.hp = 7; s.over = 'won';
+    const r = nextFoe(s, makeWild('sparkit', 6)); expect(r.over).toBeNull(); expect(r.wild.hp).toBe(r.wild.maxHp); expect(r.player.hp).toBe(7);
   });
 });
 

@@ -1,12 +1,13 @@
 import { motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import { SPECIES } from '../data/companions';
-import { ITEM_LIST, ITEMS } from '../data/items';
+import { ITEMS } from '../data/items';
+import { RIVALS } from '../data/rivals';
 import { MOVES } from '../data/moves';
 import { TYPE_INFO } from '../data/ui';
 import { ZONE_BY_ID } from '../data/zones';
-import { useGame, type BattleReport, type BattleSummary, type XpGain } from '../store/gameStore';
-import { useUi } from '../store/uiStore';
+import { rungOf, useGame, type BattleSummary, type BoutReport, type MeetingReport, type XpGain } from '../store/gameStore';
+import { useUi, type Bout } from '../store/uiStore';
 import { EXPLORE_ENERGY, isNapping, isWornOut } from '../systems/care';
 import { sound } from '../systems/sound';
 import { maxHp, statsAt } from '../systems/stats';
@@ -22,44 +23,56 @@ function gains(x: XpGain): string {
   return `+${b.hp - a.hp} health, +${Math.max(1, Math.round(b.atk - a.atk))} attack, +${Math.max(1, Math.round(b.def - a.def))} defense`;
 }
 
-export function BattleResult({ report, summary }: { report: BattleReport; summary: BattleSummary }) {
+export type End = { kind: 'bout'; bout: Bout; report: BoutReport; summary: BattleSummary } | { kind: 'meeting'; report: MeetingReport; summary: BattleSummary };
+
+/** What a meeting or a bout came to, and the sensible next step. */
+export function BattleResult({ end }: { end: End }) {
+  const { report, summary } = end;
   const g = useGame();
   const ui = useUi();
   const [beats, setBeats] = useState<Beat[]>(() => [...(summary.keepsake ? [{ kind: 'hour' as const, zoneId: summary.keepsake }] : []), ...(summary.unlocked ? [{ kind: 'zone' as const, zoneId: summary.unlocked }] : [])]);
   const beat = beats[0];
   const waiting = beat !== undefined;
+  const met = end.kind === 'meeting' ? end.report : null;
   const lost = report.outcome === 'lost';
   const caught = report.outcome === 'caught';
+  const parted = report.outcome === 'parted';
   const grew = summary.xp.some((x) => x.toLevel > x.fromLevel);
   const glowing = summary.xp.find((x) => x.canEvolve);
-  const active = summary.xp.find((x) => x.uid === report.activeUid);
+  const active = summary.xp.find((x) => end.kind === 'bout' && x.uid === end.report.activeUid) ?? summary.xp[0];
   useEffect(() => {
-    if (lost || waiting) return;
+    if (lost || parted || waiting) return;
     if (!caught) sound('coin');
     if (!grew) return;
     const t = setTimeout(() => sound('levelup'), 450);
     return () => clearTimeout(t);
-  }, [lost, caught, grew, waiting]);
+  }, [lost, parted, caught, grew, waiting]);
   const panel = useRef<HTMLDivElement>(null);
   useEffect(() => { panel.current?.focus({ preventScroll: true }); }, [waiting]);
   const lead = g.party.map((u) => g.companions[u]).find((c) => c !== undefined && !isNapping(c));
   const napping = g.party.some((u) => { const c = g.companions[u]; return c !== undefined && isNapping(c); });
   const tired = !lead || napping || lead.energy < EXPLORE_ENERGY || isWornOut(lead);
-  const orbs = ITEM_LIST.filter((i) => i.type === 'orb').reduce((n, i) => n + (g.inventory[i.id] ?? 0), 0);
-  const heroId = caught ? report.speciesId : active?.speciesId ?? report.speciesId;
-  const title = caught ? (summary.isNew ? `${SPECIES[report.speciesId].name} is your friend!` : `Another ${SPECIES[report.speciesId].name}!`) : lost ? 'Time for a cuddle' : 'You won!';
+  const heroId = met?.speciesId ?? active?.speciesId ?? 'emberkit';
+  const heroShiny = met ? met.shiny : active !== undefined && (g.companions[active.uid]?.shiny ?? false);
+  const name = met ? SPECIES[met.speciesId].name : '';
+  const title = caught ? (summary.isNew ? `${name} is with you` : `Another ${name}`) : parted ? `${name} wandered off` : lost ? 'Beaten, this time' : 'Bout won';
+  const beaten = rungOf(g, report.zoneId);
+  const rival = RIVALS[report.zoneId][beaten];
+  const note = caught ? (summary.wentToDen ? 'Your party is full, so it is waiting in the den. Swap any time in Party.' : 'It joined your party and can step into the ring.')
+    : parted ? 'No hard feelings. Match its mood three times and it will hear you out.'
+    : end.kind === 'bout' && lost ? `${end.bout.name} nods and sweeps the ring. Rest, drill, come back.`
+    : end.kind === 'bout' && end.report.rung !== null ? `${end.bout.name} steps aside. ${beaten} of 5 rivals beaten in ${ZONE_BY_ID[report.zoneId].name}.` : 'Good practice, and the coins are real.';
 
   // A zone that just opened is where the player wants to go next
   const next = summary.unlocked ?? report.zoneId;
   if (beat) return <Milestone key={`${beat.kind}${beat.zoneId}`} beat={beat} found={g.keepsakes} onDone={() => setBeats((b) => b.slice(1))} />;
   return (
-    <motion.div ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className="scroll-soft absolute inset-0 z-40 flex flex-col bg-ink/50 px-4 pb-5 pt-20 outline-none" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+    <motion.div ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className="scroll-soft absolute inset-0 z-40 flex flex-col bg-ink/60 px-4 pb-5 pt-20 outline-none" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
       <motion.div className="relative m-auto w-full max-w-96 rounded-sheet bg-cream p-5 pt-3 text-center shadow-lift" initial={{ scale: 0.85, y: 30 }} animate={{ scale: 1, y: 0 }} transition={{ type: 'spring', bounce: 0.45 }}>
-        <div className="relative mx-auto -mt-16 w-40"><CompanionSprite speciesId={heroId} shiny={caught ? report.shiny : (g.companions[report.activeUid]?.shiny ?? false)} idle={!lost} napping={lost} face={lost ? null : 'happy'} />{grew ? <Effect id="levelUp" className="-inset-3" /> : caught ? <Effect id="catchShake" className="-inset-6" /> : lost ? <Effect id="zzz" /> : <Effect id="heartBurst" className="-top-8 inset-x-4 aspect-square" />}</div>
+        <div className="relative mx-auto -mt-16 w-40"><CompanionSprite speciesId={heroId} shiny={heroShiny} idle={!lost} napping={lost} face={lost || parted ? null : 'happy'} />{grew ? <Effect id="levelUp" className="-inset-3" /> : caught ? <Effect id="catchShake" className="-inset-6" />   : lost || parted ? null : <Effect id="heartBurst" className="-top-8 inset-x-4 aspect-square" />}</div>
         <h2 className="text-3xl">{title}</h2>
-        {lost && <p className="mt-1 text-[15px] font-semibold text-ink-soft">No harm done. {active?.name} learned a little, and a rest at home is free.</p>}
-        {caught && <p className="mt-1 text-[15px] font-semibold text-ink-soft">{summary.wentToDen ? 'Your party is full, so it is waiting in the den. Swap any time in Party.' : 'It joined your party and can take a turn in battle.'}</p>}
-        {!lost && <div className="mt-3 flex flex-wrap items-center justify-center gap-2 font-display text-lg font-bold">
+        <p className="mt-1 text-balance text-[15px] font-semibold text-ink-soft">{note}</p>
+        {!lost && !parted && <div className="mt-3 flex flex-wrap items-center justify-center gap-2 font-display text-lg font-bold">
           <span className="flex items-center gap-1 rounded-full bg-gold-soft py-1 pl-2 pr-3"><Icon id="coin" />+{summary.coins}</span>
           {summary.gems > 0 && <span className="flex items-center gap-1 rounded-full bg-sky-soft py-1 pl-2 pr-3"><Icon id="gem" />+{summary.gems}</span>}
           {summary.drop && <span className="flex items-center gap-1 rounded-full bg-coral-soft py-1 pl-2 pr-3"><AssetImage kind="items" id={ITEMS[summary.drop].assetId} className="size-6" eager />+1 {ITEMS[summary.drop].name}</span>}
@@ -70,15 +83,14 @@ export function BattleResult({ report, summary }: { report: BattleReport; summar
               <div className="min-w-0 flex-1"><div className="flex items-baseline justify-between gap-2 text-[15px] font-extrabold"><span className="truncate">{x.name}</span><motion.span animate={up ? { scale: [1, 1.45, 1] } : { scale: 1 }} transition={{ delay: 0.45, duration: 0.5 }} className={`shrink-0 ${up ? 'rounded-full bg-gold px-2.5 text-lg' : ''}`}>{up ? `Lv ${x.toLevel}!` : `+${x.gained} XP`}</motion.span></div>
                 <div className="flex items-center gap-3"><Meter slim icon="heart" value={c.hp} max={maxHp(c)} tone={hpTone(c.hp, maxHp(c))} label="Health" /><Meter slim icon="star" value={c.xp} max={xpToNext(c.level)} tone="var(--color-lavender)" label="Experience" /></div>
                 {up && <motion.p className="text-[13px] font-extrabold" initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.5, type: 'spring', bounce: 0.6 }}>{gains(x)}</motion.p>}
-                {x.learned.map((m) => <motion.p key={m} initial={{ x: -14, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.75 }} className="mt-1 flex items-center gap-1.5 rounded-xl bg-gold-soft px-2 py-1 text-[15px] font-bold leading-tight"><Icon id={MOVES[m].type ? TYPE_INFO[MOVES[m].type].assetId : 'heart'} className="size-5" /><span>New move: {MOVES[m].name}{c.moves.includes(m) ? '' : '. Pick moves in Party'}</span></motion.p>)}</div></li>); })}
+                {x.learned.map((m) => <motion.p key={m} initial={{ x: -14, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.75 }} className="mt-1 flex items-center gap-1.5 rounded-xl bg-gold-soft px-2 py-1 text-[15px] font-bold leading-tight"><Icon id={MOVES[m].type ? TYPE_INFO[MOVES[m].type].assetId : 'heart'} className="size-5" /><span>New move: {MOVES[m].name}{c.moves.includes(m) ? '' : '. Choose moves on its profile'}</span></motion.p>)}</div></li>); })}
         </ul>
-        {!lost && orbs <= 1 && <div className="mt-3 flex items-center gap-2.5 rounded-pill bg-lavender-soft p-2 pl-3 text-left"><AssetImage kind="items" id="cozy-orb" className="size-9 shrink-0" eager /><p className="flex-1 text-[15px] font-bold leading-tight">{orbs === 0 ? 'No orbs left' : 'Only 1 orb left'}</p>{g.coins >= 75 && <Button tone="gold" icon="coin" quiet onClick={() => { if (g.buy('cozy-orb', 'coins', 5).ok) sound('coin'); }}>5 for 75</Button>}</div>}
         <div className="sticky -bottom-5 z-10 -mx-2 -mb-5 mt-2 space-y-2.5 rounded-b-sheet bg-cream px-2 pb-5 pt-2">
-          {glowing ? <Button tone="gold" big icon="sparkle" className="w-full" onClick={() => { ui.leaveBattle('home'); ui.startEvolution(glowing.uid); }}>{glowing.name} is glowing!</Button>
-            : lost ? <Button tone="sky" big icon="rest" className="w-full" onClick={() => { g.restParty(); ui.leaveBattle('home'); ui.toast('Everyone had a good nap.', 'good'); }}>Go home and rest</Button>
-            : tired ? <Button tone="plum" big icon="rest" className="w-full" onClick={() => ui.restThenExplore(next)}>Quick nap, then explore</Button>
-            : <Button tone="plum" big icon="explore" className="w-full" onClick={() => ui.explore(next)}>{next === report.zoneId ? 'Explore more' : `Explore ${ZONE_BY_ID[next].name}`}</Button>}
-          {!lost && <div className="grid grid-cols-2 gap-2.5"><Button icon="home" onClick={() => ui.leaveBattle('home')}>Home</Button><Button icon="map" onClick={() => ui.leaveBattle('map')}>Map</Button></div>}
+          {glowing ? <Button tone="gold" big icon="sparkle" className="w-full" onClick={() => { ui.leave('home'); ui.startEvolution(glowing.uid); }}>{glowing.name} is ready to evolve</Button>
+            : met ? <Button tone="plum" big icon={tired ? 'rest' : 'explore'} className="w-full" onClick={() => (tired ? ui.restThen({ kind: 'explore', zoneId: next }) : ui.explore(next))}>{tired ? 'Rest, then explore' : next === report.zoneId ? 'Explore more' : `Explore ${ZONE_BY_ID[next].name}`}</Button>
+            : lost ? <Button tone="plum" big icon="rest" className="w-full" onClick={() => { g.restParty(); ui.leave('fight'); ui.toast('Everyone is rested and ready.', 'good'); }}>Rest and regroup</Button>
+            : <Button tone="plum" big icon="bout" className="w-full" onClick={() => ui.restThen({ kind: 'fight', zoneId: report.zoneId, rung: rival ? beaten : null })}>{rival ? `Rest, then face ${rival.name}` : 'Rest, then another bout'}</Button>}
+          <div className="grid grid-cols-2 gap-2.5"><Button icon="home" onClick={() => ui.leave('home')}>Home</Button>{met ? <Button icon="map" onClick={() => ui.leave('map')}>Map</Button> : lost ? <Button icon="drill" onClick={() => ui.leave('train')}>Train</Button> : <Button icon="bout" onClick={() => ui.leave('fight')}>Ring</Button>}</div>
         </div>
       </motion.div>
     </motion.div>

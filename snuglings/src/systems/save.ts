@@ -4,9 +4,10 @@ import { ACHIEVEMENTS, DAILY_GIFTS, QUEST_LIST } from '../data/goals';
 import { isItemId, ITEMS, STARTING_COINS, STARTING_GEMS, STARTING_INVENTORY } from '../data/items';
 import { MOVES } from '../data/moves';
 import { ZONE_BY_ID } from '../data/zones';
-import type { Companion, CounterId, Counters, DecorId, ItemId, MoveId, SpeciesId, ZoneId } from '../types';
+import type { Companion, CounterId, Counters, Training, DecorId, ItemId, MoveId, SpeciesId, ZoneId } from '../types';
 import { clamp } from './rng';
 import { clampLevel, defaultMoves, ensureUsable, knownMoves, MAX_EQUIPPED_MOVES, maxHp } from './stats';
+import { addTraining, noTraining, STATS } from './training';
 import { MAX_LEVEL, xpToNext } from './xpCurve';
 
 export const SAVE_VERSION = 1;
@@ -37,6 +38,8 @@ export interface SaveData {
   quests: { day: string; ids: string[]; progress: Counters; claimed: string[]; bonus: boolean };
   achievements: string[];
   muted: boolean;
+  /** the care drawer at home is folded away */
+  drawerShut: boolean;
   lastTick: number;
 }
 
@@ -48,7 +51,7 @@ export const newSave = (now: number): SaveData => ({
   inventory: { ...STARTING_INVENTORY }, book: {}, zoneWins: {}, zonesSeen: ['sunpetal-meadow'], keepsakes: [], decor: [], sinceStarling: 0,
   counters: zeroCounters(), gift: { lastDay: '', index: 0 },
   quests: { day: '', ids: [], progress: zeroCounters(), claimed: [], bonus: false },
-  achievements: [], muted: false, lastTick: now,
+  achievements: [], muted: false, drawerShut: false, lastTick: now,
 });
 
 type Dict = Record<string, unknown>;
@@ -73,6 +76,12 @@ function readCounters(v: unknown): Counters {
   return out;
 }
 
+/** Older saves have none. Points past a cap are dropped. */
+function readTraining(level: number, v: unknown): Training {
+  const d = dict(v);
+  return STATS.reduce((training, id) => addTraining({ level, training }, id, int(d[id], 0, 0, 99)).training, noTraining());
+}
+
 export function readCompanion(uid: string, v: unknown): Companion | null {
   const d = dict(v);
   if (typeof d.speciesId !== 'string' || !isSpeciesId(d.speciesId)) return null;
@@ -88,6 +97,7 @@ export function readCompanion(uid: string, v: unknown): Companion | null {
     hunger: num(d.hunger, 60, 0, 100), happiness: num(d.happiness, 60, 0, 100), energy: num(d.energy, 100, 0, 100),
     shiny: d.shiny === true,
     moves: moves.length > 0 ? ensureUsable(moves, speciesId) : defaultMoves(speciesId, level),
+    training: readTraining(level, d.training),
     metZone: typeof d.metZone === 'string' && isZoneId(d.metZone) ? d.metZone : 'home',
     metAt: num(d.metAt, 0, 0, 8.64e15),
   };
@@ -155,6 +165,7 @@ export function sanitize(raw: unknown, now: number): SaveData {
     },
     achievements: unique(strings(d.achievements).filter((id) => ACHIEVEMENTS.some((a) => a.id === id))),
     muted: d.muted === true,
+    drawerShut: d.drawerShut === true,
     // A clock set back must not freeze time, and a clock set forward must not bank it.
     lastTick: num(d.lastTick, now, 0, now),
   };

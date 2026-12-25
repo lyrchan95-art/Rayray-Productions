@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
+import { RIVALS } from '../data/rivals';
 import { SPECIES, SPECIES_LIST } from '../data/companions';
 import { DECOR_BY_ID } from '../data/decor';
 import { ACHIEVEMENTS, DAILY_GIFTS, QUEST_BONUS, QUEST_LIST, type AchievementDef } from '../data/goals';
@@ -11,24 +12,30 @@ import { explore, type ExploreResult } from '../systems/encounter';
 import { coinsForCatch, coinsForWin, NEW_SPECIES_REWARD, rollDrop } from '../systems/rewards';
 import { cleanName, MAX_COINS, MAX_STACK, newSave, PARTY_SIZE, sanitize, SAVE_VERSION, speciesCaught, topLevel, zeroCounters, type SaveData } from '../systems/save';
 import { canEvolve, defaultMoves, ensureUsable, knownMoves, MAX_EQUIPPED_MOVES, maxHp } from '../systems/stats';
-import { addXp, careXpBonus, LOSS_SHARE, SIDELINE_SHARE, xpForBattle, xpForTraining } from '../systems/xpCurve';
-import type { Companion, CounterId, DecorId, ItemId, MoveId, Reward, SpeciesId, ZoneId } from '../types';
+import { addTraining, noTraining, pointsFor } from '../systems/training';
+import { addXp, careXpBonus, FRIEND_SHARE, LOSS_SHARE, PARTED_SHARE, SIDELINE_SHARE, xpForBattle, xpForTraining } from '../systems/xpCurve';
+import type { Companion, CounterId, DecorId, ItemId, MoveId, Reward, SpeciesId, StatId, ZoneId } from '../types';
 
 export type ActionResult = { ok: true } | { ok: false; reason: string };
 const OK: ActionResult = { ok: true };
 const no = (reason: string): ActionResult => ({ ok: false, reason });
 
 export interface XpGain { uid: string; name: string; speciesId: SpeciesId; gained: number; fromLevel: number; toLevel: number; learned: MoveId[]; canEvolve: boolean }
-export interface BattleReport {
-  outcome: 'won' | 'caught' | 'lost' | 'fled';
+/** How a meeting in the wild ended. */
+export interface MeetingReport { outcome: 'caught' | 'parted'; zoneId: ZoneId; speciesId: SpeciesId; level: number; shiny: boolean }
+/** How a bout in the ring ended. */
+export interface BoutReport {
+  outcome: 'won' | 'lost' | 'fled';
   zoneId: ZoneId;
-  speciesId: SpeciesId;
-  level: number;
-  shiny: boolean;
+  /** which rival of that age, or null for an open bout */
+  rung: number | null;
+  /** levels of everyone the rival brought */
+  foes: number[];
   /** hp left for each party member who was in the battle */
   hp: Record<string, number>;
   activeUid: string;
 }
+export interface TrainResult { stat: StatId; gained: number; gain: XpGain }
 export interface BattleSummary {
   coins: number; gems: number; drop: ItemId | null; xp: XpGain[]; isNew: boolean;
   caughtUid: string | null; wentToDen: boolean; keepsake: ZoneId | null; unlocked: ZoneId | null;
@@ -40,7 +47,7 @@ interface Actions {
   feed: (uid: string, item: ItemId | 'porridge') => ActionResult;
   play: (uid: string, toy: ItemId) => ActionResult;
   groom: (uid: string) => ActionResult;
-  train: (uid: string, score: number) => { ok: true; gain: XpGain } | { ok: false; reason: string };
+  train: (uid: string, stat: StatId, score: number) => { ok: true; result: TrainResult } | { ok: false; reason: string };
   restParty: () => void;
   healWith: (uid: string, item: ItemId) => ActionResult;
   useHourglass: () => ActionResult;
@@ -48,7 +55,10 @@ interface Actions {
   markSeen: (speciesId: SpeciesId) => void;
   /** takes one item out of the bag; false if there is none */
   useItem: (item: ItemId) => boolean;
-  finishBattle: (r: BattleReport) => BattleSummary;
+  finishMeeting: (r: MeetingReport) => BattleSummary;
+  finishBout: (r: BoutReport) => BattleSummary;
+  /** clears a companion's drills so it can learn another style. Free. */
+  retrain: (uid: string) => void;
   evolve: (uid: string) => SpeciesId | null;
   rename: (uid: string, name: string) => void;
   setLead: (uid: string) => void;
@@ -63,6 +73,7 @@ interface Actions {
   claimQuestBonus: () => Reward | null;
   claimAchievement: (id: string) => Reward | null;
   toggleMute: () => void;
+  setDrawer: (shut: boolean) => void;
   exportSave: () => string;
   importSave: (text: string) => ActionResult;
   reset: () => void;
@@ -79,8 +90,8 @@ export const safeStorage: StateStorage = {
 export const SAVE_KEY = 'snuglings-save';
 
 export function dataOf(s: GameState): SaveData {
-  const { started, nextUid, coins, gems, companions, party, den, inventory, book, zoneWins, zonesSeen, keepsakes, decor, sinceStarling, counters, gift, quests, achievements, muted, lastTick } = s;
-  return { started, nextUid, coins, gems, companions, party, den, inventory, book, zoneWins, zonesSeen, keepsakes, decor, sinceStarling, counters, gift, quests, achievements, muted, lastTick };
+  const { started, nextUid, coins, gems, companions, party, den, inventory, book, zoneWins, zonesSeen, keepsakes, decor, sinceStarling, counters, gift, quests, achievements, muted, drawerShut, lastTick } = s;
+  return { started, nextUid, coins, gems, companions, party, den, inventory, book, zoneWins, zonesSeen, keepsakes, decor, sinceStarling, counters, gift, quests, achievements, muted, drawerShut, lastTick };
 }
 
 const bump = (s: SaveData, id: CounterId, by = 1): Pick<SaveData, 'counters' | 'quests'> => ({
@@ -107,6 +118,21 @@ function gainXp(c: Companion, amount: number): { companion: Companion; gain: XpG
   if (r.levelsGained > 0 && c.hp >= 1) next.hp = Math.min(maxHp(next), c.hp + maxHp(next) - maxHp(c));
   return { companion: next, gain: { uid: c.uid, name: c.nickname, speciesId: c.speciesId, gained, fromLevel: c.level, toLevel: r.level, learned, canEvolve: canEvolve(next) } };
 }
+
+const emptySummary = (): BattleSummary => ({ coins: 0, gems: 0, drop: null, xp: [], isNew: false, caughtUid: null, wentToDen: false, keepsake: null, unlocked: null });
+/** The one who did the work gets it all, the rest of the party learns by watching. */
+function share(s: SaveData, companions: Record<string, Companion>, summary: BattleSummary, amount: number, activeUid: string): void {
+  for (const uid of s.party) {
+    const c = companions[uid];
+    if (!c) continue;
+    const { companion, gain } = gainXp(c, amount * (uid === activeUid ? 1 : SIDELINE_SHARE));
+    companions[uid] = companion;
+    summary.xp.push(gain);
+  }
+}
+const opened = (before: number, companions: Record<string, Companion>): ZoneId | null => ZONES.find((z) => z.unlockLevel > before && z.unlockLevel <= topLevel({ companions }))?.id ?? null;
+/** Rivals beaten in an age, and so the number of the next one. */
+export const rungOf = (s: Pick<SaveData, 'zoneWins'>, zoneId: ZoneId): number => Math.min(RIVALS[zoneId].length, s.zoneWins[zoneId] ?? 0);
 
 export function achievementValue(s: SaveData, a: AchievementDef): number {
   switch (a.metric) {
@@ -142,7 +168,7 @@ export const useGame = create<GameState>()(
           const uid = `c${s.nextUid}`;
           const c: Companion = {
             uid, speciesId, nickname: cleanName(name, SPECIES[speciesId].name), level, xp: 0, hp: maxHp({ speciesId, level }),
-            hunger: 35, happiness: 55, energy: 100, shiny: false, moves: defaultMoves(speciesId, level), metZone: 'home', metAt: Date.now(),
+            hunger: 35, happiness: 55, energy: 100, shiny: false, moves: defaultMoves(speciesId, level), training: noTraining(), metZone: 'home', metAt: Date.now(),
           };
           set({ started: true, nextUid: s.nextUid + 1, companions: { [uid]: c }, party: [uid], den: [], book: { [speciesId]: { seen: true, caught: 1, shiny: false } }, lastTick: Date.now() });
           get().tick();
@@ -199,16 +225,18 @@ export const useGame = create<GameState>()(
           return OK;
         },
 
-        train: (uid, score) => {
+        train: (uid, stat, score) => {
           const s = get();
           const c = companionOf(uid);
           if (!c) return { ok: false, reason: 'That companion is not here.' };
           if (care.isNapping(c)) return { ok: false, reason: `${c.nickname} is napping. Try Rest first.` };
           if (c.energy < care.TRAIN_ENERGY) return { ok: false, reason: `${c.nickname} is too sleepy to train. Try Rest.` };
-          const { companion, gain } = gainXp({ ...c, energy: c.energy - care.TRAIN_ENERGY, hunger: Math.max(0, c.hunger - 4) }, xpForTraining(c.level, score));
+          const t = addTraining(c, stat, pointsFor(score));
+          const { companion, gain } = gainXp({ ...c, training: t.training, energy: c.energy - care.TRAIN_ENERGY, hunger: Math.max(0, c.hunger - 4) }, xpForTraining(c.level, score));
           set({ ...put(s, companion), ...bump(s, 'train') });
-          return { ok: true, gain };
+          return { ok: true, result: { stat, gained: t.gained, gain } };
         },
+        retrain: (uid) => { const s = get(); const c = companionOf(uid); if (c) set(put(s, { ...c, training: noTraining() })); },
 
         restParty: () => {
           const s = get();
@@ -277,38 +305,15 @@ export const useGame = create<GameState>()(
           return true;
         },
 
-        finishBattle: (r) => {
+        finishMeeting: (r) => {
           const s = get();
-          const levelBefore = topLevel(s);
           const companions = { ...s.companions };
-          for (const [uid, hp] of Object.entries(r.hp)) { const c = companions[uid]; if (c) companions[uid] = { ...c, hp: Math.max(0, Math.min(maxHp(c), hp)) }; }
-          const summary: BattleSummary = { coins: 0, gems: 0, drop: null, xp: [], isNew: false, caughtUid: null, wentToDen: false, keepsake: null, unlocked: null };
-          if (r.outcome === 'fled') { set({ companions }); return summary; }
-
-          const good = r.outcome !== 'lost';
-          const base = xpForBattle(r.level) * (good ? 1 : LOSS_SHARE);
-          for (const uid of s.party) {
-            const c = companions[uid];
-            if (!c) continue;
-            const { companion, gain } = gainXp(c, base * (uid === r.activeUid ? 1 : SIDELINE_SHARE));
-            // A happy win perks everyone up a little.
-            if (good && !care.isNapping(companion)) companion.hp = Math.min(maxHp(companion), companion.hp + maxHp(companion) * 0.25);
-            companions[uid] = companion;
-            summary.xp.push(gain);
-          }
-
+          const summary = emptySummary();
+          const levelBefore = topLevel(s);
+          const caught = r.outcome === 'caught';
+          share(s, companions, summary, xpForBattle(r.level) * (caught ? FRIEND_SHARE : PARTED_SHARE), s.party[0] ?? '');
           let patch: Partial<SaveData> = {};
-          let inventory = s.inventory;
-          let counters: Pick<SaveData, 'counters' | 'quests'> = { counters: s.counters, quests: s.quests };
-          const count = (id: CounterId): void => { counters = bump({ ...s, ...counters }, id); };
-
-          if (r.outcome === 'won') {
-            summary.coins = coinsForWin(r.level);
-            summary.drop = rollDrop(Math.random);
-            if (summary.drop) inventory = addItem(inventory, summary.drop, 1);
-            count('win');
-          }
-          if (r.outcome === 'caught') {
+          if (caught) {
             const uid = `c${s.nextUid}`;
             const entry = s.book[r.speciesId];
             summary.isNew = (entry?.caught ?? 0) === 0;
@@ -316,31 +321,49 @@ export const useGame = create<GameState>()(
             summary.gems = summary.isNew ? NEW_SPECIES_REWARD.gems : 0;
             summary.caughtUid = uid;
             summary.wentToDen = s.party.length >= PARTY_SIZE;
-            const max = maxHp({ speciesId: r.speciesId, level: r.level });
             companions[uid] = {
-              uid, speciesId: r.speciesId, nickname: SPECIES[r.speciesId].name, level: r.level, xp: 0, hp: max,
-              hunger: 60, happiness: 65, energy: 80, shiny: r.shiny, moves: defaultMoves(r.speciesId, r.level), metZone: r.zoneId, metAt: Date.now(),
+              uid, speciesId: r.speciesId, nickname: SPECIES[r.speciesId].name, level: r.level, xp: 0, hp: maxHp({ speciesId: r.speciesId, level: r.level }),
+              hunger: 60, happiness: 65, energy: 80, shiny: r.shiny, moves: defaultMoves(r.speciesId, r.level), training: noTraining(), metZone: r.zoneId, metAt: Date.now(),
             };
+            let counters = bump(s, 'catch');
+            if (r.shiny) counters = bump({ ...s, ...counters }, 'shiny');
             patch = {
-              nextUid: s.nextUid + 1,
+              nextUid: s.nextUid + 1, ...counters,
               book: { ...s.book, [r.speciesId]: { seen: true, caught: (entry?.caught ?? 0) + 1, shiny: (entry?.shiny ?? false) || r.shiny } },
               ...(summary.wentToDen ? { den: [...s.den, uid] } : { party: [...s.party, uid] }),
             };
-            count('catch');
-            if (r.shiny) count('shiny');
           }
-          if (good) {
-            // Catching counts too: friendship is as good as a win.
-            const wins = (s.zoneWins[r.zoneId] ?? 0) + 1;
-            patch.zoneWins = { ...s.zoneWins, [r.zoneId]: wins };
-            if (wins >= KEEPSAKE_WINS && !s.keepsakes.includes(r.zoneId)) {
-              summary.keepsake = r.zoneId;
-              patch.keepsakes = [...s.keepsakes, r.zoneId];
+          summary.unlocked = opened(levelBefore, companions);
+          set({ companions, coins: Math.min(MAX_COINS, s.coins + summary.coins), gems: Math.min(MAX_COINS, s.gems + summary.gems), ...patch });
+          return summary;
+        },
+
+        finishBout: (r) => {
+          const s = get();
+          const companions = { ...s.companions };
+          const summary = emptySummary();
+          const levelBefore = topLevel(s);
+          for (const [uid, hp] of Object.entries(r.hp)) { const c = companions[uid]; if (c) companions[uid] = { ...c, hp: Math.max(0, Math.min(maxHp(c), hp)) }; }
+          if (r.outcome === 'fled') { set({ companions }); return summary; }
+          const won = r.outcome === 'won';
+          const patch: Partial<SaveData> = {};
+          share(s, companions, summary, r.foes.reduce((n, lv) => n + xpForBattle(lv), 0) * (won ? 1 : LOSS_SHARE), r.activeUid);
+          if (won) {
+            // A win lifts everyone a little.
+            for (const uid of s.party) { const c = companions[uid]; if (c && !care.isNapping(c)) companions[uid] = { ...c, hp: Math.min(maxHp(c), c.hp + maxHp(c) * 0.25) }; }
+            summary.coins = r.foes.reduce((n, lv) => n + coinsForWin(lv), 0);
+            summary.drop = rollDrop(Math.random);
+            if (summary.drop) patch.inventory = addItem(s.inventory, summary.drop, 1);
+            Object.assign(patch, bump(s, 'win'));
+            const beaten = rungOf(s, r.zoneId);
+            // Only the next rival in line moves you up. Rematches and open bouts are for practice.
+            if (r.rung === beaten && beaten < RIVALS[r.zoneId].length) {
+              patch.zoneWins = { ...s.zoneWins, [r.zoneId]: beaten + 1 };
+              if (beaten + 1 >= KEEPSAKE_WINS && !s.keepsakes.includes(r.zoneId)) { summary.keepsake = r.zoneId; patch.keepsakes = [...s.keepsakes, r.zoneId]; }
             }
           }
-          const levelAfter = topLevel({ companions });
-          summary.unlocked = ZONES.find((z) => z.unlockLevel > levelBefore && z.unlockLevel <= levelAfter)?.id ?? null;
-          set({ companions, inventory, coins: Math.min(MAX_COINS, s.coins + summary.coins), gems: Math.min(MAX_COINS, s.gems + summary.gems), ...counters, ...patch });
+          summary.unlocked = opened(levelBefore, companions);
+          set({ companions, coins: Math.min(MAX_COINS, s.coins + summary.coins), ...patch });
           return summary;
         },
 
@@ -449,6 +472,7 @@ export const useGame = create<GameState>()(
           return a.reward;
         },
 
+        setDrawer: (drawerShut) => set({ drawerShut }),
         toggleMute: () => set({ muted: !get().muted }),
         exportSave: () => JSON.stringify({ snuglings: SAVE_VERSION, data: dataOf(get()) }),
         importSave: (text) => {

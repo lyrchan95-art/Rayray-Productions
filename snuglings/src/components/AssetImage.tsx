@@ -21,7 +21,7 @@ export function AssetImage({ kind, id, alt = '', className = '', style, shiny = 
 }
 
 /** Line icons take the colour of the text around them. Picture icons are drawn as they are. */
-const LINE: readonly UiIconId[] = ['home', 'map', 'party', 'collection', 'shop', 'close', 'back', 'plus', 'check', 'gear', 'sound-on', 'sound-off', 'evolution-arrow'];
+const LINE: readonly UiIconId[] = ['home', 'map', 'party', 'collection', 'shop', 'close', 'back', 'plus', 'check', 'gear', 'sound-on', 'sound-off', 'evolution-arrow', 'drill', 'bout', 'guard', 'dash', 'still'];
 export function Icon({ id, className = '', alt = '' }: { id: UiIconId; className?: string; alt?: string }) {
   const cls = `shrink-0 ${/(^|\s)size-/.test(className) ? '' : 'size-6'} ${className}`;
   const url = assetUrl('ui', id);

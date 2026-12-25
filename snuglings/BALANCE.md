@@ -6,32 +6,31 @@ Every number that shapes the game, and why it has that value. Formulas live in `
 
 ```mermaid
 flowchart LR
-  Care["Care at home<br/>feed, play, brush"] -->|"cozy: +10% attack<br/>up to +25% XP"| Explore
-  Explore["Explore a zone<br/>8 energy"] -->|"86%"| Battle["Meet a wild companion"]
-  Explore -->|"14%"| Find["Find an item"]
-  Battle -->|"win"| Coins["Coins, XP, maybe an orb"]
-  Battle -->|"befriend"| Friend["New companion, XP, coins"]
-  Battle -->|"lose"| Nap["30% XP, free rest"]
-  Coins --> Grow["Level up, learn moves, evolve"]
-  Friend --> Grow
-  Grow -->|"opens zones"| Explore
-  Coins --> Shop["Food, orbs, toys, room keepsakes"]
+  Care["Home<br/>feed, play, brush, rest"] -->|"cozy: +10% attack<br/>and a head start on trust"| Explore
+  Explore["Explore<br/>meet, earn trust, invite"] -->|"new companion"| Party["Your party"]
+  Party --> Train["Train<br/>three drills"]
+  Train -->|"stats, for good"| Fight["Fight<br/>five rivals per age"]
+  Party --> Fight
+  Fight -->|"coins, XP"| Grow["Level up, learn moves, evolve"]
+  Fight -->|"fifth rival"| Hour["A lost hour"]
+  Grow -->|"opens ages"| Explore
+  Fight -->|"coins"| Shop["Food, orbs, toys"]
   Shop --> Care
-  Nap --> Care
 ```
 
-Care feeds battle, battle pays for care, and levels open the next patch of the map. Nothing in the loop can be failed permanently.
+Each place does one thing. Exploring never costs health, and the ring is never a surprise. Nothing in the loop can be failed permanently.
 
 ## Data model
 
 | Table | Fields | Where |
 |---|---|---|
 | Species | id, types, base stats, catchRate, rarity, learnset, evolvesTo, habitat | `data/companions.ts` |
-| Companion (owned) | uid, speciesId, nickname, level, xp, hp, hunger, happiness, energy, shiny, moves, metZone | save |
+| Companion (owned) | uid, speciesId, nickname, level, xp, hp, hunger, happiness, energy, shiny, moves, training, metZone | save |
 | Move | type, power, accuracy, cooldown, effect | `data/moves.ts` |
 | Zone | era, level band, unlockLevel, wild (species and weight), keepsake | `data/zones.ts` |
 | Room keepsake | era, coin price, zone that must be open, position in the room | `data/decor.ts` |
 | Item | type, permanent, coin and gem price, effect | `data/items.ts` |
+| Rival | name, title, line, team of species and level | `data/rivals.ts` |
 | Player | coins, gems, party (4 max), den, inventory, book, zoneWins, keepsakes, counters, decor, gift, quests, achievements | save |
 
 ## XP and levels (`xpCurve.ts`)
@@ -39,11 +38,12 @@ Care feeds battle, battle pays for care, and levels open the next patch of the m
 | Formula | Why |
 |---|---|
 | To next level: `12 + 6L + 1.1L²` | Quadratic, so levels slow down gently. 1.4 to 4.5 battles per level through Lv 20, inside the "5 or fewer early" rule. |
-| Win or catch: `8 + 6 × wild level` | Catching pays the same XP as winning, so befriending is never the slow choice. |
+| Bout won: `8 + 6 × level` for each companion beaten | The ring is where levels come from. |
+| Meeting: 60% of that for a new companion, 20% if it leaves | A meeting risks nothing, so it pays less. |
 | Sidelines: 50% | The party keeps up without rotating everyone by hand. |
 | Loss: 30% | Losing still moves the bar. |
 | Care bonus: +15% happy, +10% fed (at 70 or more) | Care is an advantage, never a tax. Neglect stays at 1x. |
-| Training: `(3 + 1.3L) × (0.4 to 1.2)` for 15 energy | Always under half a battle, even when perfect. The first playtest found the older, larger reward beat battling. |
+| Drill: `(3 + 1.3L) × (0.4 to 1.2)` for 15 energy | A little XP. The real reward is the stat, see Training. |
 | Cap: Lv 40 | Two evolutions and every zone fit below it. |
 
 First evolution is at Lv 8, which is 12 on-level wins from the Lv 3 start.
@@ -64,30 +64,57 @@ First evolution is at Lv 8, which is 12 on-level wins from the Lv 3 start.
 | Same-type bonus | ×1.15 | Rewards using your own type a little. |
 | Strong / weak | ×1.2 / ×0.85, cap ×1.3 | At ×1.5 one starter won only 16% in the first zone. Type should tilt a battle, not decide it. |
 | Rhythm (your side only) | +20% per different move in a row, up to +60%. A repeat resets it | Gives a reason to choose. Damage scale went from 1.3 to 1.05 so fights last long enough to build it. |
-| Nuzzle Bump | 38 power, heals 25% of the damage | The steady choice beside harder-hitting typed moves. |
-| Lucky bonk | 10%, ×1.5 | One surprise every couple of battles. |
+| Low Shoulder | 38 power, heals 25% of the damage | The steady choice beside harder-hitting typed moves. |
+| Clean hit | 10%, ×1.5 | One surprise every couple of battles. |
 | Roll | 0.7 to 1.3 | Keeps repeat fights from playing out the same way. |
 | Cozy | ×1.1 attack | A visible reason to feed and play first. |
 | Attack and defense steps | 20% each, 3 at most | One boost is worth a turn, five are not. |
-| Wild companions | ×1.16 attack, no Rhythm, pick the best move half the time | Balances your Rhythm. They feel alive, not optimal. |
+| Rival companions | ×1.16 attack, no Rhythm, pick the best move half the time | Balances your Rhythm. They feel alive, not optimal. |
 | From turn 12 | +15% damage per turn | Ends stalemates between two healers. |
 
 Speed decides who goes first. A win restores 25% health to everyone awake.
 
-## Catching (`catchRate.ts`)
+## Training (`training.ts`)
 
-`species rate × (1 + 1.5 × health missing) × orb × level edge × drowsy ×1.25 + 8% per failed throw`, held between 8% and 97%.
+| Rule | Value | Why |
+|---|---|---|
+| Drills | Strike raises attack, Guard raises defense, Footwork raises speed | One drill, one stat, so the choice is clear. |
+| Reward | 1 point, or 2 for a score of 75% or more | Doing it badly still counts. |
+| One point | +2% of that stat, for good | Small enough to stack, large enough to see. |
+| Most in one stat | 10 points, +20% | About the size of one attack step. |
+| Most in all | 20 points | Nobody is best at everything, so companions get a style. |
+| Room | 1 point per level | Drills cannot replace levels, and each level gives something new to train. |
+| Changing your mind | Free reset on the profile | A style is a choice, not a trap. |
 
-- The first throw of a new game always works, so everybody has a friend within two minutes.
-- The +8% per miss is a pity timer. Bad luck shortens itself.
-- Wobbles are shown after the result is known. Three wobbles on a miss means it was close.
-- The panel says "Shy", "Maybe", "Good chance" or "Nearly certain" instead of a percentage.
+Full drills add 1 to 38 points of win rate against rivals of the same level, most where the bout was hardest. The table is below.
+
+## Meeting (`meeting.ts`, `catchRate.ts`)
+
+A wild companion shows a mood in words. The right answer gives 30 trust, a wrong one gives none, and either uses one of 5 patience (8 for a sparkling one).
+
+| Mood | Answer |
+|---|---|
+| Hungry | Offer food. Uses one. This mood never comes up with an empty bag |
+| Curious | Play |
+| Wary | Keep still |
+
+Trust starts at 8, or 20 when your lead is cozy.
+
+Invite chance: `species rate × (0.6 + 1.8 × trust) × orb × level edge + 8% per failed invite`, held between 8% and 97%.
+
+- The first invite of a new game always works.
+- A failed invite costs two patience. When patience is gone you get one last ask, then it wanders off.
+- The orb says "Not yet", "Maybe", "Good chance" or "Nearly certain" instead of a percentage.
+
+## Rivals (`data/rivals.ts`)
+
+Five named keepers per age, in order, climbing through the age's level band. The fifth brings two companions and holds the lost hour. Rematches and open bouts pay the same but do not move you up. A single rival should be fair for a lead of its level on its own. The fifth is meant to need a party.
 
 ## Care (`care.ts`)
 
 | Need | Per hour away | Why |
 |---|---|---|
-| Tummy | −7 | Low enough to skip a day. |
+| Hunger | −7 | Low enough to skip a day. |
 | Happiness | −5 | |
 | Energy | +25 | Time away is a rest. |
 | Health | all of it | An hour away heals fully. A napper sleeps the whole hour, so nobody wakes at 1 health. |
@@ -96,76 +123,115 @@ Time away counts for 8 hours at most, and needs stop at 20. A month away looks t
 
 ## Economy (`rewards.ts`, `data/items.ts`)
 
-- Win: `12 + 3 × level` coins. Catch: `8 + 2 × level`, plus 25 coins and 1 gem for a new kind.
+- Bout won: `12 + 3 × level` coins for each companion beaten. New companion: `8 + 2 × level`, plus 25 coins and 1 gem for a new kind.
 - 40% of wins drop a Cozy Orb, which costs 15 coins. One win pays for at least one orb either way.
 - Gems come only from new kinds, goals and presents. No real money exists in the game.
 - Permanent toys (160 and 380 coins) and five room keepsakes (150, 350, 600, 900, 1,400) are the coin goals. One opens with each zone. They give no bonus on purpose.
 
 ## Exploring (`encounter.ts`)
 
-- First trips: the first wild friend never resists your starter's moves. For the first five trips nobody is strong against your starter, and new faces come before repeats.
-- 14% of trips are a find instead of a battle, never in the first two trips.
-- Sparkling companions: 1 in 48. Often enough to see one in the first few days. They get their own entrance, and hang on at 1 health once so they cannot be tuckered out by accident.
+- New faces come before repeats for the first five trips.
+- 14% of trips are a find instead of a meeting, never in the first two trips.
+- Sparkling companions: 1 in 48. Often enough to see one in the first few days. They get their own entrance and 8 patience instead of 5.
 - Starling is the rarest encounter. Its chance climbs with each trip that misses it, up to 15%.
 - Today's breeze makes one uncommon species 2.5x more likely, a small reason to visit a different zone each day.
 - Wild levels are 0 to 2 below your lead, held inside the zone's band.
 
 ## Simulation results
 
-The simulated player picks the strongest move, Rhythm included, 70% of the time and any move otherwise. Results use 1,000 battles per cell. At 100 per cell the margin of error is about ±5 points on a zone average, enough to flag a zone that is fine, so 1,000 is the default. Run `npm run sim 100` for the quick version.
+The simulated player picks the strongest move, Rhythm included, 70% of the time and any move otherwise. In meetings it reads the mood right 80% of the time and invites once trust passes 60. Results use 1,000 battles per cell. At 100 per cell the margin of error is about ±5 points on a zone average, enough to flag a zone that is fine, so 1,000 is the default. Run `npm run sim 100` for the quick version.
 
-On-level solo battles, no items, neutral care, 1000 per cell. Zone average must be 55-75%; no single lead may fall below 40%.
+On-level open bouts, no items, neutral care, 1000 per cell. Zone average must be 55-75%; no single lead may fall below 40%.
 
-| Zone | Lead | Win % | Avg turns | Longest | Catch % per encounter | Throws per catch | Flag |
+| Zone | Lead | Win % | Avg turns | Longest | Friends per 100 meetings | Orbs per friend | Flag |
 |---|---|---|---|---|---|---|---|
-| Sunpetal Meadow | Emberkit line | 78 | 4.7 | 7 | 95 | 1.2 | |
-| Sunpetal Meadow | Sproutle line | 73 | 5.8 | 9 | 96 | 1.2 | |
-| Sunpetal Meadow | Bubblit line | 50 | 5.2 | 8 | 95 | 1.2 | |
-| Sunpetal Meadow | Local friends | 54 | 5.3 | 7 | 86 | 1.2 | |
-| **Sunpetal Meadow** | **average** | **63** | **5.2** | | **93** | | ok |
-| Ember Ridge | Emberkit line | 81 | 4.2 | 8 | 83 | 1.2 | |
-| Ember Ridge | Sproutle line | 70 | 5.2 | 10 | 85 | 1.2 | |
-| Ember Ridge | Bubblit line | 94 | 4.4 | 10 | 95 | 1.2 | |
-| Ember Ridge | Local friends | 52 | 4.6 | 9 | 76 | 1.2 | |
-| **Ember Ridge** | **average** | **74** | **4.6** | | **85** | | ok |
-| Whisper Woods | Emberkit line | 88 | 5.0 | 14 | 76 | 1.3 | |
-| Whisper Woods | Sproutle line | 79 | 7.2 | 18 | 84 | 1.3 | |
-| Whisper Woods | Bubblit line | 53 | 6.1 | 14 | 69 | 1.3 | |
-| Whisper Woods | Local friends | 74 | 7.2 | 21 | 77 | 1.4 | |
-| **Whisper Woods** | **average** | **74** | **6.4** | | **76** | | ok |
-| Dewdrop Shores | Emberkit line | 60 | 4.1 | 8 | 62 | 1.2 | |
-| Dewdrop Shores | Sproutle line | 94 | 4.0 | 10 | 90 | 1.2 | |
-| Dewdrop Shores | Bubblit line | 78 | 3.8 | 8 | 86 | 1.2 | |
-| Dewdrop Shores | Local friends | 64 | 4.3 | 14 | 75 | 1.2 | |
-| **Dewdrop Shores** | **average** | **74** | **4.1** | | **78** | | ok |
-| Starlight Peaks | Emberkit line | 77 | 3.2 | 5 | 72 | 1.3 | |
-| Starlight Peaks | Sproutle line | 54 | 3.7 | 7 | 79 | 1.3 | |
-| Starlight Peaks | Bubblit line | 70 | 3.2 | 5 | 79 | 1.3 | |
-| Starlight Peaks | Local friends | 46 | 3.3 | 6 | 64 | 1.4 | |
-| **Starlight Peaks** | **average** | **62** | **3.4** | | **73** | | ok |
+| Sunpetal Meadow | Emberkit line | 79 | 4.7 | 7 | 98 | 1.2 | |
+| Sunpetal Meadow | Sproutle line | 76 | 5.7 | 9 | 98 | 1.2 | |
+| Sunpetal Meadow | Bubblit line | 50 | 5.2 | 9 | 99 | 1.2 | |
+| Sunpetal Meadow | Local friends | 54 | 5.3 | 8 | 98 | 1.2 | |
+| **Sunpetal Meadow** | **average** | **65** | **5.2** | | **98** | | ok |
+| Ember Ridge | Emberkit line | 82 | 4.2 | 8 | 99 | 1.2 | |
+| Ember Ridge | Sproutle line | 68 | 5.2 | 9 | 99 | 1.2 | |
+| Ember Ridge | Bubblit line | 94 | 4.4 | 9 | 99 | 1.2 | |
+| Ember Ridge | Local friends | 51 | 4.7 | 10 | 99 | 1.2 | |
+| **Ember Ridge** | **average** | **73** | **4.6** | | **99** | | ok |
+| Whisper Woods | Emberkit line | 89 | 4.8 | 12 | 97 | 1.4 | |
+| Whisper Woods | Sproutle line | 79 | 7.2 | 19 | 96 | 1.4 | |
+| Whisper Woods | Bubblit line | 50 | 6.1 | 14 | 96 | 1.4 | |
+| Whisper Woods | Local friends | 75 | 7.3 | 19 | 96 | 1.4 | |
+| **Whisper Woods** | **average** | **73** | **6.4** | | **96** | | ok |
+| Dewdrop Shores | Emberkit line | 61 | 4.2 | 10 | 98 | 1.3 | |
+| Dewdrop Shores | Sproutle line | 93 | 4.0 | 9 | 98 | 1.3 | |
+| Dewdrop Shores | Bubblit line | 78 | 3.7 | 6 | 97 | 1.3 | |
+| Dewdrop Shores | Local friends | 61 | 4.2 | 13 | 98 | 1.3 | |
+| **Dewdrop Shores** | **average** | **73** | **4.0** | | **98** | | ok |
+| Starlight Peaks | Emberkit line | 81 | 3.2 | 6 | 96 | 1.5 | |
+| Starlight Peaks | Sproutle line | 53 | 3.7 | 7 | 96 | 1.4 | |
+| Starlight Peaks | Bubblit line | 68 | 3.2 | 5 | 96 | 1.5 | |
+| Starlight Peaks | Local friends | 44 | 3.3 | 5 | 97 | 1.4 | |
+| **Starlight Peaks** | **average** | **62** | **3.4** | | **96** | | ok |
 
-Catch chance over 1000 throws (common = Petalit, rare = Shadowmoth)
+Invitation chance over 1000 throws
 
-| Species | Orb | HP left | Formula | Measured |
+| Species | Orb | Trust | Formula | Measured |
 |---|---|---|---|---|
-| Petalit | Cozy Orb | 100% | 50.0% | 50.1% |
-| Petalit | Cozy Orb | 25% | 97.0% | 96.9% |
-| Petalit | Plush Orb | 100% | 75.0% | 76.0% |
-| Petalit | Plush Orb | 25% | 97.0% | 96.9% |
-| Petalit | Starlit Orb | 100% | 97.0% | 96.9% |
-| Petalit | Starlit Orb | 25% | 97.0% | 96.9% |
-| Shadowmoth | Cozy Orb | 100% | 24.0% | 22.5% |
-| Shadowmoth | Cozy Orb | 25% | 51.0% | 51.3% |
-| Shadowmoth | Plush Orb | 100% | 36.0% | 33.7% |
-| Shadowmoth | Plush Orb | 25% | 76.5% | 77.3% |
-| Shadowmoth | Starlit Orb | 100% | 57.6% | 58.1% |
-| Shadowmoth | Starlit Orb | 25% | 97.0% | 96.9% |
-| Starling | Cozy Orb | 100% | 22.0% | 20.5% |
-| Starling | Cozy Orb | 25% | 46.8% | 47.1% |
-| Starling | Plush Orb | 100% | 33.0% | 30.9% |
-| Starling | Plush Orb | 25% | 70.1% | 70.8% |
-| Starling | Starlit Orb | 100% | 52.8% | 53.5% |
-| Starling | Starlit Orb | 25% | 97.0% | 96.9% |
+| Petalit | Cozy Orb | 8 | 37.2% | 34.9% |
+| Petalit | Cozy Orb | 68 | 91.2% | 92.2% |
+| Petalit | Cozy Orb | 98 | 97.0% | 96.9% |
+| Petalit | Plush Orb | 8 | 55.8% | 56.6% |
+| Petalit | Plush Orb | 68 | 97.0% | 96.9% |
+| Petalit | Plush Orb | 98 | 97.0% | 96.9% |
+| Petalit | Starlit Orb | 8 | 89.3% | 90.4% |
+| Petalit | Starlit Orb | 68 | 97.0% | 96.9% |
+| Petalit | Starlit Orb | 98 | 97.0% | 96.9% |
+| Shadowmoth | Cozy Orb | 8 | 17.9% | 18.2% |
+| Shadowmoth | Cozy Orb | 68 | 43.8% | 42.9% |
+| Shadowmoth | Cozy Orb | 98 | 56.7% | 57.4% |
+| Shadowmoth | Plush Orb | 8 | 26.8% | 25.7% |
+| Shadowmoth | Plush Orb | 68 | 65.7% | 64.9% |
+| Shadowmoth | Plush Orb | 98 | 85.1% | 86.3% |
+| Shadowmoth | Starlit Orb | 8 | 42.9% | 41.9% |
+| Shadowmoth | Starlit Orb | 68 | 97.0% | 96.9% |
+| Shadowmoth | Starlit Orb | 98 | 97.0% | 96.9% |
+| Starling | Cozy Orb | 8 | 16.4% | 17.1% |
+| Starling | Cozy Orb | 68 | 40.1% | 38.6% |
+| Starling | Cozy Orb | 98 | 52.0% | 52.7% |
+| Starling | Plush Orb | 8 | 24.6% | 23.4% |
+| Starling | Plush Orb | 68 | 60.2% | 60.3% |
+| Starling | Plush Orb | 98 | 78.0% | 78.9% |
+| Starling | Starlit Orb | 8 | 39.3% | 37.5% |
+| Starling | Starlit Orb | 68 | 96.3% | 96.5% |
+| Starling | Starlit Orb | 98 | 97.0% | 96.9% |
+
+Rivals: win % for the average starter. "Alone" is the lead at the top level of the rival team. "Trained" adds a full set of drills for that level. "Party" adds two local friends one level lower.
+
+| Age | Rival | Lv | Alone | Trained | Party | Flag |
+|---|---|---|---|---|---|---|
+| Sunpetal Meadow | Wren Barley | 2 | 98 | 100 | 100 | ok |
+| Sunpetal Meadow | Osk Tallow | 3 | 69 | 81 | 100 | ok |
+| Sunpetal Meadow | Marrow Finch | 4 | 61 | 74 | 94 | ok |
+| Sunpetal Meadow | Dame Oatley | 5 | 80 | 92 | 100 | ok |
+| Sunpetal Meadow | The Miller | 6 | 5 | 14 | 80 | ok |
+| Ember Ridge | Coll Ashby | 6 | 57 | 68 | 100 | ok |
+| Ember Ridge | Tamsin Clay | 7 | 71 | 90 | 100 | ok |
+| Ember Ridge | Brother Slag | 9 | 95 | 98 | 100 | ok |
+| Ember Ridge | Ina Crucible | 9 | 52 | 72 | 95 | ok |
+| Ember Ridge | The Potter | 10 | 28 | 57 | 86 | ok |
+| Whisper Woods | Lisk | 11 | 92 | 98 | 100 | ok |
+| Whisper Woods | Orrin Vell | 12 | 69 | 87 | 98 | ok |
+| Whisper Woods | Nan Hollow | 13 | 68 | 86 | 97 | ok |
+| Whisper Woods | Quill Dusk | 14 | 47 | 64 | 82 | ok |
+| Whisper Woods | The Lamplighter | 14 | 12 | 33 | 59 | ok |
+| Dewdrop Shores | Jory Kelp | 16 | 58 | 79 | 99 | ok |
+| Dewdrop Shores | Sable Marsh | 17 | 89 | 96 | 100 | ok |
+| Dewdrop Shores | Piers Brine | 18 | 63 | 83 | 99 | ok |
+| Dewdrop Shores | Old Neap | 19 | 80 | 93 | 100 | ok |
+| Dewdrop Shores | The Captain | 20 | 28 | 66 | 91 | ok |
+| Starlight Peaks | Hale Rime | 21 | 93 | 98 | 100 | ok |
+| Starlight Peaks | Edda Cairn | 23 | 71 | 94 | 100 | ok |
+| Starlight Peaks | Vigil | 24 | 43 | 76 | 100 | ok |
+| Starlight Peaks | Sister Glass | 26 | 43 | 65 | 98 | ok |
+| Starlight Peaks | The First Keeper | 28 | 2 | 24 | 92 | ok |
 
 Battles per level (on-level wins, no care bonus)
 
@@ -183,4 +249,4 @@ Battles per level (on-level wins, no care bonus)
 
 Wins from a new game (Lv 3) to first evolution (Lv 8): 12
 
-All zones in range.
+All zones and rivals in range.
