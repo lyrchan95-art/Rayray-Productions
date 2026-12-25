@@ -46,9 +46,9 @@ export function WorldMap({ zoneId }: { zoneId: ZoneId }) {
       <section aria-label={zone.name} className="absolute inset-x-3 bottom-3 z-20 rounded-card bg-white/96 p-3 shadow-lift">
         <div className="flex items-center gap-3">
           <AssetImage kind="zones" id={zone.badgeAssetId} className="size-13 shrink-0 max-[359px]:size-10" style={locked ? { filter: 'grayscale(.8) opacity(.7)' } : undefined} eager />
-          <div className="min-w-0 flex-1"><h2 className="text-lg leading-tight">{zone.name}</h2><p className="text-[13px] font-bold leading-tight text-ink-soft">{zone.era} · Lv {zone.minLevel}-{zone.maxLevel}</p></div>
+          <div className="min-w-0 flex-1"><h2 className="text-lg leading-tight">{zone.name}</h2><p className="text-[13px] font-bold leading-tight text-ink-soft">{zone.era}<span className="max-[359px]:hidden"> · Lv {zone.minLevel}-{zone.maxLevel}</span></p></div>
           {locked ? <Button icon="lock" aria-disabled className="shrink-0 px-3.5" onClick={() => ui.toast(`Reach Lv ${zone.unlockLevel} with any companion. Your best is Lv ${top}.`)}>Opens at Lv {zone.unlockLevel}</Button>
-            : <Button tone="plum" className="min-h-12 shrink-0 px-5 max-[359px]:px-3.5" onClick={() => ui.explore(zone.id)}>Explore<Icon id="evolution-arrow" className="size-5" /></Button>}
+            : <Button tone="plum" className="min-h-12 shrink-0 px-5 max-[359px]:px-3.5" onClick={() => ui.explore(zone.id)}>Explore<Icon id="evolution-arrow" className="size-5 max-[359px]:hidden" /></Button>}
         </div>
         <div className="mt-2.5 flex items-center gap-2 border-t border-ink/8 pt-2.5">
           {zone.wild.map((w) => { const e = s.book[w.species]; const today = breeze.zoneId === zone.id && breeze.speciesId === w.species; return (

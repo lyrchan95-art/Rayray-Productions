@@ -30,6 +30,7 @@ P0 stops play or loses progress. P1 breaks a promise the game makes. P2 is cosme
 |---|---|---|
 | P1 | A PNG dropped beside the new WebP art lost to the WebP | PNG always wins, with a test |
 | P1 | Speech bubble covered the player card in battle when a status showed | They stack, so they cannot meet |
+| P1 | Owning the Street Lantern blocked taps on the clock | The clock sits above room keepsakes |
 | P2 | Greeting ran over the clock face | The clock is shorter |
 | P2 | Zone names and card titles cut off at 320px | Smaller padding and wrapping |
 | P2 | Title text unreadable over the hanging plant | Soft fade behind it |

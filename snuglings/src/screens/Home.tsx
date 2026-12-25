@@ -99,9 +99,9 @@ export function Home({ zoneForExplore }: { zoneForExplore: ZoneId }) {
       <div className="scene-box relative min-h-0 flex-1 overflow-hidden">
         <div className="scene-art home-art">
           <AssetImage kind="home" id={HOME_ART[time]} className="size-full" eager />
-          <button type="button" aria-label="The old clock" onClick={() => ui.open({ kind: 'clock' })} className="absolute bottom-[31%] left-[4%] h-[27%] w-[18%] rounded-card" />
           <div aria-hidden="true" className="pointer-events-none absolute bottom-[50.8%] left-[12.6%] aspect-square w-[7%] -translate-x-1/2 translate-y-1/2">{ZONES.map((z, i) => s.keepsakes.includes(z.id) && <span key={z.id} className="absolute size-1.5 -translate-1/2 rounded-full bg-[#f0a42e] shadow-[0_0_6px_2px_#ffd36e]" style={{ left: `${50 + Math.cos((i * 72 - 90) * Math.PI / 180) * 50}%`, top: `${50 + Math.sin((i * 72 - 90) * Math.PI / 180) * 50}%` }} />)}</div>
           {DECOR.filter((d) => s.decor.includes(d.id)).map((d) => <button key={d.id} type="button" aria-label={d.name} onClick={() => { sound('tap'); ui.toast(d.line); }} className="absolute aspect-square -translate-x-1/2 transition-transform active:scale-95" style={{ left: `${d.spot.x}%`, bottom: `${d.spot.floor}%`, width: `${d.spot.width}%` }}><AssetImage kind="home" id={d.id} className="size-full" style={lamp ? { filter: time === 'night' ? 'brightness(.72) saturate(.9) hue-rotate(8deg)' : 'brightness(.94) sepia(.12)' } : undefined} eager /></button>)}
+          <button type="button" aria-label="The old clock" onClick={() => ui.open({ kind: 'clock' })} className="absolute bottom-[31%] left-[4%] h-[27%] w-[18%] rounded-card" />
           <div className="absolute bottom-[14%] left-1/2 w-[54%] -translate-x-1/2 short:w-[44%]" style={time === 'night' ? { filter: 'brightness(.88)' } : undefined}>
             <motion.button type="button" key={act?.n ?? 0} aria-label={`Pet ${lead.nickname}`} className="block w-full rounded-full" animate={act ? POSES[act.pose] : { y: 0 }} transition={{ duration: act?.pose === 'doze' ? 1.6 : 0.75 }}
               onClick={() => { n.current += 1; setAct({ n: n.current, effect: 'heartBurst', pose: 'munch', prop: null }); feel('happy', 1100); sound('tap'); }}>
@@ -115,7 +115,7 @@ export function Home({ zoneForExplore }: { zoneForExplore: ZoneId }) {
         </div>
         <div className={`pointer-events-none absolute inset-x-0 top-0 h-36 short:h-20 ${lamp ? 'bg-[linear-gradient(rgb(45_24_66/0.55),transparent)]' : 'bg-[linear-gradient(rgb(255_243_234/0.85),transparent)]'}`} />
         <div className="absolute inset-x-4 top-3"><TopBar light={lamp === 1} />
-          <div className={`mt-2.5 flex items-start justify-between gap-3 short:hidden ${lamp ? 'text-white [text-shadow:0_1px_8px_rgb(35_20_50/0.55)]' : ''}`}><div className="min-w-0"><h1 className="text-[26px]">{greeting(hour)}</h1><p className={`truncate text-[15px] font-semibold ${lamp ? '' : 'text-ink-soft'}`}>{lead.nickname} {MOODS[mood].line}</p></div></div>
+          <div className={`mt-1.5 flex items-start justify-between gap-3 short:hidden ${lamp ? 'text-white [text-shadow:0_1px_8px_rgb(35_20_50/0.55)]' : ''}`}><div className="min-w-0"><h1 className="text-2xl leading-tight">{greeting(hour)}</h1><p className={`truncate text-[15px] font-semibold leading-tight ${lamp ? '' : '[text-shadow:0_0_6px_#fff3ea,0_0_3px_#fff3ea,0_0_10px_#fff3ea]'}`}>{lead.nickname} {MOODS[mood].line}</p></div></div>
         </div>
         <div className="absolute right-3 top-17 flex flex-col gap-2.5 short:top-16 short:flex-row">
           <IconButton icon="gear" label="Settings" onClick={() => ui.open({ kind: 'settings' })} />
