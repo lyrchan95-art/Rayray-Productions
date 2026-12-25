@@ -24,13 +24,23 @@ P0 stops play or loses progress. P1 breaks a promise the game makes. P2 is cosme
 | 4.2 re-score | P2 | Evolution rays crossed the title | Evolve, watch the glow | Text above, rays fade out |
 | 4.2 re-score | P2 | Map showed an unmet species in full colour | Today's breeze on a species you have not met | Silhouette until met |
 
+## Premium redesign pass
+
+| Severity | Found | Fixed |
+|---|---|---|
+| P1 | A PNG dropped beside the new WebP art lost to the WebP | PNG always wins, with a test |
+| P1 | Speech bubble covered the player card in battle when a status showed | They stack, so they cannot meet |
+| P2 | Greeting ran over the clock face | The clock is shorter |
+| P2 | Zone names and card titles cut off at 320px | Smaller padding and wrapping |
+| P2 | Title text unreadable over the hanging plant | Soft fade behind it |
+
 ## Checks on the final build
 
 | Check | Result |
 |---|---|
-| Unit tests | 52 of 52 pass |
+| Unit tests | 53 of 53 pass |
 | Types | Strict, no errors, no `any` |
-| Art gate | 180 ids, all with art. Verified earlier that removing one file stops the build |
+| Art gate | 181 rendered and drawn files, every id has art. Verified earlier that removing one file stops the build |
 | Balance, 1,000 battles per cell | All five zones 62-74%, no lead below 40%. Same verdict at 4,000. Full tables in `BALANCE.md` |
 | Catch odds, 1,000 throws per row | Within 2.5 points of the formula |
 | Sparkling odds, 34,000 encounters | 1 in 46, target 1 in 48 |
