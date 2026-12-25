@@ -35,20 +35,34 @@ P0 stops play or loses progress. P1 breaks a promise the game makes. P2 is cosme
 | P2 | Zone names and card titles cut off at 320px | Smaller padding and wrapping |
 | P2 | Title text unreadable over the hanging plant | Soft fade behind it |
 
+## Meeting, training and fighting pass
+
+| Severity | Found | Fixed |
+|---|---|---|
+| P1 | Exploring mixed befriending with fighting, so neither made sense (reported by a player) | Two separate places with their own look |
+| P1 | Training had no reason to exist (reported by a player) | Drills raise stats for good |
+| P1 | The drawer hid the companion (reported by a player) | It folds away and stays folded |
+| P1 | Home said a rival was waiting, beside a button that said Explore | The button does what the line says |
+| P1 | Every wild companion joined, however badly it was read | A wrong answer earns nothing, and a refused invite costs two patience |
+| P2 | A scripted player lost only 2% of bouts | Later rivals bring two or three companions |
+| P2 | A party portrait sat under the name plate at 320px with the drawer folded | Portraits move up |
+| P2 | Studio light left a square on the mushroom cap; the lion's bell floated in side view | Softer gloss, bell moved in |
+| P2 | From behind, Tidequeen was bald and Emberbee had no stripes | Hair and stripes go all the way round |
+
 ## Checks on the final build
 
 | Check | Result |
 |---|---|
-| Unit tests | 53 of 53 pass |
+| Unit tests | 61 of 61 pass |
 | Types | Strict, no errors, no `any` |
-| Art gate | 181 rendered and drawn files, every id has art. Verified earlier that removing one file stops the build |
-| Balance, 1,000 battles per cell | All five zones 62-74%, no lead below 40%. Same verdict at 4,000. Full tables in `BALANCE.md` |
-| Catch odds, 1,000 throws per row | Within 2.5 points of the formula |
-| Sparkling odds, 34,000 encounters | 1 in 46, target 1 in 48 |
-| Edge cases | 27 of 27: all napping, no energy, no orbs, no coins, empty pantry, full party, loss, forced swap, reload mid-battle, 30 days away, damaged saves, storage blocked, missing art, reset, mute, night |
-| Scripted flows | 5 of 5, no console errors. First catch at 18 seconds with no reading |
-| Random tapping | 3 runs of 500 taps, no errors, no impossible states |
-| Full playthrough by script | Lv 40, all 5 lost hours, 22 of 24 species, 297 battles, no errors. Lv 8 after 16 battles, Lv 16 after 43 |
+| Art gate | Every id has art, including a turn for all 24 companions |
+| Balance, 1,000 bouts per cell | All five ages 62-73%, no lead below 40%, all 25 rivals beatable by a party. Full tables in `BALANCE.md` |
+| Invite odds, 1,000 throws per row | Within 3 points of the formula |
+| Whole games by script | 9 of 9 reach all five lost hours |
+| Edge cases | 38 of 38: everyone down, tired drills, empty bag, patience running out, full party, loss, forced swap, three-companion rival, leaving and reloading mid-bout, rename, style reset, 30 days away, damaged saves, storage blocked, missing art, reset, mute, night |
+| New game by script | Meet, invite, bout, all three drills, fold the drawer, turn the profile by drag and by key. No console errors |
+| Random tapping | 3 runs of 330 taps, no errors, no impossible states |
+| Turning view | All 24 looked at from four sides |
 | Single-file build | Runs in a sandboxed frame with a strict content policy, fonts load |
 
 Some single matchups sit outside 55-75% on purpose, such as the water starter in the kiln zone at 96%. See decision 2.

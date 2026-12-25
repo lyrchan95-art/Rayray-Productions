@@ -38,7 +38,9 @@ for make in creatures.ALL:
         if steps:
             studio(yaw=0.001, res=384, samples=18); bpy.context.scene.render.use_persistent_data = True; turn = bpy.data.objects['turn']
             for i in range(steps):
-                turn.rotation_euler[2] = math.radians(yaw + i * 360 / steps); shoot(out / f'{name}_{i:02d}.png')
+                frame = out / f'{name}_{i:02d}.png'
+                if not frame.exists():  # so a stopped run can carry on
+                    turn.rotation_euler[2] = math.radians(yaw + i * 360 / steps); shoot(frame)
         else:
             studio(yaw=yaw, res=360 if draft else 576, samples=16 if draft else 48); turn = bpy.data.objects['turn']; shoot(out / f'{name}.png')
             box = sheet_box([o for o in made if o.type == 'MESH' or o.type == 'CURVE'], 26)

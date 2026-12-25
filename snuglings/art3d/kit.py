@@ -81,7 +81,7 @@ def smin(a, b, k):
 
 
 def spot(x, y, rx, ry, col, d=None, soft=0.35, front=True, tilt=0, a=1.0):
-    """paint: a soft-edged patch seen from the front (or the back)"""
+    """paint: a soft-edged patch seen from the front, the back, or with front=None all the way round"""
     return (x, y, rx, ry, rgb(col), soft, front, tilt, a)
 
 
@@ -117,7 +117,8 @@ class Blob:
             t = math.radians(tilt); dx, dy = sx - x, sy - y
             u = (dx * math.cos(t) + dy * math.sin(t)) / rx; v = (-dx * math.sin(t) + dy * math.cos(t)) / ry
             m = (1 - smooth(1 - soft, 1 + soft, np.sqrt(u * u + v * v))) * a
-            m = m * smooth(-0.1, 0.25, -n[:, 1] if front else n[:, 1])
+            if front is not None:
+                m = m * smooth(-0.1, 0.25, -n[:, 1] if front else n[:, 1])
             c = c * (1 - m[:, None]) + col * m[:, None]
         return c, w
 

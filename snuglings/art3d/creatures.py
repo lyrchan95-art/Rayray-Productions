@@ -196,6 +196,7 @@ def tidequeen():
             pts = curve([(256 + s * 92, 166 + k * 8, 10 - k * 14), (256 + s * (146 + k * 8), 246, 8 - k * 14), (256 + s * (128 + k * 12), 330, 6 - k * 14), (256 + s * (166 + k * 8), 404 - k * 14, -k * 14)]); add_blob(Blob([tube(pts, np.interp(np.linspace(0, 1, len(pts)), [0, .3, .8, 1], [20, 25, 16, 3]), ['#6fb4ee', '#5a9fe0', '#8fcbf7'][k])]), mat_skin(**WET))
     fin(352, 414, -60, 62, '#4f97dd', '#b5e4ff', length=120, w=28, spread=32)
     b = Blob([ell(256, 220, 34, 110, 88, 88, P, k=30), ell(256, 340, 4, 46, 66, 44, V, k=24), ell(196, 352, 30, 15, 40, 18, P, tilt=26), ell(316, 352, 30, 15, 40, 18, P, tilt=-26)], [spot(256, 262, 74, 34, '#fff0f6', soft=0.8, a=0.6), *cheeks(256, 256, 84, '#ff6f9f', 0.5, 21)]); add_blob(b, mat_skin(**WET))
+    add_blob(Blob([ell(256, 212, 0, 112, 92, 82, '#6fb4ee', k=30), ell(256, 300, -40, 66, 84, 34, '#5a9fe0', k=30)]), mat_skin(**WET))  # hair, seen from behind
     v, f, c = [], [], []; n = 72
     for i in range(15):
         t = i / 14
@@ -248,7 +249,7 @@ def emberbee():
         for k, (l, w, t) in enumerate(((128, 40, 44), (88, 28, 74))):
             o = leaf(256 + s * 30, 190, -40 - k * 8, l, w, s * t, '#dff3ff', bend=0.1, vein=True); o.data.materials[0] = mat_flat('#cfeaff', rough=0.2, coat=1, sss=0.3)
     b = Blob([ell(256, 282, 10, 130, 112, 118, Y, k=30), ell(256, 306, 122, 34, 20, 16, Y, k=26, fur=0.5), ell(214, 402, 50, 17, 24, 17, B, k=10, fur=0.5), ell(298, 402, 50, 17, 24, 17, B, k=10, fur=0.5), ell(134, 300, 40, 16, 30, 16, B, tilt=36, k=10, fur=0.5), ell(378, 300, 40, 16, 30, 16, B, tilt=-36, k=10, fur=0.5)],
-             [spot(256, 352, 150, 15, B, soft=0.25), spot(256, 196, 150, 13, B, soft=0.25), spot(256, 304, 66, 30, '#fff0c8', soft=0.6), *cheeks(256, 300, 86, '#ff7a45', 0.6)])
+             [spot(256, 352, 260, 15, B, soft=0.25, front=None), spot(256, 196, 260, 13, B, soft=0.25, front=None), spot(256, 304, 66, 30, '#fff0c8', soft=0.6), *cheeks(256, 300, 86, '#ff7a45', 0.6)])
     furry(b, (256, 262, 56, 1.12), length=0.085, count=100000, c=(256, 270), clump=0.25)
     for s in (-1, 1):
         wire([W(*q) for q in curve([(256 + s * 30, 182, 50), (256 + s * 40, 140, 54), (256 + s * 66, 118, 60)])], 4 / S, mat_flat(B), taper=False); ball(W(256 + s * 66, 114, 60), 11 / S, mat_flat('#ffa33a', emit=1.2))
