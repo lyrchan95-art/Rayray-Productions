@@ -8,6 +8,7 @@
     "art": "node scripts/gen-art.mjs",
     "check:assets": "tsx scripts/check-assets.ts",
     "sim": "tsx scripts/simulate.ts",
+    "playthrough": "tsx scripts/playthrough.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "build": "npm run check:assets && tsc --noEmit && vite build",

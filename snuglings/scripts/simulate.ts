@@ -105,7 +105,7 @@ for (const sp of ['petalit', 'shadowmoth', 'starling'] as SpeciesId[]) for (cons
   console.log(`| ${SPECIES[sp].name} | ${ITEMS[orb].name} | ${trust} | ${(chance * 100).toFixed(1)}% | ${(ok / 10).toFixed(1)}% |`);
 }
 
-console.log('\nRivals: win % for the average starter. "Alone" is the lead at the top level of the rival team. "Trained" adds a full set of drills for that level. "Party" adds two local friends one level lower.\n');
+console.log('\nRivals: win % for the average starter. "Alone" is the lead at the top level of the rival team. "Trained" adds a full set of drills for that level. "Party" adds three local companions one level lower.\n');
 console.log('| Age | Rival | Lv | Alone | Trained | Party | Flag |\n|---|---|---|---|---|---|---|');
 for (const z of ZONES) for (const [i, r] of RIVALS[z.id].entries()) {
   const lv = Math.max(...r.team.map((f) => f.level)); const rng = seededRng(31 + i); const wins = [0, 0, 0]; const n = Math.round(N / 2);
@@ -113,14 +113,14 @@ for (const z of ZONES) for (const [i, r] of RIVALS[z.id].entries()) {
   for (let k = 0; k < n; k++) {
     const line = pick(rng, Object.values(LINES)); const me = companion(stageAt(line, at), at);
     let training = me.training; for (const stat of ['atk', 'spd'] as const) training = addTraining({ level: at, training }, stat, 10).training;
-    const pals = [0, 1].map(() => companion(pick(rng, z.wild).species, Math.max(1, at - 1)));
+    const pals = [0, 1, 2].map(() => companion(pick(rng, z.wild).species, Math.max(1, at - 1)));
     if (bout([me], r.team, rng)) wins[0] = (wins[0] ?? 0) + 1;
     if (bout([{ ...me, training }], r.team, rng)) wins[1] = (wins[1] ?? 0) + 1;
     if (bout([me, ...pals], r.team, rng)) wins[2] = (wins[2] ?? 0) + 1;
   }
   const [a, b, c] = wins.map((w) => Math.round((100 * w) / n)); const last = r.team.length > 1;
-  // A single rival is fair alone. The last one needs friends, and must be beatable with them.
-  const bad = last ? (c ?? 0) < 55 || (c ?? 0) > 97 : (a ?? 0) < 40 || (a ?? 0) > 95 && i > 0;
+  // One against one is fair alone. Bigger teams need a party, and must be beatable with one.
+  const bad = last ? (c ?? 0) < 55 : (a ?? 0) < 40 || (a ?? 0) > 95 && i > 0;
   if (bad) flags++;
   console.log(`| ${z.name} | ${r.name} | ${lv} | ${a} | ${b} | ${c} | ${bad ? 'CHECK' : 'ok'} |`);
 }

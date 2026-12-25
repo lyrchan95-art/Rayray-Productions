@@ -137,8 +137,8 @@ describe('training', () => {
 });
 
 describe('rivals', () => {
-  it('every age has five, climbing in level inside reach of its band, and the last brings two', () => {
-    for (const z of ZONES) { const l = RIVALS[z.id]; expect(l).toHaveLength(KEEPSAKE_WINS); const lv = l.map((r) => Math.max(...r.team.map((f) => f.level))); expect([...lv].sort((a, b) => a - b)).toEqual(lv); expect(lv[0]).toBeGreaterThanOrEqual(z.minLevel); expect(lv[4]).toBeLessThanOrEqual(z.maxLevel + 1); expect(l[4]?.team).toHaveLength(2); for (const r of l) expect(new Set(r.team.map((f) => f.species)).size).toBe(r.team.length); }
+  it('every age has five, climbing in level inside reach of its band, and the last brings the most', () => {
+    for (const z of ZONES) { const l = RIVALS[z.id]; expect(l).toHaveLength(KEEPSAKE_WINS); const lv = l.map((r) => Math.max(...r.team.map((f) => f.level))); expect([...lv].sort((a, b) => a - b)).toEqual(lv); expect(lv[0]).toBeGreaterThanOrEqual(z.minLevel); expect(lv[4]).toBeLessThanOrEqual(z.maxLevel + 1); expect(l[4]?.team.length).toBe(Math.max(...l.map((r) => r.team.length))); for (const r of l) expect(new Set(r.team.map((f) => f.species)).size).toBe(r.team.length); }
   });
   it('the next companion steps in fresh while yours keeps its health', () => {
     const s = createBattle(makeFighter(companion('emberkit', 5)), makeWild('petalit', 5)); s.player.hp = 7; s.over = 'won';

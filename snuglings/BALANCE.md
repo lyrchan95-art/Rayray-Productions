@@ -86,7 +86,7 @@ Speed decides who goes first. A win restores 25% health to everyone awake.
 | Room | 1 point per level | Drills cannot replace levels, and each level gives something new to train. |
 | Changing your mind | Free reset on the profile | A style is a choice, not a trap. |
 
-Full drills add 1 to 38 points of win rate against rivals of the same level, most where the bout was hardest. The table is below.
+Full drills add up to 38 points of win rate against rivals of the same level, most where the bout was hardest. The table is below.
 
 ## Meeting (`meeting.ts`, `catchRate.ts`)
 
@@ -108,7 +108,7 @@ Invite chance: `species rate × (0.6 + 1.8 × trust) × orb × level edge + 8% p
 
 ## Rivals (`data/rivals.ts`)
 
-Five named keepers per age, in order, climbing through the age's level band. The fifth brings two companions and holds the lost hour. Rematches and open bouts pay the same but do not move you up. A single rival should be fair for a lead of its level on its own. The fifth is meant to need a party.
+Five named keepers per age, in order, climbing through the age's level band. Early ones bring one companion, later ones two, and the fifth brings two or three and holds the lost hour. Rematches and open bouts pay the same but do not move you up. One against one is fair for a lead of that level on its own. Bigger teams are meant to need a party, and a party of four should win at least 55% of the time.
 
 ## Care (`care.ts`)
 
@@ -203,35 +203,35 @@ Invitation chance over 1000 throws
 | Starling | Starlit Orb | 68 | 96.3% | 96.5% |
 | Starling | Starlit Orb | 98 | 97.0% | 96.9% |
 
-Rivals: win % for the average starter. "Alone" is the lead at the top level of the rival team. "Trained" adds a full set of drills for that level. "Party" adds two local friends one level lower.
+Rivals: win % for the average starter. "Alone" is the lead at the top level of the rival team. "Trained" adds a full set of drills for that level. "Party" adds three local companions one level lower.
 
 | Age | Rival | Lv | Alone | Trained | Party | Flag |
 |---|---|---|---|---|---|---|
 | Sunpetal Meadow | Wren Barley | 2 | 98 | 100 | 100 | ok |
-| Sunpetal Meadow | Osk Tallow | 3 | 69 | 81 | 100 | ok |
-| Sunpetal Meadow | Marrow Finch | 4 | 61 | 74 | 94 | ok |
-| Sunpetal Meadow | Dame Oatley | 5 | 80 | 92 | 100 | ok |
-| Sunpetal Meadow | The Miller | 6 | 5 | 14 | 80 | ok |
-| Ember Ridge | Coll Ashby | 6 | 57 | 68 | 100 | ok |
-| Ember Ridge | Tamsin Clay | 7 | 71 | 90 | 100 | ok |
-| Ember Ridge | Brother Slag | 9 | 95 | 98 | 100 | ok |
-| Ember Ridge | Ina Crucible | 9 | 52 | 72 | 95 | ok |
-| Ember Ridge | The Potter | 10 | 28 | 57 | 86 | ok |
-| Whisper Woods | Lisk | 11 | 92 | 98 | 100 | ok |
-| Whisper Woods | Orrin Vell | 12 | 69 | 87 | 98 | ok |
-| Whisper Woods | Nan Hollow | 13 | 68 | 86 | 97 | ok |
-| Whisper Woods | Quill Dusk | 14 | 47 | 64 | 82 | ok |
-| Whisper Woods | The Lamplighter | 14 | 12 | 33 | 59 | ok |
-| Dewdrop Shores | Jory Kelp | 16 | 58 | 79 | 99 | ok |
-| Dewdrop Shores | Sable Marsh | 17 | 89 | 96 | 100 | ok |
-| Dewdrop Shores | Piers Brine | 18 | 63 | 83 | 99 | ok |
-| Dewdrop Shores | Old Neap | 19 | 80 | 93 | 100 | ok |
-| Dewdrop Shores | The Captain | 20 | 28 | 66 | 91 | ok |
-| Starlight Peaks | Hale Rime | 21 | 93 | 98 | 100 | ok |
-| Starlight Peaks | Edda Cairn | 23 | 71 | 94 | 100 | ok |
-| Starlight Peaks | Vigil | 24 | 43 | 76 | 100 | ok |
-| Starlight Peaks | Sister Glass | 26 | 43 | 65 | 98 | ok |
-| Starlight Peaks | The First Keeper | 28 | 2 | 24 | 92 | ok |
+| Sunpetal Meadow | Osk Tallow | 3 | 71 | 85 | 100 | ok |
+| Sunpetal Meadow | Marrow Finch | 4 | 58 | 76 | 99 | ok |
+| Sunpetal Meadow | Dame Oatley | 5 | 7 | 18 | 99 | ok |
+| Sunpetal Meadow | The Miller | 6 | 3 | 10 | 96 | ok |
+| Ember Ridge | Coll Ashby | 6 | 60 | 72 | 100 | ok |
+| Ember Ridge | Tamsin Clay | 7 | 74 | 88 | 100 | ok |
+| Ember Ridge | Brother Slag | 8 | 75 | 88 | 100 | ok |
+| Ember Ridge | Ina Crucible | 9 | 28 | 46 | 92 | ok |
+| Ember Ridge | The Potter | 10 | 12 | 32 | 79 | ok |
+| Whisper Woods | Lisk | 11 | 93 | 99 | 100 | ok |
+| Whisper Woods | Orrin Vell | 12 | 70 | 88 | 99 | ok |
+| Whisper Woods | Nan Hollow | 13 | 17 | 40 | 96 | ok |
+| Whisper Woods | Quill Dusk | 14 | 5 | 30 | 76 | ok |
+| Whisper Woods | The Lamplighter | 14 | 10 | 32 | 75 | ok |
+| Dewdrop Shores | Jory Kelp | 16 | 57 | 80 | 100 | ok |
+| Dewdrop Shores | Sable Marsh | 17 | 88 | 97 | 100 | ok |
+| Dewdrop Shores | Piers Brine | 18 | 57 | 78 | 99 | ok |
+| Dewdrop Shores | Old Neap | 19 | 33 | 69 | 99 | ok |
+| Dewdrop Shores | The Captain | 20 | 13 | 46 | 87 | ok |
+| Starlight Peaks | Hale Rime | 21 | 91 | 98 | 100 | ok |
+| Starlight Peaks | Edda Cairn | 23 | 71 | 92 | 100 | ok |
+| Starlight Peaks | Vigil | 24 | 2 | 25 | 100 | ok |
+| Starlight Peaks | Sister Glass | 26 | 2 | 18 | 96 | ok |
+| Starlight Peaks | The First Keeper | 28 | 0 | 8 | 92 | ok |
 
 Battles per level (on-level wins, no care bonus)
 
@@ -250,3 +250,7 @@ Battles per level (on-level wins, no care bonus)
 Wins from a new game (Lv 3) to first evolution (Lv 8): 12
 
 All zones and rivals in range.
+
+## Whole games (`npm run playthrough`)
+
+Nine scripted games through the real store, resting before every bout. All nine bring home all five hours, at level 27, after 67 to 74 bouts and about 20 meetings, losing 3 to 11 bouts on the way. The first age takes about 6 bouts and the last about 33. The last stretch is mostly practice bouts for levels, which is the slowest part of the game.
