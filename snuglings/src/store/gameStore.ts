@@ -140,7 +140,7 @@ export const useGame = create<GameState>()(
           const uid = `c${s.nextUid}`;
           const c: Companion = {
             uid, speciesId, nickname: cleanName(name, SPECIES[speciesId].name), level, xp: 0, hp: maxHp({ speciesId, level }),
-            hunger: 45, happiness: 55, energy: 100, shiny: false, moves: defaultMoves(speciesId, level), metZone: 'home', metAt: Date.now(),
+            hunger: 35, happiness: 55, energy: 100, shiny: false, moves: defaultMoves(speciesId, level), metZone: 'home', metAt: Date.now(),
           };
           set({ started: true, nextUid: s.nextUid + 1, companions: { [uid]: c }, party: [uid], den: [], book: { [speciesId]: { seen: true, caught: 1, shiny: false } }, lastTick: Date.now() });
           get().tick();

@@ -90,7 +90,7 @@ export const companions = {
   petalit: () => {
     const ear = (x, rot) => G(P('M0 0 C-44 -30 -46 -118 0 -148 C46 -118 44 -30 0 0 Z', '#FFB3CC') + p('M0 -18 C-22 -42 -24 -96 0 -120 C24 -96 22 -42 0 -18 Z', '#FFDCE8') + L('M0 -30 V-90', '#FF8FB0', 5), `translate(${x} 156) rotate(${rot})`);
     return sitter({ fur: '#FFF3E6', belly: '#FFFFFF', headRx: 118, headRy: 100, headY: 232, bodyRx: 78, bodyRy: 74, back: E(338, 398, 30, 28, '#FFFFFF'), ears: ear(204, -14) + ear(312, 20),
-      top: '', face: eyes(268, 228, 50, 1.02, { iris: '#e58bb0' }) + blush(268, 266, 78) + e(270, 252, 8, 6, '#ff7c9c') + mouth(270, 262, 0.95) + flower(176, 262, 21, '#FF9FBE') + leaf(154, 286, 0.32, -110) + G(P('M-20 0 Q0 -22 20 0 Q0 16 -20 0 Z', '#8EDFA6'), 'translate(256 316)') });
+      top: '', face: eyes(268, 228, 50, 1.02, { iris: '#e58bb0' }) + blush(268, 266, 78) + e(270, 252, 8, 6, '#ff7c9c') + mouth(270, 262, 0.95) + flower(176, 262, 21, '#FF9FBE') + leaf(154, 286, 0.32, -110) });
   },
   flinty: () => P('M330 392 C372 392 392 372 390 346 C408 366 402 412 342 420 Z', '#A9A3B8') 
       + P('M176 330 C160 360 160 410 178 440 H338 C354 410 352 360 336 330 Z', '#B9B3C6') + E(200, 442, 35, 21, '#9D96AD') + E(314, 442, 35, 21, '#9D96AD')
