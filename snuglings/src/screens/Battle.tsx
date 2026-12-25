@@ -16,7 +16,7 @@ import { createBattle, makeFighter, makeWild, replaceFainted, RHYTHM_STEP, rhyth
 import { catchChance, catchLabel, throwOrb } from '../systems/catchRate';
 import { sound } from '../systems/sound';
 import { typeMultiplier } from '../systems/typeChart';
-import type { Face, ItemId, StatId, StatusId, TypeId } from '../types';
+import type { Face, ItemId, MoveId, StatId, StatusId, TypeId } from '../types';
 
 type Panel = 'fight' | 'catch' | 'item' | 'swap';
 type Pose = 'idle' | 'attack' | 'hurt' | 'faint' | 'asleep';
@@ -87,17 +87,18 @@ export function Battle({ encounter }: { encounter: Encounter }) {
 
   const playEvents = async (events: BattleEvent[]): Promise<void> => {
     let names: Record<Side, string> = { player: battle.player.name, wild: `Wild ${battle.wild.name}` };
+    let rhythm = 0;
     for (const e of events) {
       if (!alive.current) return;
       switch (e.t) {
-        case 'move': setLog(`${names[e.side]} used ${MOVES[e.move].name}!${e.rhythm > 0 ? ` Rhythm +${Math.round(e.rhythm * RHYTHM_STEP * 100)}%` : ''}`); show(e.side, { pose: 'attack' }); await wait(300); break;
+        case 'move': rhythm = e.rhythm; setLog(`${names[e.side]} used ${MOVES[e.move].name}!${e.rhythm > 0 ? ` Rhythm +${Math.round(e.rhythm * RHYTHM_STEP * 100)}%` : ''}`); show(e.side, { pose: 'attack' }); await wait(300); break;
         case 'miss': pop(e.side === 'player' ? 'wild' : 'player', 'Missed'); await wait(420); break;
         case 'hit': {
           show(e.side, { hp: e.hp, pose: 'hurt' }); sound('hurt');
           const strong = e.multiplier > 1.01 || e.crit;
           const mine = e.side === 'player';
-          pop(e.side, `-${e.amount}`, 'hitFlash', strong, e.type);
-          if (strong) setShake((n) => n + 1);
+          pop(e.side, `-${e.amount}`, 'hitFlash', strong || rhythm >= 2, e.type);
+          if (strong || rhythm >= 2) setShake((n) => n + 1);
           if (e.crit) setLog(mine ? `Oof! A lucky bonk on ${names.player}` : `Lucky bonk on ${names.wild}!`);
           else if (e.multiplier > 1.01) setLog(mine ? `Ouch! Extra strong on ${names.player}` : `Extra strong on ${names.wild}!`);
           else if (e.multiplier < 0.99) setLog(`${names[e.side]} shrugged some of that off`);
@@ -133,7 +134,7 @@ export function Battle({ encounter }: { encounter: Encounter }) {
     if (state.over === 'lost') {
       const g = useGame.getState();
       if (g.party.some((u) => u !== state.player.uid && (hpOf.current[u] ?? g.companions[u]?.hp ?? 0) >= 1)) { setMustSwap(true); setPanel('swap'); setLog('Who will step in?'); } else { finish('lost'); return; }
-    } else { setPanel((p) => (p === 'catch' ? p : 'fight')); setLog(rookie && rhythmReady(state.player) ? 'Rhythm: a different move now hits 20% harder' : `Your turn, ${state.player.name}`); }
+    } else { setPanel((p) => (p === 'catch' ? p : 'fight')); setLog(rookie && rhythmReady(state.player) ? 'Change moves each turn for +20%' : `Your turn, ${state.player.name}`); }
     setBusy(false);
   };
 
@@ -183,8 +184,9 @@ export function Battle({ encounter }: { encounter: Encounter }) {
   const bag = ITEM_LIST.filter((i) => (i.effect.kind === 'heal' || i.effect.kind === 'battle') && (game.inventory[i.id] ?? 0) > 0);
   const orbCount = orbs.reduce((n, o) => n + (game.inventory[o.id] ?? 0), 0);
   // Someone on the bench who would have an easier time here
-  const uneasy = battle.wild.types.some((t) => typeMultiplier(t, battle.player.types) > 1) && !busy && battle.turn <= 2;
-  const helper = uneasy ? others.find((c) => battle.wild.types.every((t) => typeMultiplier(t, SPECIES[c.speciesId].types) <= 1)) : undefined;
+  const canHurt = (m: MoveId, least: number) => MOVES[m].power > 0 && typeMultiplier(MOVES[m].type, battle.wild.types) >= least;
+  const uneasy = battle.wild.types.some((t) => typeMultiplier(t, battle.player.types) > 1) && !battle.player.moves.some((m) => canHurt(m, 1.01)) && !busy && battle.turn <= 2;
+  const helper = uneasy ? others.find((c) => battle.wild.types.every((t) => typeMultiplier(t, SPECIES[c.speciesId].types) <= 1) && c.moves.some((m) => canHurt(m, 1))) : undefined;
   const weakened = battle.wild.hp / battle.wild.maxHp <= 0.6;
   const nudgeCatch = orbCount > 0 && (encounter.shiny || (weakened && (game.book[encounter.speciesId]?.caught ?? 0) === 0)) && panel !== 'catch' && !busy;
   const tabs: { id: Panel; icon: UiIconId; label: string }[] = [{ id: 'fight', icon: 'fight', label: 'Fight' }, { id: 'catch', icon: 'catch', label: 'Befriend' }, { id: 'item', icon: 'item', label: 'Items' }, { id: 'swap', icon: 'party', label: 'Swap' }];
@@ -201,7 +203,7 @@ export function Battle({ encounter }: { encounter: Encounter }) {
   const popsFor = (side: Side) => pops.filter((p) => p.side === side).map((p) => (
     <div key={p.id} className="pointer-events-none absolute inset-0 z-20">{p.effect && <Effect id={p.effect} className={p.effect === 'hitFlash' ? 'inset-[14%]' : 'inset-[4%]'} />}
       {p.type && [0, 1, 2, 3, 4].map((i) => <motion.span key={i} className="absolute left-1/2 top-1/2 -ml-4 -mt-4 block size-8" initial={{ x: 0, y: 0, scale: 0.4, opacity: 1 }} animate={{ x: Math.cos(i * 1.257 - 1.57) * 74, y: Math.sin(i * 1.257 - 1.57) * 74, scale: 1.1, opacity: [1, 1, 0], rotate: 120 }} transition={{ duration: 0.6, ease: 'easeOut' }}><Icon id={TYPE_INFO[p.type ?? 'light'].assetId} className="size-full" /></motion.span>)}
-      {p.text && <motion.span initial={{ y: 0, opacity: 0, scale: 0.6 }} animate={{ y: -46, opacity: [0, 1, 1, 0], scale: 1 }} transition={{ duration: 0.92 }} className={`absolute inset-x-0 top-[16%] whitespace-nowrap text-center font-display font-extrabold text-ink [paint-order:stroke] [-webkit-text-stroke:6px_#fff] ${p.big ? 'text-4xl' : 'text-2xl'}`}>{p.text}</motion.span>}</div>));
+      {p.text && <motion.span initial={{ y: 0, opacity: 0, scale: 0.6 }} animate={{ y: -46, opacity: [0, 1, 1, 0], scale: 1 }} transition={{ duration: 0.92 }} className={`absolute inset-x-0 top-[16%] whitespace-nowrap text-center font-display font-extrabold text-ink [paint-order:stroke] [-webkit-text-stroke:6px_#fff] ${p.big ? 'text-5xl' : 'text-3xl'}`}>{p.text}</motion.span>}</div>));
 
   return (
     <div className="absolute inset-0 z-30 flex flex-col bg-cream">
@@ -229,7 +231,7 @@ export function Battle({ encounter }: { encounter: Encounter }) {
       </div>
 
       <section aria-label="Your move" className="relative z-10 -mt-5 rounded-t-sheet bg-cream px-4 pb-4 pt-3 shadow-[0_-6px_18px_rgb(74_53_90/0.14)]">
-        <p aria-live="polite" className="min-h-7 text-center font-display text-lg font-bold leading-tight">{helper && !mustSwap ? `${battle.wild.name} is tough on ${battle.player.name}. ${helper.nickname} could swap in` : log}</p>
+        <p aria-live="polite" className="min-h-7 text-center font-display text-lg font-bold leading-tight">{helper && !mustSwap ? `Tough matchup. ${helper.nickname} could swap in` : log}</p>
         <div role="tablist" aria-label="Battle actions" className="mt-2 grid grid-cols-4 gap-2">
           {tabs.map((t) => <button key={t.id} type="button" role="tab" aria-selected={panel === t.id} disabled={mustSwap && t.id !== 'swap'} onClick={() => { sound('tap'); setPanel(t.id); }} className={`flex min-h-14 flex-col items-center justify-center rounded-pill font-display text-[15px] font-bold leading-tight transition-colors disabled:opacity-40 ${panel === t.id ? 'bg-ink text-white' : 'bg-white shadow-soft'} ${(t.id === 'catch' && nudgeCatch) || (t.id === 'swap' && helper && panel !== 'swap') ? 'nudge bg-gold-soft ring-3 ring-gold' : ''}`}><Icon id={t.icon} className={`size-7 ${panel === t.id ? 'rounded-lg bg-white p-0.5' : ''}`} />{t.label}</button>)}
         </div>

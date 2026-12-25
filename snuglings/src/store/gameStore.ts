@@ -351,9 +351,9 @@ export const useGame = create<GameState>()(
           const from = SPECIES[c.speciesId];
           const to = from.evolvesTo?.species;
           if (!to) return null;
-          const share = c.hp / maxHp(c);
-          const next: Companion = { ...c, speciesId: to, nickname: c.nickname === from.name ? SPECIES[to].name : c.nickname, happiness: 100 };
-          next.hp = maxHp(next) * share;
+          const next: Companion = { ...c, speciesId: to, nickname: c.nickname === from.name ? SPECIES[to].name : c.nickname, happiness: 100, energy: Math.min(100, c.energy + 45) };
+          // A new form wakes up well, so it can be tried out right away.
+          next.hp = maxHp(next);
           const e = s.book[to];
           set({ ...put(s, next), ...bump(s, 'evolve'), book: { ...s.book, [to]: { seen: true, caught: (e?.caught ?? 0) + 1, shiny: (e?.shiny ?? false) || c.shiny } } });
           return to;

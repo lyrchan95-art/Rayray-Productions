@@ -18,9 +18,10 @@ Nothing.
 ## Next
 
 1. Play it with real people on real phones, and listen to the sound.
-2. Naming a friend when it joins, instead of only later in Party.
-3. Something to do with 20,000 coins after the last lost hour is found.
-4. A sixth zone once the fifth hour is home.
+2. More to do from minute six to ten: a second set of daily goals, and the next evolution level shown on Home.
+3. Naming a friend when it joins, instead of only later in Party.
+4. Something to do with 20,000 coins after the last lost hour is found.
+5. A sixth zone once the fifth hour is home.
 
 ## Cut
 

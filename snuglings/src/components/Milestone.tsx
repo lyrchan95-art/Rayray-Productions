@@ -24,7 +24,7 @@ export function Milestone({ beat, found, onDone }: { beat: Beat; found: readonly
         <h2 className="mt-3 text-[32px]">{title}</h2>
         {hour ? <><p className="font-display text-xl font-bold leading-tight">{z.keepsake.name}</p><p className="font-semibold text-ink-soft">{z.keepsake.story}</p><p className="text-[15px] font-bold">{found.length} of 5 hours are home.</p></>
           : <><p className="font-display text-xl font-bold leading-tight">{z.era}, Lv {z.minLevel}-{z.maxLevel}</p><p className="font-semibold text-ink-soft">{z.tagline}</p></>}
-        <Button tone={hour ? 'gold' : 'coral'} big className="mt-2 w-full" onClick={onDone}>{hour ? 'Tick, tock' : 'I will visit soon'}</Button>
+        <Button tone={hour ? 'gold' : 'coral'} big className="mt-2 w-full" onClick={onDone}>{hour ? 'Tick, tock' : 'What a view'}</Button>
       </div>
     </motion.div>
   );

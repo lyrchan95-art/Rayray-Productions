@@ -31,10 +31,10 @@ describe('store', () => {
     const r = g().finishBattle({ outcome: 'won', zoneId: 'sunpetal-meadow', speciesId: 'petalit', level: 1, shiny: false, hp: {}, activeUid: lead().uid }); expect(r.coins).toBeGreaterThanOrEqual(15); expect(g().buy('cozy-orb', 'coins', 1).ok).toBe(true);
   });
   it('locked zones stay locked until the level is reached', () => { expect(g().explore('ember-ridge').ok).toBe(false); useGame.setState({ companions: { [lead().uid]: { ...lead(), level: 6 } } }); expect(g().explore('ember-ridge').ok).toBe(true); });
-  it('evolves at 8, keeps nickname, health share and moves, and fills the book', () => {
+  it('evolves at 8, keeps nickname and moves, wakes up healthy, and fills the book', () => {
     expect(g().evolve(lead().uid)).toBeNull();
     const c = { ...lead(), level: 8 }; useGame.setState({ companions: { [c.uid]: { ...c, hp: maxHp(c) / 2 } } });
-    expect(g().evolve(c.uid)).toBe('emberlynx'); expect(lead().nickname).toBe('Toast'); expect(lead().hp).toBeCloseTo(maxHp(lead()) / 2); expect(lead().moves).toEqual(c.moves); expect(g().book.emberlynx?.caught).toBe(1);
+    expect(g().evolve(c.uid)).toBe('emberlynx'); expect(lead().nickname).toBe('Toast'); expect(lead().hp).toBe(maxHp(lead())); expect(lead().moves).toEqual(c.moves); expect(g().book.emberlynx?.caught).toBe(1);
   });
   it('fifth friendly win in a zone brings its keepsake, once', () => { const found = Array.from({ length: 7 }, () => caught().keepsake); expect(found.filter(Boolean)).toEqual(['sunpetal-meadow']); expect(found[4]).toBe('sunpetal-meadow'); });
   it('losing still gives xp and takes nothing', () => { const coins = g().coins; const r = g().finishBattle({ outcome: 'lost', zoneId: 'sunpetal-meadow', speciesId: 'petalit', level: 5, shiny: false, hp: { [lead().uid]: 0 }, activeUid: lead().uid }); expect(r.xp[0]?.gained).toBeGreaterThan(0); expect(g().coins).toBe(coins); expect(lead().hp).toBe(0); });

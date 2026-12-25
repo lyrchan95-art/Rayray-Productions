@@ -51,6 +51,7 @@ First evolution is at Lv 8, which is 12 on-level wins from the Lv 3 start.
 ## Stats (`stats.ts`)
 
 - Every stat: `base × (1 + 0.11 × (level − 1))`. Linear growth keeps two-level gaps winnable.
+- Evolving also heals fully and gives 45 energy, so the new form can be tried right away.
 - Companions that never evolve **bloom**: ×1.14 at Lv 12, ×1.3 at Lv 22. Without it the first wild friend becomes useless as soon as the starter evolves.
 - Every companion always keeps one move with no cooldown, so a turn can never be impossible.
 
@@ -122,21 +123,21 @@ On-level solo battles, no items, neutral care, 1000 per cell. Zone average must 
 | Sunpetal Meadow | Bubblit line | 50 | 5.2 | 8 | 95 | 1.2 | |
 | Sunpetal Meadow | Local friends | 54 | 5.3 | 7 | 86 | 1.2 | |
 | **Sunpetal Meadow** | **average** | **63** | **5.2** | | **93** | | ok |
-| Ember Ridge | Emberkit line | 80 | 4.4 | 8 | 80 | 1.2 | |
-| Ember Ridge | Sproutle line | 61 | 5.4 | 9 | 81 | 1.2 | |
-| Ember Ridge | Bubblit line | 99 | 4.4 | 10 | 95 | 1.2 | |
-| Ember Ridge | Local friends | 58 | 5.0 | 9 | 82 | 1.2 | |
-| **Ember Ridge** | **average** | **74** | **4.8** | | **85** | | ok |
-| Whisper Woods | Emberkit line | 90 | 5.1 | 14 | 76 | 1.3 | |
-| Whisper Woods | Sproutle line | 80 | 7.3 | 18 | 86 | 1.3 | |
-| Whisper Woods | Bubblit line | 55 | 6.4 | 16 | 71 | 1.3 | |
-| Whisper Woods | Local friends | 74 | 7.6 | 21 | 77 | 1.4 | |
-| **Whisper Woods** | **average** | **75** | **6.6** | | **78** | | ok |
-| Dewdrop Shores | Emberkit line | 51 | 4.1 | 11 | 59 | 1.3 | |
-| Dewdrop Shores | Sproutle line | 92 | 4.1 | 10 | 89 | 1.2 | |
-| Dewdrop Shores | Bubblit line | 76 | 3.8 | 7 | 85 | 1.2 | |
+| Ember Ridge | Emberkit line | 81 | 4.2 | 8 | 83 | 1.2 | |
+| Ember Ridge | Sproutle line | 70 | 5.2 | 10 | 85 | 1.2 | |
+| Ember Ridge | Bubblit line | 94 | 4.4 | 10 | 95 | 1.2 | |
+| Ember Ridge | Local friends | 52 | 4.6 | 9 | 76 | 1.2 | |
+| **Ember Ridge** | **average** | **74** | **4.6** | | **85** | | ok |
+| Whisper Woods | Emberkit line | 88 | 5.0 | 14 | 76 | 1.3 | |
+| Whisper Woods | Sproutle line | 79 | 7.2 | 18 | 84 | 1.3 | |
+| Whisper Woods | Bubblit line | 53 | 6.1 | 14 | 69 | 1.3 | |
+| Whisper Woods | Local friends | 74 | 7.2 | 21 | 77 | 1.4 | |
+| **Whisper Woods** | **average** | **74** | **6.4** | | **76** | | ok |
+| Dewdrop Shores | Emberkit line | 60 | 4.1 | 8 | 62 | 1.2 | |
+| Dewdrop Shores | Sproutle line | 94 | 4.0 | 10 | 90 | 1.2 | |
+| Dewdrop Shores | Bubblit line | 78 | 3.8 | 8 | 86 | 1.2 | |
 | Dewdrop Shores | Local friends | 64 | 4.3 | 14 | 75 | 1.2 | |
-| **Dewdrop Shores** | **average** | **71** | **4.1** | | **77** | | ok |
+| **Dewdrop Shores** | **average** | **74** | **4.1** | | **78** | | ok |
 | Starlight Peaks | Emberkit line | 77 | 3.2 | 5 | 72 | 1.3 | |
 | Starlight Peaks | Sproutle line | 54 | 3.7 | 7 | 79 | 1.3 | |
 | Starlight Peaks | Bubblit line | 70 | 3.2 | 5 | 79 | 1.3 | |

@@ -4,6 +4,7 @@ import { SPECIES } from '../data/companions';
 import { ITEM_LIST, ITEMS } from '../data/items';
 import { MOVES } from '../data/moves';
 import { TYPE_INFO } from '../data/ui';
+import { ZONE_BY_ID } from '../data/zones';
 import { useGame, type BattleReport, type BattleSummary, type XpGain } from '../store/gameStore';
 import { useUi } from '../store/uiStore';
 import { EXPLORE_ENERGY, isNapping, isWornOut } from '../systems/care';
@@ -48,6 +49,8 @@ export function BattleResult({ report, summary }: { report: BattleReport; summar
   const heroId = caught ? report.speciesId : active?.speciesId ?? report.speciesId;
   const title = caught ? (summary.isNew ? `${SPECIES[report.speciesId].name} is your friend!` : `Another ${SPECIES[report.speciesId].name}!`) : lost ? 'Time for a cuddle' : 'You won!';
 
+  // A zone that just opened is where the player wants to go next
+  const next = summary.unlocked ?? report.zoneId;
   if (beat) return <Milestone key={`${beat.kind}${beat.zoneId}`} beat={beat} found={g.keepsakes} onDone={() => setBeats((b) => b.slice(1))} />;
   return (
     <motion.div ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className="scroll-soft absolute inset-0 z-40 flex flex-col bg-ink/50 px-4 pb-5 pt-20 outline-none" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
@@ -70,11 +73,11 @@ export function BattleResult({ report, summary }: { report: BattleReport; summar
                 {x.learned.map((m) => <motion.p key={m} initial={{ x: -14, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.75 }} className="mt-1 flex items-center gap-1.5 rounded-xl bg-gold-soft px-2 py-1 text-[15px] font-bold leading-tight"><Icon id={MOVES[m].type ? TYPE_INFO[MOVES[m].type].assetId : 'heart'} className="size-5" /><span>New move: {MOVES[m].name}{c.moves.includes(m) ? '' : '. Pick moves in Party'}</span></motion.p>)}</div></li>); })}
         </ul>
         {!lost && orbs <= 1 && <div className="mt-3 flex items-center gap-2.5 rounded-pill bg-lavender-soft p-2 pl-3 text-left"><AssetImage kind="items" id="cozy-orb" className="size-9 shrink-0" eager /><p className="flex-1 text-[15px] font-bold leading-tight">{orbs === 0 ? 'No orbs left' : 'Only 1 orb left'}</p>{g.coins >= 75 && <Button tone="gold" icon="coin" quiet onClick={() => { if (g.buy('cozy-orb', 'coins', 5).ok) sound('coin'); }}>5 for 75</Button>}</div>}
-        <div className="mt-4 space-y-2.5">
+        <div className="sticky -bottom-5 z-10 -mx-2 -mb-5 mt-2 space-y-2.5 rounded-b-sheet bg-cream px-2 pb-5 pt-2">
           {glowing ? <Button tone="gold" big icon="sparkle" className="w-full" onClick={() => { ui.leaveBattle('home'); ui.startEvolution(glowing.uid); }}>{glowing.name} is glowing!</Button>
             : lost ? <Button tone="sky" big icon="rest" className="w-full" onClick={() => { g.restParty(); ui.leaveBattle('home'); ui.toast('Everyone had a good nap.', 'good'); }}>Go home and rest</Button>
-            : tired ? <Button tone="coral" big icon="rest" className="w-full" onClick={() => ui.restThenExplore(report.zoneId)}>Quick nap, then explore</Button>
-            : <Button tone="coral" big icon="explore" className="w-full" onClick={() => ui.explore(report.zoneId)}>Explore more</Button>}
+            : tired ? <Button tone="coral" big icon="rest" className="w-full" onClick={() => ui.restThenExplore(next)}>Quick nap, then explore</Button>
+            : <Button tone="coral" big icon="explore" className="w-full" onClick={() => ui.explore(next)}>{next === report.zoneId ? 'Explore more' : `Explore ${ZONE_BY_ID[next].name}`}</Button>}
           {!lost && <div className="grid grid-cols-2 gap-2.5"><Button icon="home" onClick={() => ui.leaveBattle('home')}>Home</Button><Button icon="map" onClick={() => ui.leaveBattle('map')}>Map</Button></div>}
         </div>
       </motion.div>

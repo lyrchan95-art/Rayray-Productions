@@ -18,10 +18,29 @@ P0 stops play or loses progress. P1 breaks a promise the game makes. P2 is cosme
 | 4.2 | P1 | Rest healed 60% and did not say so | Rest with 3 of 76 health | Full health, with a message |
 | 4.2 | P2 | "Barely felt that" on hits larger than the one before | Take a resisted hit from a strong move | New wording that describes the resistance |
 | 4.2 | P2 | Training star kept moving after the tap | Tap Now! and watch | It stops where you tapped |
+| 4.2 re-score | P1 | Swap hint could contradict the move labels | Meet Flinty with Petalit leading | Only suggests a friend when your lead has no strong move and the friend does fine |
+| 4.2 re-score | P1 | Evolving kept low health, so a new form came home asleep | Evolve a companion that just fainted | Evolving heals fully |
+| 4.2 re-score | P2 | Reward card buttons fell below the screen after several level-ups | Two level-ups, no orbs, party of four | Buttons stay pinned |
+| 4.2 re-score | P2 | Evolution rays crossed the title | Evolve, watch the glow | Text above, rays fade out |
+| 4.2 re-score | P2 | Map showed an unmet species in full colour | Today's breeze on a species you have not met | Silhouette until met |
 
 ## Checks on the final build
 
-FINALCHECKS
+| Check | Result |
+|---|---|
+| Unit tests | 52 of 52 pass |
+| Types | Strict, no errors, no `any` |
+| Art gate | 180 ids, all with art. Verified earlier that removing one file stops the build |
+| Balance, 1,000 battles per cell | All five zones 62-74%, no lead below 40%. Same verdict at 4,000. Full tables in `BALANCE.md` |
+| Catch odds, 1,000 throws per row | Within 2.5 points of the formula |
+| Sparkling odds, 34,000 encounters | 1 in 46, target 1 in 48 |
+| Edge cases | 27 of 27: all napping, no energy, no orbs, no coins, empty pantry, full party, loss, forced swap, reload mid-battle, 30 days away, damaged saves, storage blocked, missing art, reset, mute, night |
+| Scripted flows | 5 of 5, no console errors. First catch at 18 seconds with no reading |
+| Random tapping | 3 runs of 500 taps, no errors, no impossible states |
+| Full playthrough by script | Lv 40, all 5 lost hours, 22 of 24 species, 297 battles, no errors. Lv 8 after 16 battles, Lv 16 after 43 |
+| Single-file build | Runs in a sandboxed frame with a strict content policy, fonts load |
+
+Some single matchups sit outside 55-75% on purpose, such as the water starter in the kiln zone at 96%. See decision 2.
 
 ## Limits
 

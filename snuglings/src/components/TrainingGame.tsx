@@ -61,7 +61,7 @@ export function TrainingGame({ companion, onClose }: { companion: Companion; onC
   return (
     <Sheet title="Training" onClose={onClose}>
       <div className="flex flex-col items-center gap-3 text-center">
-        <div className="relative w-40"><motion.div key={scores.length} animate={scores.length ? { y: [0, -26, 0] } : {}} transition={{ duration: 0.4 }}><CompanionSprite speciesId={live.speciesId} shiny={live.shiny} idle face={(last ?? 0) > 0.5 ? 'happy' : null} /></motion.div>{result && result.toLevel > result.fromLevel && <Effect id="levelUp" className="-inset-4" />}</div>
+        <div className="relative mt-5 w-40"><motion.div key={scores.length} animate={scores.length ? { y: [0, -26, 0] } : {}} transition={{ duration: 0.4 }}><CompanionSprite speciesId={live.speciesId} shiny={live.shiny} idle face={(last ?? 0) > 0.5 ? 'happy' : null} /></motion.div>{result && result.toLevel > result.fromLevel && <Effect id="levelUp" className="-inset-4" />}</div>
         {tired ? (
           <><p className="font-bold">{live.nickname} is too sleepy to train.</p><Button tone="sky" big icon="rest" className="w-full" onClick={rest}>Rest together (free)</Button></>
         ) : result ? (

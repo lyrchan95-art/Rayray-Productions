@@ -17,7 +17,7 @@ export const ZONES: readonly Zone[] = [
     id: 'ember-ridge', name: 'Ember Ridge', assetId: 'ember-ridge', badgeAssetId: 'ember-ridge-badge',
     era: 'The Kiln Age', tagline: 'Every teacup in the world was baked on this hill. Some still steam.',
     minLevel: 6, maxLevel: 10, unlockLevel: 6,
-    wild: [{ species: 'flinty', weight: 46 }, { species: 'cindermole', weight: 42 }, { species: 'emberkit', weight: 12 }],
+    wild: [{ species: 'flinty', weight: 40 }, { species: 'cindermole', weight: 36 }, { species: 'sparkit', weight: 17 }, { species: 'emberkit', weight: 7 }],
     keepsake: { name: 'The Potter\'s Dusk', story: 'A clay numeral, thumbprint still in the back. The potter only ever finished evenings.' },
   },
   {

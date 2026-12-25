@@ -19,3 +19,4 @@ Where the roles disagreed, and who won. Game Designer decides fun and balance, D
 | 13 | Can a sparkling friend be tuckered out? | QA wanted the same rules for all. The playtester lost one without noticing. | It hangs on at 1 health once. After that the normal rules apply. |
 | 14 | Should the first fights avoid bad matchups? | Game Designer worried it hides the type system. The playtester lost fight four and blamed the game. | Yes, for five trips. The type lesson comes after the player has two friends to swap between. |
 | 15 | 100 battles per cell, as asked, or more? | QA found that 100 flags zones that are fine at 3,000. | 1,000 by default. 100 is still one argument away. |
+| 16 | How much stronger should the second form be? | The playtester wanted a victory lap. A 6% raise pushed three zones over 75%. | About 3%, plus full health on evolving, which was most of the problem. |

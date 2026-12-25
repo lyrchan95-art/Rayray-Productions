@@ -59,3 +59,25 @@ Each pass is a full first session by a fresh tester who sees only the running ga
 | 4 | Moves that feel different | Nuzzle Bump heals a little, hits scatter their type, one line explains Rhythm the first times it is ready. |
 | 5 | Bigger level-ups, fairer training | Level badge bounces, gains are listed, new moves get their own row. The training star is slower and stops where you tapped. |
 
+## Re-score after pass 2: Emberkit, new tester
+
+| Moment | Time |
+|---|---|
+| First battle | 0:49 |
+| First catch | 1:10 |
+| First level | 1:34 |
+| First lost hour | 5:45 |
+| Second zone opens | 6:20 |
+| First evolution | 10:00 |
+
+| Score | Pass 1 | Pass 2 | After pass 2 |
+|---|---|---|---|
+| Clarity | 7.5 | 6 | **8** |
+| Cuteness | 8.5 | 9 | **9** |
+| "One more battle" | 7 | 6.5 | **7** |
+
+**Why the last score is level with pass 1, not above it.** The first six minutes land something new almost every minute, then the second zone felt samey and evolving barely felt stronger. The first two testers said the same about minute six onward. These scores are from three single sessions with three starters, so half a point is within noise.
+
+**Fixed afterwards, not re-scored:** all bugs reported, a real hug after evolving, full health for the new form and slightly stronger second forms, one non-fire friend in Ember Ridge, bigger numbers and a shake for high-Rhythm hits, and a button that goes straight to a newly opened zone.
+
+**Left for later:** a second set of daily goals, and showing the evolution level on Home. Both are in the roadmap.

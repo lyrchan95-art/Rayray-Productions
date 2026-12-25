@@ -42,7 +42,7 @@ export function WorldMap({ zoneId }: { zoneId: ZoneId }) {
                 <button ref={on ? node : undefined} type="button" aria-pressed={on} aria-label={`${z.name}, levels ${z.minLevel} to ${z.maxLevel}${shut ? `, opens at level ${z.unlockLevel}` : ''}`} onClick={() => { sound('tap'); ui.setZone(z.id); }} className="group relative flex w-full flex-col items-center rounded-card">
                   <motion.span animate={{ scale: on ? 1.08 : 0.92 }} className={`relative block size-24 rounded-full bg-cream ${on ? 'ring-6 ring-coral' : ''}`}><AssetImage kind="zones" id={z.badgeAssetId} className="size-full" style={shut ? { filter: 'grayscale(.75) opacity(.55)' } : undefined} eager />
                     {shut && <Icon id="lock" className="absolute inset-0 m-auto size-10" />}
-                    {breeze.zoneId === z.id && <span className="absolute -right-2 -top-1 size-12 rounded-full border-3 border-gold bg-white"><CompanionSprite speciesId={breeze.speciesId} /></span>}
+                    {breeze.zoneId === z.id && <span className="absolute -right-2 -top-1 size-12 rounded-full border-3 border-gold bg-white"><span className="block" style={s.book[breeze.speciesId] ? undefined : { filter: 'brightness(0)', opacity: 0.35 }}><CompanionSprite speciesId={breeze.speciesId} /></span></span>}
                     {s.keepsakes.includes(z.id) && <Icon id="check" alt="Lost hour found" className="absolute -left-1 bottom-0 size-8" />}</motion.span>
                   <span className="mt-1 rounded-full bg-white px-2.5 py-0.5 font-display text-[15px] font-bold leading-tight shadow-soft">{shut ? `Lv ${z.unlockLevel}` : z.name}</span>
                 </button>
@@ -59,7 +59,7 @@ export function WorldMap({ zoneId }: { zoneId: ZoneId }) {
             <span key={w.species} className={`relative size-13 rounded-2xl p-0.5 ${today ? 'bg-gold-soft ring-3 ring-gold' : 'bg-cream'}`} title={e ? SPECIES[w.species].name : 'Not met yet'}><span className="block" style={e ? undefined : { filter: 'brightness(0) opacity(.28)' }}><CompanionSprite speciesId={w.species} name={e ? SPECIES[w.species].name : 'Not met yet'} /></span>{(e?.caught ?? 0) > 0 && <Icon id="check" alt="Befriended" className="absolute -bottom-1 -right-1 size-5" />}</span>); })}
           <span className="ml-auto flex flex-col items-end text-[13px] font-bold leading-tight text-ink-soft"><span>Lost hour</span><span className="mt-1 flex gap-1" role="img" aria-label={`${wins} of ${KEEPSAKE_WINS}`}>{Array.from({ length: KEEPSAKE_WINS }, (_, i) => <span key={i} className={`size-3 rounded-full ${i < wins ? 'bg-gold-deep' : 'bg-ink/15'}`} />)}</span></span>
         </div>
-        {breeze.zoneId === zone.id && !locked && <p className="mt-2 text-sm font-bold">Today's breeze: more {SPECIES[breeze.speciesId].name} than usual.</p>}
+        {breeze.zoneId === zone.id && !locked && <p className="mt-2 text-sm font-bold">Today's breeze: more {s.book[breeze.speciesId] ? SPECIES[breeze.speciesId].name : 'of someone new'} than usual.</p>}
         {tough && <p className="mt-2 text-sm font-bold">Bigger companions live here. You can always walk away.</p>}
         {locked ? <Button big icon="lock" aria-disabled className="mt-3 w-full" onClick={() => ui.toast(`Reach Lv ${zone.unlockLevel} with any companion. Your best is Lv ${top}.`)}>Opens at Lv {zone.unlockLevel}</Button>
           : <Button tone="coral" big icon="explore" className="mt-3 w-full" onClick={() => ui.explore(zone.id)}>Explore</Button>}
