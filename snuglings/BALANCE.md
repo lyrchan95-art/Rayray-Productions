@@ -15,7 +15,7 @@ flowchart LR
   Coins --> Grow["Level up, learn moves, evolve"]
   Friend --> Grow
   Grow -->|"opens zones"| Explore
-  Coins --> Shop["Food, orbs, toys"]
+  Coins --> Shop["Food, orbs, toys, room keepsakes"]
   Shop --> Care
   Nap --> Care
 ```
@@ -30,8 +30,9 @@ Care feeds battle, battle pays for care, and levels open the next patch of the m
 | Companion (owned) | uid, speciesId, nickname, level, xp, hp, hunger, happiness, energy, shiny, moves, metZone | save |
 | Move | type, power, accuracy, cooldown, effect | `data/moves.ts` |
 | Zone | era, level band, unlockLevel, wild (species and weight), keepsake | `data/zones.ts` |
+| Room keepsake | era, coin price, zone that must be open, position in the room | `data/decor.ts` |
 | Item | type, permanent, coin and gem price, effect | `data/items.ts` |
-| Player | coins, gems, party (4 max), den, inventory, book, zoneWins, keepsakes, counters, gift, quests, achievements | save |
+| Player | coins, gems, party (4 max), den, inventory, book, zoneWins, keepsakes, counters, decor, gift, quests, achievements | save |
 
 ## XP and levels (`xpCurve.ts`)
 
@@ -42,7 +43,7 @@ Care feeds battle, battle pays for care, and levels open the next patch of the m
 | Sidelines: 50% | The party keeps up without rotating everyone by hand. |
 | Loss: 30% | Losing still moves the bar. |
 | Care bonus: +15% happy, +10% fed (at 70 or more) | Care is an advantage, never a tax. Neglect stays at 1x. |
-| Training: `(4 + 2L) × (0.6 to 1.2)` for 15 energy | About a third of a battle. A quiet alternative, not a shortcut. |
+| Training: `(3 + 1.3L) × (0.4 to 1.2)` for 15 energy | Always under half a battle, even when perfect. The first playtest found the older, larger reward beat battling. |
 | Cap: Lv 40 | Two evolutions and every zone fit below it. |
 
 First evolution is at Lv 8, which is 12 on-level wins from the Lv 3 start.
@@ -55,17 +56,19 @@ First evolution is at Lv 8, which is 12 on-level wins from the Lv 3 start.
 
 ## Damage (`battleEngine.ts`)
 
-`power × attack ÷ defense × 1.3 scale × same-type × type × roll`, with these parts:
+`power × attack ÷ defense × 1.05 scale × same-type × type × rhythm × roll`, with these parts:
 
 | Part | Value | Why |
 |---|---|---|
 | Same-type bonus | ×1.15 | Rewards using your own type a little. |
 | Strong / weak | ×1.2 / ×0.85, cap ×1.3 | At ×1.5 one starter won only 16% in the first zone. Type should tilt a battle, not decide it. |
+| Rhythm (your side only) | +20% per different move in a row, up to +60%. A repeat resets it | Gives a reason to choose. Damage scale went from 1.3 to 1.05 so fights last long enough to build it. |
+| Nuzzle Bump | 38 power, heals 25% of the damage | The steady choice beside harder-hitting typed moves. |
 | Lucky bonk | 10%, ×1.5 | One surprise every couple of battles. |
 | Roll | 0.7 to 1.3 | Keeps repeat fights from playing out the same way. |
 | Cozy | ×1.1 attack | A visible reason to feed and play first. |
 | Attack and defense steps | 20% each, 3 at most | One boost is worth a turn, five are not. |
-| Wild companions | ×0.99 attack, pick the best move half the time | They feel alive, not optimal. |
+| Wild companions | ×1.16 attack, no Rhythm, pick the best move half the time | Balances your Rhythm. They feel alive, not optimal. |
 | From turn 12 | +15% damage per turn | Ends stalemates between two healers. |
 
 Speed decides who goes first. A win restores 25% health to everyone awake.
@@ -86,57 +89,59 @@ Speed decides who goes first. A win restores 25% health to everyone awake.
 | Tummy | −7 | Low enough to skip a day. |
 | Happiness | −5 | |
 | Energy | +25 | Time away is a rest. |
-| Health | +1% | |
+| Health | all of it | An hour away heals fully. A napper sleeps the whole hour, so nobody wakes at 1 health. |
 
-Time away counts for 8 hours at most, and needs stop at 20. A month away looks the same as one night. Rest is free, instant, wakes nappers, and gives 45 energy and 60% health, so there is no dead end. If the pantry is empty, porridge is free.
+Time away counts for 8 hours at most, and needs stop at 20. A month away looks the same as one night. Rest is free, instant, wakes nappers, and gives 45 energy and full health, so there is no dead end. If the pantry is empty, porridge is free.
 
 ## Economy (`rewards.ts`, `data/items.ts`)
 
 - Win: `12 + 3 × level` coins. Catch: `8 + 2 × level`, plus 25 coins and 1 gem for a new kind.
 - 40% of wins drop a Cozy Orb, which costs 15 coins. One win pays for at least one orb either way.
 - Gems come only from new kinds, goals and presents. No real money exists in the game.
-- Permanent toys (160 and 380 coins) are the long-term coin goals.
+- Permanent toys (160 and 380 coins) and five room keepsakes (150, 350, 600, 900, 1,400) are the coin goals. One opens with each zone. They give no bonus on purpose.
 
 ## Exploring (`encounter.ts`)
 
+- First trips: the first wild friend never resists your starter's moves. For the first five trips nobody is strong against your starter, and new faces come before repeats.
 - 14% of trips are a find instead of a battle, never in the first two trips.
-- Sparkling companions: 1 in 48. Often enough to see one in the first few days.
+- Sparkling companions: 1 in 48. Often enough to see one in the first few days. They get their own entrance, and hang on at 1 health once so they cannot be tuckered out by accident.
 - Starling is the rarest encounter. Its chance climbs with each trip that misses it, up to 15%.
 - Today's breeze makes one uncommon species 2.5x more likely, a small reason to visit a different zone each day.
 - Wild levels are 0 to 2 below your lead, held inside the zone's band.
 
 ## Simulation results
 
+The simulated player picks the strongest move, Rhythm included, 70% of the time and any move otherwise. Results use 1,000 battles per cell. At 100 per cell the margin of error is about ±5 points on a zone average, enough to flag a zone that is fine, so 1,000 is the default. Run `npm run sim 100` for the quick version.
 
-On-level solo battles, no items, neutral care, 100 per cell. Zone average must be 55-75%; no single lead may fall below 40%.
+On-level solo battles, no items, neutral care, 1000 per cell. Zone average must be 55-75%; no single lead may fall below 40%.
 
 | Zone | Lead | Win % | Avg turns | Longest | Catch % per encounter | Throws per catch | Flag |
 |---|---|---|---|---|---|---|---|
-| Sunpetal Meadow | Emberkit line | 86 | 3.8 | 5 | 97 | 1.2 | |
-| Sunpetal Meadow | Sproutle line | 76 | 4.7 | 6 | 99 | 1.1 | |
-| Sunpetal Meadow | Bubblit line | 67 | 4.7 | 7 | 100 | 1.1 | |
-| Sunpetal Meadow | Local friends | 45 | 4.4 | 6 | 89 | 1.2 | |
-| **Sunpetal Meadow** | **average** | **69** | **4.4** | | **96** | | ok |
-| Ember Ridge | Emberkit line | 84 | 4.0 | 6 | 88 | 1.2 | |
-| Ember Ridge | Sproutle line | 62 | 5.1 | 8 | 93 | 1.2 | |
-| Ember Ridge | Bubblit line | 99 | 4.1 | 8 | 98 | 1.2 | |
-| Ember Ridge | Local friends | 53 | 4.6 | 7 | 87 | 1.2 | |
-| **Ember Ridge** | **average** | **75** | **4.5** | | **92** | | ok |
-| Whisper Woods | Emberkit line | 92 | 5.3 | 14 | 81 | 1.4 | |
-| Whisper Woods | Sproutle line | 68 | 7.9 | 15 | 77 | 1.4 | |
-| Whisper Woods | Bubblit line | 43 | 7.1 | 16 | 71 | 1.3 | |
-| Whisper Woods | Local friends | 60 | 7.7 | 19 | 82 | 1.3 | |
-| **Whisper Woods** | **average** | **66** | **7.0** | | **78** | | ok |
-| Dewdrop Shores | Emberkit line | 51 | 4.0 | 7 | 60 | 1.4 | |
-| Dewdrop Shores | Sproutle line | 93 | 3.8 | 9 | 94 | 1.3 | |
-| Dewdrop Shores | Bubblit line | 80 | 3.8 | 6 | 92 | 1.2 | |
-| Dewdrop Shores | Local friends | 61 | 4.5 | 12 | 81 | 1.2 | |
-| **Dewdrop Shores** | **average** | **71** | **4.0** | | **82** | | ok |
-| Starlight Peaks | Emberkit line | 85 | 3.1 | 6 | 81 | 1.3 | |
-| Starlight Peaks | Sproutle line | 67 | 3.7 | 6 | 86 | 1.3 | |
-| Starlight Peaks | Bubblit line | 72 | 3.2 | 5 | 83 | 1.4 | |
-| Starlight Peaks | Local friends | 52 | 3.2 | 5 | 70 | 1.4 | |
-| **Starlight Peaks** | **average** | **69** | **3.3** | | **80** | | ok |
+| Sunpetal Meadow | Emberkit line | 78 | 4.7 | 7 | 95 | 1.2 | |
+| Sunpetal Meadow | Sproutle line | 73 | 5.8 | 9 | 96 | 1.2 | |
+| Sunpetal Meadow | Bubblit line | 50 | 5.2 | 8 | 95 | 1.2 | |
+| Sunpetal Meadow | Local friends | 54 | 5.3 | 7 | 86 | 1.2 | |
+| **Sunpetal Meadow** | **average** | **63** | **5.2** | | **93** | | ok |
+| Ember Ridge | Emberkit line | 80 | 4.4 | 8 | 80 | 1.2 | |
+| Ember Ridge | Sproutle line | 61 | 5.4 | 9 | 81 | 1.2 | |
+| Ember Ridge | Bubblit line | 99 | 4.4 | 10 | 95 | 1.2 | |
+| Ember Ridge | Local friends | 58 | 5.0 | 9 | 82 | 1.2 | |
+| **Ember Ridge** | **average** | **74** | **4.8** | | **85** | | ok |
+| Whisper Woods | Emberkit line | 90 | 5.1 | 14 | 76 | 1.3 | |
+| Whisper Woods | Sproutle line | 80 | 7.3 | 18 | 86 | 1.3 | |
+| Whisper Woods | Bubblit line | 55 | 6.4 | 16 | 71 | 1.3 | |
+| Whisper Woods | Local friends | 74 | 7.6 | 21 | 77 | 1.4 | |
+| **Whisper Woods** | **average** | **75** | **6.6** | | **78** | | ok |
+| Dewdrop Shores | Emberkit line | 51 | 4.1 | 11 | 59 | 1.3 | |
+| Dewdrop Shores | Sproutle line | 92 | 4.1 | 10 | 89 | 1.2 | |
+| Dewdrop Shores | Bubblit line | 76 | 3.8 | 7 | 85 | 1.2 | |
+| Dewdrop Shores | Local friends | 64 | 4.3 | 14 | 75 | 1.2 | |
+| **Dewdrop Shores** | **average** | **71** | **4.1** | | **77** | | ok |
+| Starlight Peaks | Emberkit line | 77 | 3.2 | 5 | 72 | 1.3 | |
+| Starlight Peaks | Sproutle line | 54 | 3.7 | 7 | 79 | 1.3 | |
+| Starlight Peaks | Bubblit line | 70 | 3.2 | 5 | 79 | 1.3 | |
+| Starlight Peaks | Local friends | 46 | 3.3 | 6 | 64 | 1.4 | |
+| **Starlight Peaks** | **average** | **62** | **3.4** | | **73** | | ok |
 
 Catch chance over 1000 throws (common = Petalit, rare = Shadowmoth)
 

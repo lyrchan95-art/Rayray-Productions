@@ -1,0 +1,33 @@
+# Roadmap
+
+## Done
+
+| Loop | Built |
+|---|---|
+| 0 Foundation | Design tokens, screen specs, data model, all content tables, 180 original pictures, asset gate |
+| 1 Core | Starter choice, home care, five zones, battles, befriending, saving |
+| 2 Collection | 24 species, party and den, evolution, moves, book, shop, types |
+| 3 Retention | Daily present, daily goals, long goals, today's breeze, lost hours, no-guilt time away |
+| 4.1 Polish | Rhythm, faces, catch and milestone moments, room keepsakes |
+| 4.2 Polish | Visible health, fair first trips, sparkling event, level-up payoff |
+
+## In progress
+
+Nothing.
+
+## Next
+
+1. Play it with real people on real phones, and listen to the sound.
+2. Naming a friend when it joins, instead of only later in Party.
+3. Something to do with 20,000 coins after the last lost hour is found.
+4. A sixth zone once the fifth hour is home.
+
+## Cut
+
+| Idea | Why |
+|---|---|
+| Trading and online battles | Needs a server and moderation |
+| Real money | Against the tone |
+| Pets that get sick or leave | Guilt is not cozy |
+| Exact catch percentages | Words are quicker to read |
+| Recorded music | Kept to synthesised sounds, no audio files |

@@ -16,3 +16,6 @@ Where the roles disagreed, and who won. Game Designer decides fun and balance, D
 | 10 | Should room keepsakes give bonuses? | Game Designer considered small XP bonuses. | No. If they helped, buying them would be a duty. They are there to be liked. |
 | 11 | How good is training? | The playtester earned nearly a battle's XP in five seconds. | Cut by about a third. A perfect session is always under half a battle, checked for every level. |
 | 12 | Milestones on the reward card or on their own? | Engineer liked one card. Playtester missed both events. | Their own full screen, one tap each, before the card. |
+| 13 | Can a sparkling friend be tuckered out? | QA wanted the same rules for all. The playtester lost one without noticing. | It hangs on at 1 health once. After that the normal rules apply. |
+| 14 | Should the first fights avoid bad matchups? | Game Designer worried it hides the type system. The playtester lost fight four and blamed the game. | Yes, for five trips. The type lesson comes after the player has two friends to swap between. |
+| 15 | 100 battles per cell, as asked, or more? | QA found that 100 flags zones that are fine at 3,000. | 1,000 by default. 100 is still one argument away. |

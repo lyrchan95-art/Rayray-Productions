@@ -1,0 +1,20 @@
+# Snuglings
+
+A cozy pet-collecting game for the phone. Care for a companion, wander through five patched-together old ages, befriend 24 creatures, and bring home the five hours that escaped from your clock.
+
+```bash
+npm install
+npm run dev
+```
+
+| Command | What it does |
+|---|---|
+| `npm run build` | Checks that every id has art, checks types, builds to `dist/` |
+| `npm run build:single` | The whole game in one HTML file, in `dist-single/` |
+| `npm test` | Unit tests |
+| `npm run sim` | Balance simulation. Add a number for battles per cell |
+| `npm run art` | Redraws the SVG art |
+
+**Replace a picture:** put `petalit.png` beside `src/assets/companions/petalit.svg`. The PNG wins, no code changes. Add `petalit-happy.png`, `-asleep` and `-hurt` for its other faces.
+
+**Reading order:** [design](docs/DESIGN.md), [balance](BALANCE.md), [decisions](DECISIONS.md), [playtests](PLAYTEST.md), [QA](QA_REPORT.md), [roadmap](ROADMAP.md).
