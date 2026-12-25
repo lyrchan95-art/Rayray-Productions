@@ -67,6 +67,7 @@ export function BoxItem({ item, selected, box, onSelect, onDragging }: Props) {
       x.set(x.get() - (now.x - before.x) * u); y.set(y.get() - (now.y - before.y) * u)
       haptics.snap()
     }
+    if (e.type !== 'pointercancel') useStore.getState().learn('move')
     settle(); setTimeout(() => setHeld(false), 140)
   }
 
@@ -87,7 +88,7 @@ export function BoxItem({ item, selected, box, onSelect, onDragging }: Props) {
   }
   const hUp = () => {
     if (!h.current) return
-    h.current = null
+    h.current = null; useStore.getState().learn('twist')
     const u = unit(), b = item, rot = (item.rot + turn.get()) % 360
     change(item.uid, { rot, scale: item.scale * size.get() })
     const now = useStore.getState().items.find(i => i.uid === item.uid)!

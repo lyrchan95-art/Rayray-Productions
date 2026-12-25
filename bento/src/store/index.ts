@@ -22,10 +22,14 @@ interface State {
   peels: number; installed: number; skipWeeks: number
   streak: { last: string; count: number }; votes: Record<string, string>; likes: string[]
   prefs: Prefs
+  /** Gestures this person has already used, so each hint retires once it has done its job. */
+  learned: Gesture[]
 }
+export type Gesture = 'add' | 'move' | 'twist'
 /** `was` is the earlier version, present only when saving changed a box that already existed. */
 interface Saved { box: SavedBox; was?: SavedBox }
 interface Actions {
+  learn(g: Gesture): void
   add(sid: string, at?: { x: number; y: number }): string | null; place(sid: string): { id: string; over?: string } | null; toBack(id: string): void
   change(id: string, patch: Partial<Placement>, top?: boolean): boolean
   remove(id: string): void; duplicate(id: string): string | null; swap(id: string, sid: string): void
@@ -39,7 +43,7 @@ const initial = (): State => ({
   items: STARTER_BOX, boxId: null, name: '', past: [], future: [],
   saved: [], plan: {}, basket: [], checked: {}, custom: [], fridge: [],
   owned: [...STICKERS.filter(s => s.pack === 'starter').map(s => s.id), 'octopus'],
-  peels: 3, installed: Date.now(), skipWeeks: 0, streak: { last: '', count: 0 }, votes: {}, likes: [],
+  peels: 3, installed: Date.now(), skipWeeks: 0, streak: { last: '', count: 0 }, votes: {}, likes: [], learned: [],
   prefs: { name: '', diet: 'any', allergies: [], budget: 8, goal: 'balanced', kitchen: 'full', plus: true },
 })
 
@@ -101,6 +105,7 @@ export const useStore = create<State & Actions>()(persist((set, get) => {
     },
     undo: () => set(s => (s.past.length ? { ...s.past.at(-1)!, past: s.past.slice(0, -1), future: [draft(s), ...s.future] } : s)),
     redo: () => set(s => (s.future.length ? { ...s.future[0], future: s.future.slice(1), past: [...s.past, draft(s)] } : s)),
+    learn: g => { if (!get().learned.includes(g)) set(s => ({ learned: [...s.learned, g] })) },
     clear: () => commit([], blank),
     fill(sids) {
       const items: Placement[] = []

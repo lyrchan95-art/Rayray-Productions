@@ -7,7 +7,7 @@ import { allowed, prepMinutes, tips, totals, verdict } from '../core/nutrition'
 import { liveStreak, weekday } from '../core/packs'
 import { SCENES, STICKERS } from '../data'
 import { haptics } from '../services'
-import { sizeOf, sticker, useStore } from '../store'
+import { sizeOf, sticker, useStore, type Gesture } from '../store'
 import { BoxItem, flights } from '../ui/BoxItem'
 import { BoxView, imgOf, place } from '../ui/BoxView'
 import { IconButton, Logo, Squiggle, cx, money, toast } from '../ui/kit'
@@ -17,10 +17,11 @@ import { useFit } from '../ui/useFit'
 
 const CATS: [Category, string, string][] = [['mains', 'Mains', 'salmon'], ['protein', 'Protein', 'egg'], ['sides', 'Sides', 'broccoli'], ['fruits', 'Fruits', 'strawberry'], ['extras', 'Extras', 'bear'], ['sauces', 'Sauces', 'chili']]
 const S = SCENES.box
+const HINTS: [Gesture, string][] = [['add', 'Tap a sticker, or drag it up into the box'], ['move', 'Drag any food to move it, or out to remove it'], ['twist', 'Tap a food to twist or resize it']]
 
 export default function Builder() {
   const nav = useNavigate()
-  const { items, prefs, owned, custom, fridge, streak, past, future, name, saved, plan } = useStore()
+  const { items, prefs, owned, custom, fridge, streak, past, future, name, saved, plan, learned } = useStore()
   const { add, place: place_, toBack, change, remove, duplicate, undo, redo, clear, save, keepBoth } = useStore.getState()
   const [cat, setCat] = useState<Category>('mains'), [sel, setSel] = useState<string | null>(null)
   const [drag, setDrag] = useState<'in' | 'out' | null>(null), [ghost, setGhost] = useState<{ sid: string; x: number; y: number } | null>(null)
@@ -28,6 +29,7 @@ export default function Builder() {
   const box = useRef<HTMLDivElement>(null), [fitRef, width] = useFit(S.aspect)
   const t = totals(items, sticker), mood = verdict(items, sticker), days = liveStreak(streak, new Date())
   const today = saved.find(b => b.id === plan[weekday(new Date())])
+  const hint = saved.length < 2 && items.length > 0 && HINTS.find(([g]) => !learned.includes(g))
   const chosen = items.find(i => i.uid === sel)
   const warn = tips(items, sticker, prefs).find(x => x.tone === 'warn')
 
@@ -51,7 +53,7 @@ export default function Builder() {
     if (!id) { if (!tap) toast('Drop it inside a compartment'); return }
     const now = useStore.getState().items.find(i => i.uid === id)!
     flights.set(id, { x: (p.x - now.x) * p.u, y: (p.y - now.y) * p.u })
-    haptics.tap()
+    haptics.tap(); useStore.getState().learn('add')
     if (put?.over) toast(`Swapped out ${put.over.toLowerCase()}`, ['Undo', undo])
   }
   const makeReal = () => {
@@ -104,6 +106,9 @@ export default function Builder() {
                 </motion.div>)
             })()}
           </AnimatePresence>
+        </div>
+        <div role="status" className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center px-4">
+          <AnimatePresence mode="wait">{hint && !drag && !ghost && <motion.p key={hint[0] + !!chosen} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ delay: 0.25 }} className="whitespace-nowrap rounded-full bg-butter px-4 py-1.5 text-center text-[14px] font-semibold shadow-soft">{hint[0] === 'twist' && chosen ? 'Pull the red dot' : hint[1]}</motion.p>}</AnimatePresence>
         </div>
         <AnimatePresence>{drag === 'out' && <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="absolute bottom-1 z-10 flex items-center gap-2 rounded-full bg-coral-ink px-4 py-2 text-[15px] font-bold text-white"><Trash2 size={17} />Let go to remove</motion.div>}</AnimatePresence>
       </div>
