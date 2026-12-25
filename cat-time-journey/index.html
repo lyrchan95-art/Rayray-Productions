@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>貓步時光</title>
+<meta name="claude:search" content="貓步時光是一款繁體中文的療癒系養貓與時光旅行小遊戲。玩家帶著貓咪年糕走訪長安燈市、江戶茶屋、電車站、柑仔店與星海天文台，接待旅客、尋找時光碎片、逛商店、佈置家園。天藍與奶油色的手繪動漫風格，手機與電腦都能玩。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#8fc8ee">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=LXGW+WenKai+TC:wght@700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" data-view="title">
+  <img id="bg" alt="">
+  <header id="top" hidden>
+    <h1 id="ribbon"><svg viewBox="0 0 64 48" aria-hidden="true"><path d="M2 24 60 3 44 44 27 31Z" fill="#fff"/><path d="M60 3 27 31 24 45 34 36Z" fill="#b9dcf5"/><path d="M60 3 2 24 27 31Z" fill="#eaf6ff"/></svg><span id="ribbonText">旅程</span></h1>
+    <div id="purse"><span class="chip" id="coins" aria-label="貓幣"></span><span class="chip" id="shards" aria-label="時光碎片"></span><button class="mini" id="sound" aria-pressed="true" aria-label="聲音"></button></div>
+  </header>
+  <main id="view" aria-live="off"></main>
+  <nav id="nav" hidden aria-label="主選單"></nav>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="modal" hidden></div>
+</div>
+<noscript>這個遊戲需要開啟 JavaScript。</noscript>
+<script src="characters.js"></script>
+<script src="world.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
