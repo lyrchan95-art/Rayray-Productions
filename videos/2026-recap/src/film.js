@@ -14,7 +14,9 @@ const SHIM=()=>{const R={now:performance.now.bind(performance),D:Date,raf:window
    if(own.has(a)&&a.playState!='finished'){const c=own.get(a)+dt*(a.playbackRate||1);own.set(a,c);const e=a.effect.getComputedTiming().endTime;if(c>=e){own.delete(a);a.finish()}else a.currentTime=c}}catch(e){}}}
  (function auto(){if(!man){const n=R.now();step(Math.min(50,n-last),false);last=n;R.raf(auto)}})();
  window.__man=()=>{man=true};window.__auto=()=>{man=false;last=R.now();(function auto(){if(!man){const n=R.now();step(Math.min(50,n-last),false);last=n;R.raf(auto)}})()};
- window.__step=dt=>new Promise(r=>{step(dt,true);const c=new MessageChannel();c.port1.onmessage=()=>r();c.port2.postMessage(0)});
+ window.__hide=[];const hid=()=>{for(const re of window.__hide){const w=document.createTreeWalker(document.body,4);let n;while(n=w.nextNode())if(re.test(n.data)){let e=n.parentElement;while(e.parentElement&&e.parentElement!==document.body&&e.parentElement.textContent.trim().length<window.__hmax)e=e.parentElement;e.style.setProperty('visibility','hidden','important')}}};
+ window.__fast=ms=>{for(let i=0;i<ms/50;i++)step(50,true)};
+ window.__step=dt=>new Promise(r=>{step(dt,true);if(window.__hide.length)hid();const c=new MessageChannel();c.port1.onmessage=()=>r();c.port2.postMessage(0)});
  // cursor
  window.__cur=(x,y,d,on)=>{let e=document.getElementById('__c');if(!e){e=document.createElement('div');e.id='__c';e.style.cssText='position:fixed;left:0;top:0;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;border:4px solid #fff;background:rgba(255,255,255,.28);box-shadow:0 0 0 2px rgba(20,16,40,.55),0 4px 14px rgba(0,0,0,.4);z-index:2147483647;pointer-events:none';document.documentElement.appendChild(e)}e.style.display=on?'block':'none';e.style.transform=`translate(${x}px,${y}px) scale(${d?.68:1})`};
 };
@@ -37,7 +39,7 @@ async function film(b,port,id,o){const land=o=='l',vp=land?{width:1280,height:72
   drag:async(a,z,s=.8)=>{await X.move(a,.3);dn=true;await p.mouse.down();await X.move(z,s);dn=false;await p.mouse.up();await fr()},
   key:async(k,s)=>{await p.keyboard.down(k);await X.roll(s);await p.keyboard.up(k)},
   scroll:async(to,s,sel)=>{const f=await p.evaluate(q=>q?document.querySelector(q).scrollTop:scrollY,sel);const N=Math.round(s*30);for(let i=1;i<=N;i++){await p.evaluate(([q,y])=>q?document.querySelector(q).scrollTop=y:window.scrollTo({top:y,behavior:'instant'}),[sel,f+(to-f)*ease(i/N)]);await fr()}},
-  hide:()=>{cur=false},log:m=>log.push(m)};
+  hide:()=>{cur=false},hideText:(s,m=260)=>p.evaluate(([s,m])=>{window.__hmax=m;window.__hide.push(new RegExp(s))},[s,m]),log:m=>log.push(m)};
  const t0=Date.now();try{await p.goto(`http://127.0.0.1:${port}/${slug}/`,{waitUntil:'load',timeout:60000});await p.addStyleTag({content:'html{scroll-behavior:auto!important}::-webkit-scrollbar{display:none}'}).catch(()=>{});await p.waitForTimeout(r.load||2500);
   if(r.pre)await r.pre(X);await X.man();await r.go(X)}catch(e){log.push('ERR '+e.message.slice(0,160))}
  await c.close().catch(()=>{});fs.writeFileSync(out+'/marks.json',JSON.stringify(marks));console.log(id,o,n+'f',((Date.now()-t0)/1000).toFixed(0)+'s',log.slice(0,4).join(' ; '))}

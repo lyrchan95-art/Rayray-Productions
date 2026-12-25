@@ -67,12 +67,12 @@ if v=='en1':
         t0=b*bar;ch=prog[b%4];soft=feel[0]<=t0+.01<feel[1];br=end-bt*2.2
         for o,i in pat:
             t=t0+o*bt
-            if br<t<end-.01 or t>end+bar:continue
+            if br<t<end-.01 or t>T-1.3:continue
             (mus.add(ep(ch[i]+12,1.2),t,.16,.2) if soft else mus.add(marimba(ch[i]+12),t,.26,(-1)**i*.35))
         if not(br<t0<end-.01):mus.add(pad(ch,bar+.4,700 if soft else 1100),t0,.16 if soft else .09)
         for q in range(8):
             t=t0+q*bt/2
-            if br<t<end-.01 or t>end+bar*.99:continue
+            if br<t<end-.01 or t>T-1.3:continue
             if t>=bt*4 or q%2==0:dry.add(shk(.03 if q%2 else .05),t,.18 if not soft else .1,.3)
             if not soft and q in(0,3,4,6):mus.add(bass(root[b%4]+(12 if q==3 else 0),bt*.55),t,.3)
             if soft and q==0:mus.add(bass(root[b%4],bt*2.5),t,.26)
@@ -100,14 +100,14 @@ elif v=='en2':
         arp=[0,2,1,3,2,1,3,2]
         for i,k in enumerate(arp):
             t=t0+i*bt/2
-            if br<t<end-.01 or t>end+bar:continue
+            if br<t<end-.01 or t>T-1.3:continue
             if t0<S['dc08']['t0']-.5 and i%2:continue
             mus.add(box(ch[k]+12+(12 if i==3 else 0),2),t,.15,(i%3-1)*.4)
-        if not(br<t0<end-.01) and t0<end+bar:mus.add(pad([c-12 for c in ch]+[ch[2]],bar+.6,650),t0,.24);mus.add(bass(ch[0]-24,bar*.9),t0,.2)
+        if not(br<t0<end-.01) and t0<T-1:mus.add(pad([c-12 for c in ch]+[ch[2]],bar+.6,650),t0,.24);mus.add(bass(ch[0]-24,bar*.9),t0,.2)
         if odd[1]>t0>=S['dc08']['t0']-.5 or t0>S['9d75']['t0']-.5:
             for q in(0,2):
                 t=t0+q*bt
-                if not(br<t<end+9):dry.add(kick(),t,.3)
+                if not(br<t<end-.01 or t>T-1.3):dry.add(kick(),t,.3)
             for q in range(8):
                 t=t0+q*bt/2
                 if t<br:dry.add(shk(.04),t,.08+.05*(q%2),.4)
@@ -134,15 +134,15 @@ else:
         t0=b*bar;ch=prog[b%4];br=end-bt*1.6
         for i,(o,m) in enumerate(lead[b%4]):
             t=t0+o*bt
-            if br<t<end-.01 or t>end+bar*.9:continue
+            if br<t<end-.01 or t>T-1.3:continue
             mus.add(ks(m,1.4,.45),t,.17,(-1)**i*.3)
         for o in(0,1.5,2.5):
             t=t0+o*bt
-            if br<t<end-.01 or t>end+bar*.9:continue
+            if br<t<end-.01 or t>T-1.3:continue
             for c in ch:mus.add(ep(c,bt*1.3),t,.06,(c%3-1)*.3)
         for q in range(16):
             t=t0+q*bt/4+(.018 if q%2 else 0)
-            if br<t<end-.01 or t>end+bar*.9:continue
+            if br<t<end-.01 or t>T-1.3:continue
             ca=calm[0]<=t<calm[1]
             if q%2==0:dry.add(shk(.045 if q%4 else .03),t,.13 if not ca else .06,.3)
             if q in(0,7,10) and not ca:dry.add(kick(),t,.5)
@@ -160,6 +160,10 @@ else:
 for c in cuts[1:]:sfx.add(whoosh(.36),c-.2,.17)
 sfx.add(whoosh(.9),mid-.45,.4);sfx.add(rise(1.0),end-1.25,.0)
 sfx.add(thud(),end+.02,.6);[sfx.add(bell(f,3.5),end+.02+i*.05,.13,(i-1)*.4) for i,f in enumerate((523,784,1047))]
+fc={'en1':(48,60,64,67,72),'en2':(45,57,60,64,69),'yue':(50,62,66,69,74)}[v]
+mus.add(pad(fc,T-end-.1,800),end,.2)
+for i,m in enumerate(fc):mus.add((marimba if v=='en1' else box if v=='en2' else ks)(m+(12 if i else 0),2.2),T-1.25+i*.045,.24,(i-2)*.25)
+sfx.add(thud(),T-1.25,.4)
 def rev(L,R,d=1.8,g=.22):
     t=tt(d);o=[]
     for x in(L,R):
@@ -183,5 +187,5 @@ def room(x):return x
 o=mx*.62+vo*1.25;o=o[:,:N];f=int(.6*SR);o[:,-f:]*=np.linspace(1,0,f);o=np.tanh(o*1.1);o*=.9/np.abs(o).max()
 pc=(o.T*32767).astype('<i2').tobytes()
 subprocess.run(['ffmpeg','-v','error','-y','-f','s16le','-ar','48000','-ac','2','-i','-',W+f'out/{v}_raw.wav'],input=pc)
-subprocess.run(['ffmpeg','-v','error','-y','-i',W+f'out/{v}_raw.wav','-af','loudnorm=I=-14:TP=-1.2:LRA=9:linear=false','-ar','48000',W+f'out/{v}.wav'])
+subprocess.run(['ffmpeg','-v','error','-y','-i',W+f'out/{v}_raw.wav','-af','loudnorm=I=-14:TP=-1.2:LRA=9:linear=false,volume='+str({'en1':1.0,'en2':.6,'yue':0}[v])+'dB,alimiter=limit=.8:level=0:attack=2','-ar','48000',W+f'out/{v}.wav'])
 vv=20*np.log10(np.sqrt((vo[:N][env[:N]>.6]**2).mean())*1.25);mm=20*np.log10(np.sqrt((mx[0,:N][env[:N]>.6]**2).mean())*.62);print(v,'voice vs bed dB',round(vv-mm,1))

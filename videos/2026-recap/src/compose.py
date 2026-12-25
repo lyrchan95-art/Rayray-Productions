@@ -10,6 +10,12 @@ def tile(i,f):
     if k not in tiles:
         im=cv2.imread(W+f'tiles/{order[i][1]}/{f:02d}.jpg')
         if im is None:im=cv2.imread(W+f'tiles/{order[i][1]}/00.jpg')
+        
+        if order[i][1] in('c86b','112d','9a21','b02e'):im=cv2.GaussianBlur(im,(0,0),15)
+        if im.std()<14:
+            for j in list(range(39,-1,-1)):
+                q=cv2.imread(W+f'tiles/{order[i][1]}/{j:02d}.jpg')
+                if q is not None and q.std()>im.std()+8:im=q;break
         h=int(540*CH/CW);y=int((960-h)*.25) if h<960 else 0;tiles[k]=cv2.resize(im[y:y+h],None,fx=.75,fy=.75,interpolation=cv2.INTER_AREA)
     return tiles[k]
 nums=[cv2.imread(W+f'ov/num/{i+1}.png',-1) for i in range(80)]
@@ -31,10 +37,20 @@ def wall(t,z,cx,cy,alpha,gap=5,hl=None):
 eo=lambda x:1-(1-min(1,max(0,x)))**3
 ss=lambda x:(lambda q:q*q*(3-2*q))(min(1,max(0,x)))
 meta={};cache={}
+def spikes(d,n):
+    p=d+'spike.json'
+    if os.path.exists(p):return set(json.load(open(p)))
+    a=[cv2.resize(cv2.imread(d+f'{i:04d}.jpg',cv2.IMREAD_REDUCED_GRAYSCALE_8),(48,48),interpolation=cv2.INTER_AREA).astype(float) for i in range(n)]
+    s=[i for i in range(1,n-1) if min(abs(a[i]-a[i-1]).mean(),abs(a[i]-a[i+1]).mean())>9 and abs(a[i-1]-a[i+1]).mean()<.4*min(abs(a[i]-a[i-1]).mean(),abs(a[i]-a[i+1]).mean())]
+    json.dump(s,open(p,'w'));print('spikes',d[-8:],s,flush=True);return set(s)
+bad={}
 def clip(f,mode,n):
     k=f'{f}_{mode}';d=W+f'footage/{k}/'
     if k not in meta:meta[k]=len([x for x in os.listdir(d) if x.endswith('jpg')])
-    n=min(meta[k]-1,max(0,n));kk=(k,n)
+    if k not in bad:bad[k]=spikes(d,meta[k])
+    n=min(meta[k]-1,max(0,n))
+    while n in bad[k]:n-=1
+    kk=(k,n)
     if kk not in cache:
         if len(cache)>6:cache.clear()
         cache[kk]=cv2.imread(d+f'{n:04d}.jpg')
@@ -54,7 +70,7 @@ def frame(t):
         k=ss(lt/3.1);z=2.9+(1-2.9)*k;hx,hy=OW/2/2.9,OH/2/2.9;cx=hx+(OW/2-hx)*k;cy=hy+(OH/2-hy)*k
         cx=max(OW/2/z,min(OW-OW/2/z,cx));cy=max(OH/2/z,min(OH-OH/2/z,cy))
         def al(i):
-            b=(t-(i/80)**.8*1.75+.25)/.22;return (min(1,max(0,b)),.7+.3*eo(b)) if b>0 else (0,1)
+            b=(t-(i/80)**.8*1.75+.55)/.22;return (min(1,max(0,b)),.7+.3*eo(b)) if b>0 else (0,1)
         return wall(t,z*(1+.02*max(0,lt-3.1)),cx,cy,al)
     if n=='wall_win':
         def al(i):
@@ -69,14 +85,19 @@ def frame(t):
         if e not in ends:ends.clear();ends[e]=cv2.GaussianBlur(wall(t+3,1.13+.05*eo(lt/3),OW/2,OH/2,lambda i:(.85,1)),(0,0),4)
         return ends[e]
     c=S[v][n];pr=lt/D;punch=.045*(1-eo(lt/.28))
+    G=c.get('segs_'+o) or c.get('segs');pan=land and c['l']=='p'
+    cn=lambda a,sp:min(c.get('cap',9999),round(a+lt*30*sp))
+    if G:
+        g=[x for x in G if lt>=x[0]-1e-4][-1];st=lt-g[0];im=clip(g[1],g[2] or o,round(g[3]+st*30*g[4]));zz=g[7]+.03*st+.04*(1-eo(st/.22))
+        if not pan:return zoom(im,zz,g[5],g[6],OW,OH)
     if land and c['l']=='p':
-        im=clip(c['f'],'p',round(c['a']+lt*30*c['sp']))
+        im=im if G else clip(c['f'],'p',cn(c['a'],c['sp']))
         bg=cv2.resize(cv2.GaussianBlur(cv2.resize(im[500:1100],(192,108),interpolation=cv2.INTER_AREA),(0,0),7),(1920,1080),interpolation=cv2.INTER_CUBIC).astype(np.float32)
         g=bg.mean(2,keepdims=True);bg=np.clip(g+(bg-g)*1.5,0,255)*.62;bg=bg*(1-GRADE[1])+np.float32(GRADE[0])*GRADE[1];bg*=shad
-        p=zoom(im,c['z0']+(c['z1']-c['z0'])*pr+punch,c['fx'],c['fy'],PW,PH);full=np.zeros((1080,1920,3),np.float32);full[PY:PY+PH,PX:PX+PW]=p
+        p=zoom(im,zz if G else c['z0']+(c['z1']-c['z0'])*pr+punch,c['fx'],c['fy'],PW,PH);full=np.zeros((1080,1920,3),np.float32);full[PY:PY+PH,PX:PX+PW]=p
         return (bg*(1-mk)+full*mk).clip(0,255).astype(np.uint8)
-    if land:im=clip(c['f'],'l',round(c['la']+lt*30*c['ls']));return zoom(im,c['l0']+(c['l1']-c['l0'])*pr+punch,c['lx'],c['ly'],OW,OH)
-    im=clip(c['f'],'p',round(c['a']+lt*30*c['sp']));return zoom(im,c['z0']+(c['z1']-c['z0'])*pr+punch,c['fx'],c['fy'],OW,OH)
+    if land:im=clip(c['f'],'l',cn(c['la'],c['ls']));return zoom(im,c['l0']+(c['l1']-c['l0'])*pr+punch,c['lx'],c['ly'],OW,OH)
+    im=clip(c['f'],'p',cn(c['a'],c['sp']));return zoom(im,c['z0']+(c['z1']-c['z0'])*pr+punch,c['fx'],c['fy'],OW,OH)
 oc=[None,None]
 def over(im,i,m):
     if oc[0]!=m:
