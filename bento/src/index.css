@@ -1,0 +1,37 @@
+@import 'tailwindcss';
+
+/* colours come from src/design/tokens.ts via --t-* */
+@theme inline {
+  --color-cream: var(--t-cream); --color-paper: var(--t-paper); --color-oat: var(--t-oat); --color-line: var(--t-line);
+  --color-ink: var(--t-ink); --color-soft: var(--t-soft);
+  --color-coral: var(--t-coral); --color-coral-ink: var(--t-coral-ink); --color-peach: var(--t-peach);
+  --color-sage: var(--t-sage); --color-leaf: var(--t-leaf); --color-lilac: var(--t-lilac); --color-butter: var(--t-butter); --color-sky: var(--t-sky);
+  --font-sans: 'Figtree Variable', system-ui, sans-serif;
+  --font-display: 'Grandstander Variable', 'Figtree Variable', sans-serif;
+  --font-hand: 'Gochi Hand', cursive;
+  --shadow-soft: 0 1px 2px rgb(96 68 44 / .1), 0 3px 10px rgb(96 68 44 / .08);
+  --shadow-lift: 0 2px 4px rgb(96 68 44 / .14), 0 10px 28px rgb(96 68 44 / .2);
+  --shadow-tray: 0 -3px 18px rgb(96 68 44 / .1);
+}
+@custom-variant short (@media (max-height: 760px));
+
+html, body, #root { height: 100%; }
+html { background: #EFE3D2; color-scheme: light; -webkit-text-size-adjust: 100%; }
+body { overflow: hidden; overscroll-behavior: none; color: var(--t-ink); font: 500 16px/1.4 'Figtree Variable', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 3px solid var(--t-ink); outline-offset: 2px; }
+[tabindex='-1']:focus-visible { outline: none; }
+
+.frame { position: relative; display: flex; flex-direction: column; height: 100dvh; max-width: 480px; margin: auto; overflow: hidden; background: var(--t-cream); }
+@media (min-width: 640px) and (min-height: 700px) {
+  #root { display: grid; place-items: center; }
+  .frame { width: min(480px, 52dvh); min-width: 400px; height: min(100dvh - 40px, 960px); border-radius: 40px; box-shadow: 0 0 0 9px var(--t-ink), 0 30px 70px rgb(96 68 44 / .35); }
+}
+@layer utilities {
+  .press { transition: transform .12s ease-out; }
+  .press:active:not(:disabled) { transform: scale(.955); }
+  .no-bar { scrollbar-width: none; }
+  .no-bar::-webkit-scrollbar { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .press { transition: none; } }
