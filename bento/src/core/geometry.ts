@@ -37,14 +37,14 @@ export function fitScale(size: [number, number], well: number, layout: Layout, r
 }
 
 /** Snap a dropped sticker into the nearest compartment. Null means it missed the box. */
-export function snap<T extends Pick<Placement, 'x' | 'y' | 'rot' | 'scale'>>(p: T, size: [number, number], layout: Layout): (T & { well: number }) | null {
+export function snap<T extends Pick<Placement, 'x' | 'y' | 'rot' | 'scale' | 'want'>>(p: T, size: [number, number], layout: Layout): (T & { well: number }) | null {
   const well = wellAt(p.x, p.y, layout)
   if (well < 0) return null
-  const scale = Math.min(p.scale, Math.max(MIN_SCALE, fitScale(size, well, layout, p.rot)))
+  const goal = p.want ?? p.scale, scale = Math.min(goal, Math.max(MIN_SCALE, fitScale(size, well, layout, p.rot)))
   const [x0, y0, x1, y1] = layout.wells[well]
   const [hw, hh] = extents(size, scale, p.rot, layout.pad)
   return {
-    ...p, well, scale,
+    ...p, well, scale, want: scale < goal ? goal : undefined,
     x: clamp(p.x, x0 - SLACK.x + hw, x1 + SLACK.x - hw),
     y: clamp(p.y, y0 - SLACK.top + hh, y1 + SLACK.bottom - hh),
   }

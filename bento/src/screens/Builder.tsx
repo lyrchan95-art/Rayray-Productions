@@ -1,10 +1,10 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowRight, Clock3, Copy, Eraser, Flame, Heart, LayoutTemplate, Lock, Redo2, Refrigerator, RotateCw, ShoppingCart, Sparkles, Trash2, Undo2, WandSparkles } from 'lucide-react'
+import { ArrowRight, ChevronRight, Clock3, Copy, Eraser, Flame, Heart, LayoutTemplate, Lock, Redo2, Refrigerator, RotateCw, SendToBack, ShoppingCart, Sparkles, Trash2, Undo2, WandSparkles } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { Category } from '../core/types'
 import { allowed, prepMinutes, tips, totals, verdict } from '../core/nutrition'
-import { liveStreak } from '../core/packs'
+import { liveStreak, weekday } from '../core/packs'
 import { SCENES, STICKERS } from '../data'
 import { haptics } from '../services'
 import { sizeOf, sticker, useStore } from '../store'
@@ -20,13 +20,14 @@ const S = SCENES.box
 
 export default function Builder() {
   const nav = useNavigate()
-  const { items, prefs, owned, custom, fridge, streak, past, future, name } = useStore()
-  const { add, change, remove, duplicate, undo, redo, clear, save } = useStore.getState()
+  const { items, prefs, owned, custom, fridge, streak, past, future, name, saved, plan } = useStore()
+  const { add, place: place_, toBack, change, remove, duplicate, undo, redo, clear, save, keepBoth } = useStore.getState()
   const [cat, setCat] = useState<Category>('mains'), [sel, setSel] = useState<string | null>(null)
   const [drag, setDrag] = useState<'in' | 'out' | null>(null), [ghost, setGhost] = useState<{ sid: string; x: number; y: number } | null>(null)
   const [sheet, setSheet] = useState<'swap' | 'plus' | null>(null), [fridgeOnly, setFridgeOnly] = useState(false)
   const box = useRef<HTMLDivElement>(null), [fitRef, width] = useFit(S.aspect)
   const t = totals(items, sticker), mood = verdict(items, sticker), days = liveStreak(streak, new Date())
+  const today = saved.find(b => b.id === plan[weekday(new Date())])
   const chosen = items.find(i => i.uid === sel)
   const warn = tips(items, sticker, prefs).find(x => x.tone === 'warn')
 
@@ -46,27 +47,36 @@ export default function Builder() {
     return { x: (cx_ - b.left - S.ox * b.width) / u, y: (cy - b.top - S.oy * b.height) / u, u }
   }
   const drop = (sid: string, cx_: number, cy: number, tap: boolean) => {
-    const p = toBox(cx_, cy), id = add(sid, tap ? undefined : p)
+    const p = toBox(cx_, cy), put = tap ? place_(sid) : null, id = tap ? put?.id : add(sid, p)
     if (!id) { if (!tap) toast('Drop it inside a compartment'); return }
     const now = useStore.getState().items.find(i => i.uid === id)!
     flights.set(id, { x: (p.x - now.x) * p.u, y: (p.y - now.y) * p.u })
     haptics.tap()
+    if (put?.over) toast(`Swapped out ${put.over.toLowerCase()}`, ['Undo', undo])
   }
-  const makeReal = () => { const b = save(); if (b) { haptics.success(); nav(`/real/${b.id}`, { state: { reveal: true } }) } }
+  const makeReal = () => {
+    const r = save()
+    if (!r) return
+    haptics.success(); nav(`/real/${r.box.id}`, { state: { reveal: true } })
+    const was = r.was
+    if (was) toast(`Updated ${r.box.name}`, ['Keep both', () => nav(`/real/${keepBoth(was)}`, { replace: true })])
+  }
 
   return (
     <div className="flex h-full flex-col" onPointerDown={() => setSel(null)}>
       <header className="flex items-center gap-3 px-5 pt-3 short:pt-1.5">
         <div className="min-w-0 flex-1">
           <Logo className="text-[26px] leading-none" />
-          <p className="truncate text-[14px] text-soft short:hidden">{prefs.name ? `Hey ${prefs.name}, let's pack lunch` : "Let's pack today's lunch"}</p>
+          {saved.length
+            ? <button onClick={() => nav(today ? `/real/${today.id}` : '/boxes?tab=week')} className="press -my-3 flex min-h-11 max-w-full items-center gap-1 text-[14px] text-soft short:hidden"><span className="truncate">{today ? <>Today: <b className="text-ink">{today.name}</b></> : 'Nothing planned for today'}</span><ChevronRight size={15} className="shrink-0" /></button>
+            : <p className="truncate text-[14px] text-soft short:hidden">{prefs.name ? `Hey ${prefs.name}, let's pack lunch` : "Let's pack today's lunch"}</p>}
         </div>
         <button onClick={() => nav('/profile')} aria-label={`${days} day packing streak`} className="press flex h-11 items-center gap-1.5 rounded-full bg-paper px-4 font-bold text-coral-ink shadow-soft"><Flame size={19} className="fill-coral text-coral" />{days}</button>
       </header>
 
       <div className="flex items-end justify-between gap-2 px-5 pt-2 short:pt-0.5">
-        <div>
-          <h1 className="whitespace-nowrap text-[clamp(20px,6.4vw,25px)] font-bold leading-tight min-[480px]:text-[25px]">{name || 'Design your bento'}</h1>
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate text-[clamp(20px,6.4vw,25px)] font-bold leading-tight min-[480px]:text-[25px]">{name || 'Design your bento'}</h1>
           <Squiggle className="-mt-0.5 h-3 w-44 text-coral" />
         </div>
         <button onClick={() => setSheet(prefs.plus ? 'swap' : 'plus')} className="press min-h-[52px] shrink-0 whitespace-nowrap rounded-2xl bg-paper short:min-h-11 short:py-0.5 px-3.5 py-1.5 text-right shadow-soft">
@@ -87,8 +97,8 @@ export default function Builder() {
               const pos = place(chosen, 'box'), up = parseFloat(pos.top) - parseFloat(pos.height) / 2
               return (
                 <motion.div key="bar" initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} transition={{ duration: 0.13 }} onPointerDown={e => e.stopPropagation()}
-                  className="absolute z-40 flex rounded-2xl bg-paper px-1 shadow-lift" style={{ left: `clamp(4px, calc(${pos.left} - 92px), calc(100% - 188px))`, top: up > 16 ? `calc(${up}% - 46px)` : `calc(${parseFloat(pos.top) + parseFloat(pos.height) / 2}% + 14px)` }}>
-                  {([['Rotate', RotateCw, () => change(chosen.uid, { rot: (chosen.rot + 45) % 360 })], ['Duplicate', Copy, () => setSel(duplicate(chosen.uid))], ['Smart swap', WandSparkles, () => setSheet(prefs.plus ? 'swap' : 'plus')], ['Delete', Trash2, () => { remove(chosen.uid); toast('Sticker removed', ['Undo', undo]) }]] as const).map(([l, I, f]) =>
+                  className="absolute z-40 flex rounded-2xl bg-paper px-1 shadow-lift" style={{ left: `clamp(4px, calc(${pos.left} - 114px), calc(100% - 232px))`, top: up > 16 ? `calc(${up}% - 46px)` : `calc(${parseFloat(pos.top) + parseFloat(pos.height) / 2}% + 14px)` }}>
+                  {([['Rotate', RotateCw, () => change(chosen.uid, { rot: (chosen.rot + 45) % 360 })], ['Duplicate', Copy, () => setSel(duplicate(chosen.uid))], ['Send to back', SendToBack, () => { toBack(chosen.uid); setSel(null) }], ['Smart swap', WandSparkles, () => setSheet(prefs.plus ? 'swap' : 'plus')], ['Delete', Trash2, () => { remove(chosen.uid); toast('Sticker removed', ['Undo', undo]) }]] as const).map(([l, I, f]) =>
                     <button key={l} aria-label={l} onClick={() => { haptics.tap(); f() }} className="press grid size-11 place-items-center"><I size={20} /></button>)}
                 </motion.div>)
             })()}
@@ -114,7 +124,7 @@ export default function Builder() {
             </button>
           ))}
         </div>
-        <Tray key={cat} sids={tray} missing={missing} onMissing={() => nav('/stickers')} onDrop={drop} onGhost={setGhost} empty={fridgeOnly ? "Nothing here from your fridge. Tap the fridge to see everything." : 'No stickers here fit the way you eat. Check your goals.'} />
+        <Tray key={cat} sids={tray} missing={missing} onMissing={sid => nav(`/stickers?find=${sid}`)} onDrop={drop} onGhost={setGhost} empty={fridgeOnly ? "Nothing here from your fridge. Tap the fridge to see everything." : 'No stickers here fit the way you eat. Check your goals.'} />
         <div className="flex items-center gap-4 px-5 pb-2 text-[15px]">
           <span className="flex items-center gap-1.5"><Clock3 size={17} />{prepMinutes(items, sticker)} min prep</span>
           <span className="flex items-center gap-1.5"><ShoppingCart size={17} />{money(t.cost)}</span>
@@ -133,8 +143,8 @@ export default function Builder() {
 }
 
 /** Sideways swipes scroll the tray; an upward pull peels a sticker off. */
-function Tray({ sids, missing, onMissing, onDrop, onGhost, empty }: { sids: string[]; missing: string[]; onMissing: () => void; empty: string; onDrop: (sid: string, x: number, y: number, tap: boolean) => void; onGhost: (g: { sid: string; x: number; y: number } | null) => void }) {
-  const g = useRef<{ sid: string; x: number; y: number; on: boolean } | null>(null)
+function Tray({ sids, missing, onMissing, onDrop, onGhost, empty }: { sids: string[]; missing: string[]; onMissing: (sid: string) => void; empty: string; onDrop: (sid: string, x: number, y: number, tap: boolean) => void; onGhost: (g: { sid: string; x: number; y: number } | null) => void }) {
+  const g = useRef<{ id: number; sid: string; x: number; y: number; on: boolean } | null>(null)
   if (!sids.length && !missing.length) return <p className="grid h-[158px] place-items-center px-10 text-center text-soft short:h-[78px]">{empty}</p>
   const tap = (sid: string, el: HTMLElement) => { const b = el.getBoundingClientRect(); onDrop(sid, b.left + b.width / 2, b.top + b.height / 2, true) }
   const LIFT = 34 // keep the sticker visible above the thumb
@@ -142,27 +152,28 @@ function Tray({ sids, missing, onMissing, onDrop, onGhost, empty }: { sids: stri
     <div className="no-bar grid auto-cols-[74px] grid-flow-col grid-rows-2 gap-2 overflow-x-auto px-3 pb-2.5 short:grid-rows-1">
       {sids.map(sid => (
         <motion.button key={sid} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} aria-label={`Add ${sticker(sid)?.name}`}
-          onPointerDown={e => { if (!e.button) g.current = { sid, x: e.clientX, y: e.clientY, on: false } }}
+          onPointerDown={e => { if (!e.button && !g.current) g.current = { id: e.pointerId, sid, x: e.clientX, y: e.clientY, on: false } }}
           onPointerMove={e => {
             const d = g.current
-            if (!d) return
+            if (d?.id !== e.pointerId) return
             const dx = e.clientX - d.x, dy = e.clientY - d.y
             if (!d.on && (e.pointerType === 'mouse' ? Math.hypot(dx, dy) > 6 : -dy > 8 && -dy > Math.abs(dx) * 0.8)) { d.on = true; e.currentTarget.setPointerCapture(e.pointerId); haptics.tap() }
             if (d.on) onGhost({ sid, x: e.clientX, y: e.clientY - (e.pointerType === 'mouse' ? 0 : LIFT) })
           }}
           onPointerUp={e => {
-            const d = g.current; g.current = null
-            if (!d) return
+            const d = g.current
+            if (d?.id !== e.pointerId) return
+            g.current = null
             if (d.on) { onDrop(sid, e.clientX, e.clientY - (e.pointerType === 'mouse' ? 0 : LIFT), false); onGhost(null) } else tap(sid, e.currentTarget)
           }}
-          onPointerCancel={() => { g.current = null; onGhost(null) }}
+          onPointerCancel={e => { if (g.current?.id !== e.pointerId) return; g.current = null; onGhost(null) }}
           onClick={e => { if (e.detail === 0) tap(sid, e.currentTarget) }} // keyboard only: browsers can drop the click that follows a touch drag
           className="press relative grid h-[70px] grid-cols-[100%] grid-rows-[100%] touch-pan-x select-none place-items-center rounded-2xl bg-cream p-1.5">
           <img src={imgOf(sid, true)} alt="" draggable={false} className="pointer-events-none size-full object-contain" />
         </motion.button>
       ))}
       {missing.map(sid => (
-        <button key={sid} aria-label={`${sticker(sid)?.name}, find it in Sticker Packs`} onClick={onMissing} className="press relative grid h-[70px] grid-cols-[100%] grid-rows-[100%] place-items-center rounded-2xl border-2 border-dashed border-line p-1.5">
+        <button key={sid} aria-label={`${sticker(sid)?.name}, find it in Sticker Packs`} onClick={() => onMissing(sid)} className="press relative grid h-[70px] grid-cols-[100%] grid-rows-[100%] place-items-center rounded-2xl border-2 border-dashed border-line p-1.5">
           <img src={imgOf(sid, true)} alt="" draggable={false} className="pointer-events-none size-full object-contain opacity-40 grayscale-[.8]" />
           <Lock size={13} className="absolute bottom-1.5 right-1.5 text-soft" />
         </button>

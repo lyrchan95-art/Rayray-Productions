@@ -14,7 +14,7 @@ import Real from './screens/Real'
 import Snap from './screens/Snap'
 import { useStore } from './store'
 import { PlusSheet } from './ui/PlusSheet'
-import { Logo, Sheet, Toaster, cx, toast } from './ui/kit'
+import { Logo, Sheet, Toaster, cx, dropOffer, toast } from './ui/kit'
 
 const TABS = [['/', 'Home', House], ['/stickers', 'Stickers', StickerIcon], null, ['/boxes', 'My Boxes', UtensilsCrossed], ['/profile', 'Profile', CircleUserRound]] as const
 
@@ -64,6 +64,8 @@ function Shell() {
 
 // Embedded previews and native shells own the URL, so routing stays in memory there.
 const Router = import.meta.env.VITE_EMBED ? MemoryRouter : HashRouter
+
+useStore.subscribe((s, old) => { if (s.items !== old.items) dropOffer() })
 
 export default function App() {
   const [ready, set] = useState(useStore.persist.hasHydrated())

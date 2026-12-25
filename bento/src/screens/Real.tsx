@@ -1,7 +1,8 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, Lock, MapPin, Pencil, Share, ShoppingBag, Sparkles, TriangleAlert } from 'lucide-react'
+import { ArrowRight, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, Lock, MapPin, Pencil, Share, ShoppingBag, Sparkles, TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { DAYS, dayKey, liveStreak, weekday } from '../core/packs'
 import { list, prepMinutes, tips, totals } from '../core/nutrition'
 import { groceries, recipe } from '../core/recipe'
 import { KITCHENS } from '../data'
@@ -15,15 +16,21 @@ import { ShareSheet } from '../ui/ShareSheet'
 import { Button, Header, IconButton, Sheet, Toggle, cx, money, toast } from '../ui/kit'
 
 export default function Real() {
-  const { id } = useParams(), nav = useNavigate(), reveal = !!useLocation().state?.reveal
-  const { saved, prefs, basket, fridge, set, load, pack } = useStore()
+  const { id } = useParams(), nav = useNavigate(), loc = useLocation(), reveal = !!loc.state?.reveal
+  const { saved, prefs, basket, fridge, plan, streak, set, load, undo, pack } = useStore()
   const b = saved.find(x => x.id === id)
   const [done, setDone] = useState<string[]>([]), [open, setOpen] = useState<string | null>(null)
-  const [sheet, setSheet] = useState<'share' | 'kitchen' | 'order' | 'plus' | null>(null), [kitchen, setKitchen] = useState(KITCHENS[0]), [packed, setPacked] = useState(false)
+  const [sheet, setSheet] = useState<'share' | 'kitchen' | 'order' | 'plus' | 'plan' | null>(null), [kitchen, setKitchen] = useState(KITCHENS[0]), packed = streak.last === dayKey(new Date())
   if (!b) return <Navigate to="/boxes" replace />
   const t = totals(b.items, sticker), steps = recipe(b.items, sticker, prefs.kitchen), buy = groceries([b.items], sticker, fridge), need = buy.filter(g => !g.have), inBasket = basket.includes(b.id)
   const warn = tips(b.items, sticker, prefs).find(x => x.tone === 'warn')
-  const finish = () => { if (!packed) { setPacked(true); pack(); haptics.success(); toast('Lunch packed. Streak going!') } }
+  const finish = () => { if (!packed) { pack(); haptics.success(); toast('Lunch packed. Streak going!') } }
+  const edit = () => {
+    const { items, boxId } = useStore.getState(), mine = boxId === b.id && JSON.stringify(items) === JSON.stringify(b.items)
+    if (!mine) { load(b); toast(`Opened ${b.name}`, ['Undo', undo]) }
+    nav('/')
+  }
+  const on = DAYS.filter(d => plan[d] === b.id)
   const tick = (s: string) => {
     const n = done.includes(s) ? done.filter(x => x !== s) : [...done, s]
     setDone(n); haptics.tap(); if (n.length === steps.length) finish()
@@ -32,7 +39,7 @@ export default function Real() {
 
   return (
     <div className="flex h-full flex-col">
-      <Header title="Your Real Lunchbox" left={<IconButton aria-label="Back to builder" onClick={() => { load(b); nav('/') }}><ChevronLeft size={22} /></IconButton>} right={<IconButton aria-label="Share" onClick={() => setSheet('share')}><Share size={19} /></IconButton>} />
+      <Header title="Your Real Lunchbox" left={<IconButton aria-label="Back" onClick={() => (loc.key === 'default' ? nav('/boxes') : nav(-1))}><ChevronLeft size={22} /></IconButton>} right={<IconButton aria-label="Share" onClick={() => setSheet('share')}><Share size={19} /></IconButton>} />
       <div className="flex-1 overflow-y-auto">
         <div className="relative overflow-hidden">
           <BoxView items={b.items} scene="table" cut label={`Sticker version of ${b.name}`} />
@@ -83,10 +90,15 @@ export default function Real() {
 
           <div className="flex items-center gap-3 rounded-2xl bg-paper p-3 shadow-soft">
             <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-peach text-coral-ink"><ShoppingBag size={22} /></span>
-            <button className="min-w-0 flex-1 text-left" onClick={() => nav('/boxes?tab=shop')}><b className="block">{inBasket ? 'On your grocery list' : 'Add to groceries'}</b><span className="block truncate text-[14px] text-soft">{need.length ? `${list(need.slice(0, 3).map(g => g.item))}${need.length > 3 ? `, ${need.length - 3} more` : ''}` : 'You already have everything'}</span></button>
+            <button className="min-w-0 flex-1 text-left" onClick={() => { if (inBasket) return nav('/boxes?tab=shop'); set({ basket: [...basket, b.id] }); toast('Added to groceries', ['See list', () => nav('/boxes?tab=shop')]) }}><b className="block">{inBasket ? 'On your list, tap to see it' : 'Add to groceries'}</b><span className="block truncate text-[14px] text-soft">{need.length ? `${list(need.slice(0, 3).map(g => g.item))}${need.length > 3 ? `, ${need.length - 3} more` : ''}` : 'You already have everything'}</span></button>
             <Toggle on={inBasket} label="Add ingredients to grocery list" onChange={v => set({ basket: v ? [...basket, b.id] : basket.filter(x => x !== b.id) })} />
           </div>
-          <button onClick={() => { load(b); nav('/') }} className="press mx-auto flex min-h-11 items-center gap-2 font-semibold text-soft"><Pencil size={17} />Change something</button>
+          <button onClick={() => setSheet('plan')} className="press flex w-full items-center gap-3 rounded-2xl bg-paper p-3 text-left shadow-soft">
+            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-lilac"><CalendarDays size={21} /></span>
+            <span className="min-w-0 flex-1"><b className="block">{on.length ? `Planned for ${list(on)}` : 'Plan it for a day'}</b><span className="block text-[14px] text-soft">{on.length ? 'Tap to change' : 'It shows up on your home screen that morning'}</span></span><ChevronRight size={19} className="mr-2" />
+          </button>
+          <Button tone="ghost" className={cx('w-full', packed && '!bg-sage')} aria-disabled={packed} onClick={finish}><Check size={19} />{packed ? `Lunch packed today, ${liveStreak(streak, new Date())} day streak` : 'I packed this'}</Button>
+          <button onClick={edit} className="press mx-auto flex min-h-11 items-center gap-2 font-semibold text-soft"><Pencil size={17} />Change something</button>
         </div>
       </div>
 
@@ -102,6 +114,12 @@ export default function Real() {
         <Kitchens value={kitchen.id} onPick={setKitchen} />
         <p className="py-4 text-[15px] text-soft">This is a prototype. No kitchen gets the order and nothing is charged.</p>
         <Button tone="coral" className="w-full" onClick={() => { setSheet(null); finish(); toast(`Demo order placed for ${kitchen.eta}`) }}>Place demo order</Button>
+      </Sheet>
+      <Sheet open={sheet === 'plan'} onClose={() => setSheet(null)} title="Which day?">
+        <ul className="space-y-2">{DAYS.map(d => { const other = plan[d] !== b.id && saved.find(x => x.id === plan[d]), yes = plan[d] === b.id; return (
+          <li key={d}><button aria-pressed={yes} onClick={() => { haptics.tap(); const { [d]: _, ...rest } = plan; set({ plan: yes ? rest : { ...rest, [d]: b.id } }) }} className={cx('press flex min-h-14 w-full items-center gap-3 rounded-2xl px-4 text-left', yes ? 'bg-sage' : 'bg-paper')}>
+            <span className="min-w-0 flex-1"><b>{d}{d === weekday(new Date()) && ', today'}</b>{other && <span className="block truncate text-[14px] text-soft">Replaces {other.name}</span>}</span>{yes && <Check size={20} />}</button></li>) })}</ul>
+        <Button className="mt-4 w-full" onClick={() => setSheet(null)}>Done</Button>
       </Sheet>
       <ShareSheet open={sheet === 'share'} onClose={() => setSheet(null)} box={b} />
       <PlusSheet open={sheet === 'plus'} onClose={() => setSheet(null)} />

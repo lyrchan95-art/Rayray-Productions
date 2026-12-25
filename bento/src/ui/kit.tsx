@@ -12,6 +12,7 @@ export const money = (n: number) => `$${n.toFixed(2)}`
 type B = ButtonHTMLAttributes<HTMLButtonElement>
 export function Button({ tone = 'ink', className, ...p }: B & { tone?: 'ink' | 'coral' | 'ghost' }) {
   return <button {...p} className={cx('press flex min-h-[52px] items-center justify-center gap-2 rounded-2xl px-5 text-[17px] font-bold disabled:opacity-40',
+    tone === 'coral' && '!text-[19px]', // white on coral needs large bold text to stay readable
     tone === 'ink' && 'bg-ink text-paper', tone === 'coral' && 'bg-coral text-white', tone === 'ghost' && 'bg-oat text-ink', className)} />
 }
 export const IconButton = ({ className, ...p }: B & { 'aria-label': string }) =>
@@ -56,17 +57,32 @@ export function Header({ title, left, right }: { title: string; left?: ReactNode
   )
 }
 
-/** Bottom sheet, rendered inside the phone frame so it scales with it on larger screens. */
-export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null)
+/** Modal behaviour: focus moves in and stays in, Escape closes, focus returns to where it was. Render inside #frame, outside main and nav. */
+let modals = 0
+const behind = (off: boolean) => document.querySelectorAll('#frame > main, #frame > nav').forEach(e => e.toggleAttribute('inert', off))
+export function useModal(open: boolean, onClose: () => void) {
+  const ref = useRef<HTMLDivElement>(null), close = useRef(onClose)
+  close.current = onClose
   useEffect(() => {
     if (!open) return
     const back = document.activeElement as HTMLElement | null
-    ref.current?.focus()
-    const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    modals++; behind(true); ref.current?.focus()
+    const k = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') return close.current()
+      if (e.key !== 'Tab' || !ref.current) return
+      const all = [...ref.current.querySelectorAll<HTMLElement>('button:not(:disabled), input, a[href], [tabindex="0"]')], at = document.activeElement
+      const [from, to] = e.shiftKey ? [all[0], all.at(-1)] : [all.at(-1), all[0]]
+      if (to && (at === from || !ref.current.contains(at) || (e.shiftKey && at === ref.current))) { e.preventDefault(); to.focus() }
+    }
     addEventListener('keydown', k)
-    return () => { removeEventListener('keydown', k); back?.focus?.() }
-  }, [open]) // eslint-disable-line
+    return () => { removeEventListener('keydown', k); if (!--modals) behind(false); back?.focus?.() }
+  }, [open])
+  return ref
+}
+
+/** Bottom sheet, rendered inside the phone frame so it scales with it on larger screens. */
+export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+  const ref = useModal(open, onClose)
   const root = document.getElementById('frame')
   return root && createPortal(
     <AnimatePresence>
@@ -94,6 +110,8 @@ export const toast = (msg: string, action?: [string, () => void]) => {
   clearTimeout(timer); useToast.setState(s => ({ msg, id: s.id + 1, action }))
   timer = window.setTimeout(() => useToast.setState({ msg: '' }), action ? 4500 : 2600)
 }
+/** An Undo offer is only good until the next change. */
+export const dropOffer = () => { if (useToast.getState().action) { clearTimeout(timer); useToast.setState({ msg: '', action: undefined }) } }
 export function Toaster() {
   const { msg, id, action } = useToast()
   return (

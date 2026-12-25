@@ -19,7 +19,7 @@ export interface Sticker extends Macros {
 export interface CustomSticker { id: string; base: string; name: string; img: string }
 
 /** Position is in box units measured from the rim centre, never pixels. */
-export interface Placement { uid: string; sid: string; x: number; y: number; rot: number; scale: number; well: number }
+export interface Placement { uid: string; sid: string; x: number; y: number; rot: number; scale: number; well: number; /** The size the person chose, kept while a small compartment forces it smaller. */ want?: number }
 
 export interface SavedBox { id: string; name: string; items: Placement[]; createdAt: number; remixOf?: string }
 export interface Prefs { name: string; diet: Diet; allergies: string[]; budget: number; goal: Goal; kitchen: Kitchen; plus: boolean }

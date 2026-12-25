@@ -25,7 +25,7 @@ export function adapt(items: Placement[], get: Lookup, all: Sticker[], owned: st
     if (!to) return []
     const put = snap({ ...i, sid: to.id, rot: 0, scale: 1 }, sizeOf(to.id), layout)
     // keep roughly the footprint the original had
-    return put ? [{ ...put, scale: Math.min(put.scale, (sizeOf(i.sid)[0] * i.scale) / sizeOf(to.id)[0]) }] : []
+    return put ? [{ ...put, want: undefined, scale: Math.min(put.scale, (sizeOf(i.sid)[0] * i.scale) / sizeOf(to.id)[0]) }] : []
   })
   return { items: out, changed }
 }

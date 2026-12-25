@@ -41,7 +41,7 @@ export function groceries(boxes: Placement[][], get: Lookup, fridge: string[] = 
 
 const FRACTIONS: Record<string, string> = { '0.25': '¼', '0.5': '½', '0.75': '¾' }
 export function qtyLabel({ qty, unit }: BuyLine): string {
-  const whole = Math.floor(qty + 0.001), rest = FRACTIONS[(Math.round((qty - whole) * 4) / 4).toFixed(2).replace(/0$/, '')] ?? ''
+  const near = Math.round(qty * 4) / 4, whole = Math.floor(near), rest = FRACTIONS[(near - whole).toFixed(2).replace(/0$/, '')] ?? ''
   if (unit === 'g' || unit === 'ml') return `${Math.round(qty)} ${unit}`
   const n = `${whole || ''}${rest}` || 'a bit'
   if (unit === 'leaf' && qty > 1) return `${n} leaves`

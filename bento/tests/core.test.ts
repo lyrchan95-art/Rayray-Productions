@@ -32,6 +32,14 @@ describe('sticker data', () => {
   })
 })
 
+it('flags allergens and diets that the ingredients give away', () => {
+  const clue: [RegExp, string][] = [[/soy sauce|bread|panko|(?<!potato )noodle|spaghetti|gochujang|furikake|oats|multigrain|sausage|miso|fish cake|narutomaki/i, 'gluten'], [/\begg|mayo/i, 'egg'], [/cheese|(?<!plant |nut )butter|whey|yogh?urt|\bmilk/i, 'dairy'], [/soy sauce|tofu|miso|edamame|gochujang/i, 'soy'], [/salmon|tuna|cod fillet|fish cake|dashi|narutomaki|kimchi|furikake/i, 'fish'], [/shrimp|prawn|kimchi/i, 'shellfish'], [/sesame|tahini|hummus|furikake/i, 'sesame'], [/almond|peanut|walnut|cashew|nut butter/i, 'nuts']]
+  for (const s of STICKERS) {
+    const text = [s.name, s.title, s.how, s.micro, ...s.buy.map(b => b.item)].join(' ')
+    for (const [re, a] of clue) if (re.test(text)) expect(s.allergens, `${s.id}: ${re.exec(text)![0]}`).toContain(a)
+    if (s.allergens.some(a => a === 'fish' || a === 'shellfish')) expect(['pesc', 'meat'], s.id).toContain(s.diet)
+  }
+})
 it('gives every diet a starter main and protein', () => {
   for (const diet of ['any', 'pesc', 'veg', 'vegan'] as const) for (const cat of ['mains', 'protein', 'sides', 'fruits', 'sauces'])
     expect(STICKERS.some(s => s.pack === 'starter' && s.cat === cat && allowed(s, { diet, allergies: [] })), `${diet} ${cat}`).toBe(true)
@@ -95,7 +103,7 @@ describe('recipe', () => {
   })
   it('writes quantities people read', () => {
     expect(qtyLabel({ item: '', qty: 1.5, unit: 'pc' })).toBe('1½'); expect(qtyLabel({ item: '', qty: 0.25, unit: 'pc' })).toBe('¼')
-    expect(qtyLabel({ item: '', qty: 170, unit: 'g' })).toBe('170 g'); expect(qtyLabel({ item: '', qty: 0.1, unit: 'pc' })).toBe('a bit')
+    expect(qtyLabel({ item: '', qty: 170, unit: 'g' })).toBe('170 g'); expect(qtyLabel({ item: '', qty: 0.1, unit: 'pc' })).toBe('a bit'); expect(qtyLabel({ item: '', qty: 0.95, unit: 'pc' })).toBe('1')
     expect(qtyLabel({ item: '', qty: 2, unit: 'tbsp' })).toBe('2 tbsp')
   })
   it('names boxes', () => { expect(autoName(box, get)).toBe('Salmon Rice Bento'); expect(autoName([], get)).toBe('Untitled bento') })

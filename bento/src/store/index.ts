@@ -17,20 +17,22 @@ const draft = ({ items, boxId, name, remixOf }: State): Draft => ({ items, boxId
 interface State {
   items: Placement[]; boxId: string | null; remixOf?: string; name: string
   past: Draft[]; future: Draft[]
-  saved: SavedBox[]; plan: Record<string, string>; basket: string[]; checked: Record<string, boolean>
+  saved: SavedBox[]; plan: Record<string, string>; basket: string[]; /** Ticked groceries and the amount that was needed at the time; needing more unticks them. */ checked: Record<string, number>
   custom: CustomSticker[]; fridge: string[]; owned: string[]
   peels: number; installed: number; skipWeeks: number
   streak: { last: string; count: number }; votes: Record<string, string>; likes: string[]
   prefs: Prefs
 }
+/** `was` is the earlier version, present only when saving changed a box that already existed. */
+interface Saved { box: SavedBox; was?: SavedBox }
 interface Actions {
-  add(sid: string, at?: { x: number; y: number }): string | null
+  add(sid: string, at?: { x: number; y: number }): string | null; place(sid: string): { id: string; over?: string } | null; toBack(id: string): void
   change(id: string, patch: Partial<Placement>, top?: boolean): boolean
   remove(id: string): void; duplicate(id: string): string | null; swap(id: string, sid: string): void
   undo(): void; redo(): void; clear(): void; rename(n: string): void
-  fill(sids: string[]): void; load(b: SavedBox, remix?: boolean): number; save(): SavedBox | null; removeBox(id: string): void
+  fill(sids: string[]): void; load(b: SavedBox, remix?: boolean): number; save(): Saved | null; keepBoth(old: SavedBox): string; removeBox(id: string): void
   openPack(p: Pack): Sticker | null; pack(): void; vote(id: string): void
-  set(p: Partial<State>): void; pref(p: Partial<Prefs>): void; addCustom(c: Omit<CustomSticker, 'id'>): void
+  set(p: Partial<State>): void; pref(p: Partial<Prefs>): void; addCustom(c: Omit<CustomSticker, 'id'>): void; removeCustom(id: string): () => void
 }
 
 const initial = (): State => ({
@@ -40,6 +42,16 @@ const initial = (): State => ({
   peels: 3, installed: Date.now(), skipWeeks: 0, streak: { last: '', count: 0 }, votes: {}, likes: [],
   prefs: { name: '', diet: 'any', allergies: [], budget: 8, goal: 'balanced', kitchen: 'full', plus: true },
 })
+
+const STARTER_IDS = new Set(STARTER_BOX.map(i => i.uid))
+const sameFood = (a: Placement[], b: Placement[]) => a.length === b.length && a.every((i, n) => (['uid', 'sid', 'x', 'y', 'rot', 'scale'] as const).every(k => i[k] === b[n][k]))
+/** "Salmon Rice Bento", then "Salmon Rice Bento 2". */
+const freeName = (n: string, saved: SavedBox[], self?: string) => {
+  const taken = new Set(saved.filter(b => b.id !== self).map(b => b.name))
+  let out = n
+  for (let k = 2; taken.has(out); k++) out = `${n} ${k}`
+  return out
+}
 
 export const useStore = create<State & Actions>()(persist((set, get) => {
   const commit = (items: Placement[], id?: Omit<Draft, 'items'>) => set(s => ({ ...id, items, past: [...s.past.slice(-39), draft(s)], future: [] }))
@@ -55,11 +67,24 @@ export const useStore = create<State & Actions>()(persist((set, get) => {
       commit([...get().items, { ...p, uid: id }])
       return id
     },
+    /** Tap to add. Until a box is saved, the food it opened with is a placeholder: a tap replaces it instead of piling on top. */
+    place(sid) {
+      const s = sticker(sid), { items, boxId } = get()
+      const old = s && !boxId && items.find(i => STARTER_IDS.has(i.uid) && i.sid !== sid && sticker(i.sid)?.cat === s.cat)
+      const p = old && snap({ x: old.x, y: old.y, sid, rot: 0, scale: 1 }, sizeOf(sid), LAYOUT)
+      if (!old || !p) { const id = get().add(sid); return id ? { id } : null }
+      const id = uid()
+      commit(items.map(i => (i === old ? { ...p, uid: id } : i)))
+      return { id, over: sticker(old.sid)!.name }
+    },
+    toBack: id => commit([...get().items.filter(i => i.uid === id), ...get().items.filter(i => i.uid !== id)]),
     change(id, patch, top) {
       const cur = get().items.find(i => i.uid === id)
       if (!cur) return false
-      const next = snap({ ...cur, ...patch }, sizeOf(cur.sid), LAYOUT)
+      const next = snap({ ...cur, ...patch, want: patch.scale == null ? cur.want : undefined }, sizeOf(cur.sid), LAYOUT)
       if (!next) return false
+      const list = get().items
+      if (sameFood([cur], [next as Placement]) && (!top || list.at(-1)!.uid === id)) return true // nothing moved, so nothing to undo
       commit(top ? [...get().items.filter(i => i.uid !== id), next] : get().items.map(i => (i.uid === id ? next : i)))
       return true
     },
@@ -86,16 +111,29 @@ export const useStore = create<State & Actions>()(persist((set, get) => {
     load(b, remix) {
       // your own saved box opens as you left it; anything borrowed is fitted to how you eat
       const { owned, prefs } = get(), fit = remix && !get().saved.some(x => x.id === b.id) ? adapt(b.items, sticker, STICKERS, owned, prefs, sizeOf, LAYOUT) : { items: b.items, changed: 0 }
-      commit(fit.items.map(i => ({ ...i, uid: uid() })), { boxId: remix ? null : b.id, name: remix ? '' : b.name, remixOf: remix ? b.id : b.remixOf })
+      commit(remix ? fit.items.map(i => ({ ...i, uid: uid() })) : b.items, { boxId: remix ? null : b.id, name: remix ? '' : b.name, remixOf: remix ? b.id : b.remixOf })
       return fit.changed
     },
     save() {
       const s = get()
       if (!s.items.length) return null
-      const old = s.saved.find(b => b.id === s.boxId)
-      const box: SavedBox = { id: old?.id ?? uid(), name: s.name || autoName(s.items, sticker), items: s.items, createdAt: old?.createdAt ?? Date.now(), remixOf: s.remixOf }
-      set({ saved: [box, ...s.saved.filter(b => b.id !== box.id)], boxId: box.id, peels: s.peels + (old ? 0 : 1) })
-      return box
+      const open = s.saved.find(b => b.id === s.boxId)
+      if (open && sameFood(open.items, s.items)) return { box: open }
+      // nothing left of the saved box means this is a new lunch, not an edit of the old one
+      const old = open && open.items.some(i => s.items.some(j => j.uid === i.uid)) ? open : undefined
+      const typed = old && old.name !== freeName(autoName(old.items, sticker), s.saved, old.id)
+      const name = typed ? old.name : freeName((!open && s.name) || autoName(s.items, sticker), s.saved, old?.id)
+      const box: SavedBox = { id: old?.id ?? uid(), name, items: s.items, createdAt: old?.createdAt ?? Date.now(), remixOf: open && !old ? undefined : s.remixOf }
+      set({ saved: [box, ...s.saved.filter(b => b.id !== box.id)], boxId: box.id, name, peels: s.peels + (old ? 0 : 1) })
+      return { box, was: old }
+    },
+    keepBoth(old) {
+      const id = uid()
+      set(s => {
+        const name = (n: string) => freeName(n, s.saved.filter(b => b.id !== old.id).concat(old), id)
+        return { saved: s.saved.flatMap(b => (b.id === old.id ? [{ ...b, id, name: name(b.name), createdAt: Date.now() }, old] : [b])), boxId: id, name: name(s.name) }
+      })
+      return id
     },
     removeBox: id => set(s => ({
       saved: s.saved.filter(b => b.id !== id), basket: s.basket.filter(b => b !== id), boxId: s.boxId === id ? null : s.boxId,
@@ -112,6 +150,12 @@ export const useStore = create<State & Actions>()(persist((set, get) => {
     vote: id => set(s => (s.votes[dayKey(new Date())] ? s : { votes: { ...s.votes, [dayKey(new Date())]: id }, peels: s.peels + 1 })),
     set: p => set(p),
     pref: p => set(s => ({ prefs: { ...s.prefs, ...p } })),
+    /** Takes it out of every box and every undo step. Returns a function that puts it all back. */
+    removeCustom(id) {
+      const { custom, items, saved, past, future } = get(), not = (x: Placement[]) => x.filter(i => i.sid !== id)
+      set({ custom: custom.filter(c => c.id !== id), items: not(items), saved: saved.map(b => ({ ...b, items: not(b.items) })), past: past.map(d => ({ ...d, items: not(d.items) })), future: future.map(d => ({ ...d, items: not(d.items) })) })
+      return () => set({ custom, items, saved, past, future })
+    },
     addCustom: c => set(s => ({ custom: [{ ...c, id: `c_${uid()}` }, ...s.custom], fridge: [...new Set([...s.fridge, c.base])], owned: [...new Set([...s.owned, c.base])] })),
   }
 }, {

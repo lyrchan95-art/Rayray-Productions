@@ -1,14 +1,14 @@
-import { Check, Copy, Plus, Trash2, X } from 'lucide-react'
+import { Check, Copy, Plus, Repeat2, Trash2, X } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { prepMinutes, totals } from '../core/nutrition'
+import { DAYS } from '../core/packs'
 import { groceries, qtyLabel } from '../core/recipe'
 import type { SavedBox } from '../core/types'
 import { sticker, useStore } from '../store'
 import { BoxView } from '../ui/BoxView'
 import { Button, Header, IconButton, Sheet, Squiggle, Tabs, cx, money, toast } from '../ui/kit'
 
-const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 type Tab = 'boxes' | 'week' | 'shop'
 
 export default function Boxes() {
@@ -60,10 +60,11 @@ function Week() {
       <ul className="mt-3 divide-y divide-line">
         {DAYS.map((d, i) => { const b = picks[i]; return (
           <li key={d} className="flex items-center gap-3 py-2">
-            <button onClick={() => setDay(d)} className="press flex min-h-[72px] min-w-0 flex-1 items-center gap-3 text-left">
+            <button onClick={() => (b ? nav(`/real/${b.id}`) : setDay(d))} className="press flex min-h-[72px] min-w-0 flex-1 items-center gap-3 text-left">
               {b ? <span className="w-[92px] shrink-0"><BoxView items={b.items} /></span> : <span className="grid h-[68px] w-[92px] shrink-0 place-items-center rounded-2xl border-2 border-dashed border-line text-soft"><Plus size={20} /></span>}
               <span className="min-w-0"><b className={cx(i === today && 'text-coral-ink')}>{d}{i === today && ', today'}</b><span className="block truncate text-[15px]">{b?.name}</span><span className="block truncate text-[14px] text-soft">{b ? line(b, prefs.plus) : 'Pick a box'}</span></span>
             </button>
+            {b && <button aria-label={`Change ${d}`} className="press -mr-2 grid size-11 place-items-center text-soft" onClick={() => setDay(d)}><Repeat2 size={19} /></button>}
             {b && <button aria-label={`Clear ${d}`} className="press grid size-11 place-items-center text-soft" onClick={() => { const { [d]: _, ...rest } = plan; set({ plan: rest }) }}><X size={19} /></button>}
           </li>) })}
       </ul>
@@ -79,14 +80,14 @@ function Shop() {
   const planned = Object.values(plan), ids = [...basket.filter(b => !planned.includes(b)), ...planned], boxes = ids.map(i => saved.find(b => b.id === i)).filter((b): b is SavedBox => !!b)
   const all = groceries(boxes.map(b => b.items), sticker, fridge)
   if (!all.length) return <Empty title="Your list is empty" text="Plan a week or turn on groceries for a box, and it fills itself in." cta="Plan my week" onClick={() => nav('/boxes?tab=week')} />
-  const key = (g: { item: string; unit: string }) => `${g.item}|${g.unit}`, left = all.filter(g => !g.have && !checked[key(g)])
+  const key = (g: { item: string; unit: string }) => `${g.item}|${g.unit}`, ticked = (g: { item: string; unit: string; qty: number }) => (checked[key(g)] ?? 0) >= g.qty, left = all.filter(g => !g.have && !ticked(g))
   return (
     <>
       <p className="text-[22px] font-bold leading-tight">{left.length ? `${left.length} things to get, about ${money(left.reduce((n, g) => n + g.cost, 0))}` : 'All done. Go cook.'}</p>
       <p className="pb-2 text-[15px] text-soft">For {boxes.length} box{boxes.length > 1 ? 'es' : ''}. Prices are estimates.</p>
       <ul className="divide-y divide-line">
-        {all.map(g => { const on = g.have || !!checked[key(g)]; return (
-          <li key={key(g)}><button role="checkbox" aria-checked={on} disabled={g.have} onClick={() => set({ checked: { ...checked, [key(g)]: !on } })} className="flex min-h-13 w-full items-center gap-3 text-left">
+        {all.map(g => { const on = g.have || ticked(g); return (
+          <li key={key(g)}><button role="checkbox" aria-checked={on} disabled={g.have} onClick={() => set({ checked: { ...checked, [key(g)]: on ? 0 : g.qty } })} className="flex min-h-13 w-full items-center gap-3 text-left">
             <span className={cx('grid size-6 shrink-0 place-items-center rounded-lg border-2', on ? 'border-leaf bg-leaf text-white' : 'border-soft')}>{on && <Check size={16} strokeWidth={3} />}</span>
             <span className={cx('flex-1 font-semibold', on && 'text-soft line-through')}>{g.item}</span><span className="text-[15px] text-soft">{g.have ? 'In your fridge' : qtyLabel(g)}</span>
           </button></li>) })}

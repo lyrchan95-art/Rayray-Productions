@@ -1,7 +1,8 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { Check, Gift, Lock } from 'lucide-react'
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { createPortal } from 'react-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { PACKS, daysToFriday, type Pack } from '../core/packs'
 import type { Category, Sticker } from '../core/types'
 import { STICKERS } from '../data'
@@ -9,26 +10,31 @@ import { haptics } from '../services'
 import { sticker, useStore, week } from '../store'
 import { imgOf } from '../ui/BoxView'
 import { PlusSheet } from '../ui/PlusSheet'
-import { Button, Chip, Header, Logo, Sheet, cx, toast } from '../ui/kit'
+import { Button, Chip, Header, Logo, Sheet, cx, toast, useModal } from '../ui/kit'
 
-const SECRET: Pack = { id: 'secret', name: 'Secret Drop', line: 'Chef-only sauces', week: 0, tint: '#F7B9B0', hero: ['goma', 'greengoddess'] }
+const SECRET: Pack = { id: 'secret', name: 'Secret Drop', line: 'Chef-only recipes', week: 0, tint: '#F7B9B0', hero: ['goma', 'greengoddess'] }
 const STARTER: Pack = { id: 'starter', name: 'Starter Sheet', line: 'Yours from day one', week: -9, tint: '#D3E3BD', hero: ['salmon', 'avocado', 'strawberry'] }
 const FILTERS: ['all' | Category, string][] = [['all', 'All'], ['mains', 'Mains'], ['protein', 'Protein'], ['sides', 'Sides'], ['fruits', 'Fruits'], ['extras', 'Cute'], ['sauces', 'Sauces']]
 
 export default function Packs() {
   const nav = useNavigate(), st = useStore(), wk = week(st), now = new Date(Date.now() + st.skipWeeks * 6048e5)
   const packs = [...[...PACKS].sort((a, b) => Number(b.week === wk) - Number(a.week === wk) || Number(a.week > wk) - Number(b.week > wk) || a.week - b.week), SECRET, STARTER]
-  const [pid, setPid] = useState(packs[0].id), [f, setF] = useState<'all' | Category>('all'), [picked, setPicked] = useState<string[]>([])
-  const [got, setGot] = useState<Sticker | null>(null), [info, setInfo] = useState<Sticker | null>(null), [plus, setPlus] = useState(false)
+  const [q] = useSearchParams(), find = sticker(q.get('find') ?? '')
+  const [pid, setPid] = useState(find?.pack ?? packs[0].id), [f, setF] = useState<'all' | Category>('all'), [picked, setPicked] = useState<string[]>([])
+  const [got, setGot] = useState<Sticker | null>(null), [info, setInfo] = useState<Sticker | null>(find ?? null), [plus, setPlus] = useState(false)
   const p = packs.find(x => x.id === pid)!, all = STICKERS.filter(s => s.pack === pid), have = all.filter(s => st.owned.includes(s.id)).length
   const soon = p.id !== 'secret' && p.week > wk, needPlus = p.id === 'secret' && !st.prefs.plus
   const shown = STICKERS.filter(s => (f === 'all' ? s.pack === pid : s.cat === f && (st.owned.includes(s.id) || s.pack === pid))).sort((a, b) => Number(st.owned.includes(b.id)) - Number(st.owned.includes(a.id)))
+  const left = all.length - have
   const kcal = picked.reduce((n, id) => n + (sticker(id)?.kcal ?? 0), 0)
 
+  const peelRef = useModal(!!got, () => setGot(null))
   const open = () => {
+    setInfo(null)
     if (needPlus) return setPlus(true)
+    if (!st.peels && left) return nav('/')
     const s = st.openPack(p)
-    if (s) { haptics.success(); setGot(s) } else toast(have === all.length ? 'You have the full set' : 'Out of peels. Make a box real to earn one.')
+    if (s) { haptics.success(); setGot(s) } else toast('You have the full set')
   }
   const addAll = () => { picked.forEach(id => st.add(id)); toast(`${picked.length} added to your box`); nav('/') }
 
@@ -68,12 +74,12 @@ export default function Packs() {
       <div className="px-4 pb-3 pt-2">
         {picked.length > 0
           ? <Button className="w-full" onClick={addAll}>Add selected ({picked.length}){st.prefs.plus && `, ${kcal} kcal`}</Button>
-          : <Button tone={soon || have === all.length ? 'ghost' : 'coral'} className="w-full" disabled={soon || have === all.length} onClick={open}>{soon ? `Drops Friday` : have === all.length ? 'Full set. Tap stickers to use them' : needPlus ? 'Unlock with Plus' : st.peels ? 'Peel a new sticker' : 'Make a box real to earn a peel'}</Button>}
+          : <>{!soon && !needPlus && left > 0 && st.peels > 0 && <p className="pb-1.5 text-center text-[14px] text-soft">A random pick from the {left} left. Never a double.</p>}<Button tone={soon || have === all.length ? 'ghost' : 'coral'} className="w-full" disabled={soon || have === all.length} onClick={open}>{soon ? `Drops Friday` : have === all.length ? 'Full set. Tap stickers to use them' : needPlus ? 'Unlock with Plus' : st.peels ? 'Peel a new sticker' : 'Make a box real to earn a peel'}</Button></>}
       </div>
 
-      <AnimatePresence>
+      {createPortal(<AnimatePresence>
         {got && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} role="dialog" aria-modal aria-label={`You got ${got.name}`} className="absolute inset-0 z-50 flex flex-col items-center justify-center p-8 text-center" style={{ background: p.tint }}>
+          <motion.div ref={peelRef} tabIndex={-1} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} role="dialog" aria-modal aria-label={`You got ${got.name}`} className="absolute inset-0 z-50 flex flex-col outline-none items-center justify-center p-8 text-center" style={{ background: p.tint }}>
             <p className="font-hand text-3xl">You peeled a new one</p>
             <div className="relative my-6 size-64 [perspective:900px]">
               <motion.img src={imgOf(got.id, true)} alt="" className="absolute inset-0 size-full object-contain" initial={{ scale: 0.7, rotate: -10 }} animate={{ scale: 1, rotate: 0 }} transition={{ delay: 0.5, type: 'spring', stiffness: 260, damping: 12 }} />
@@ -84,9 +90,9 @@ export default function Packs() {
             <div className="mt-8 flex w-full gap-3"><Button className="flex-1 !bg-paper !text-ink" onClick={() => setGot(null)}>Keep</Button><Button className="flex-1" onClick={() => { st.add(got.id); nav('/') }}>Use it now</Button></div>
           </motion.div>
         )}
-      </AnimatePresence>
+      </AnimatePresence>, document.getElementById('frame')!)}
       <Sheet open={!!info} onClose={() => setInfo(null)} title={info?.name ?? ''}>
-        {info && <><img src={imgOf(info.id, true)} alt="" className="mx-auto h-40 object-contain" /><p className="py-4 text-center text-soft">{info.title}. {info.min} min, about ${info.cost.toFixed(2)}. {soon ? 'This pack opens on its Friday.' : 'Peel this pack to collect it. You never get doubles.'}</p></>}
+        {info && <><img src={imgOf(info.id, true)} alt="" className="mx-auto h-40 object-contain" /><p className="py-4 text-center text-soft">{info.title}. {info.min} min, about ${info.cost.toFixed(2)}. {soon ? 'This pack opens on its Friday.' : `It's one of ${left} left in ${p.name}, and each peel is a random pick.`}</p>{!soon && <Button tone="coral" className="w-full" onClick={open}>{needPlus ? 'Unlock with Plus' : st.peels ? `Peel from ${p.name}` : 'Make a box real to earn a peel'}</Button>}</>}
       </Sheet>
       <PlusSheet open={plus} onClose={() => setPlus(false)} />
     </div>
