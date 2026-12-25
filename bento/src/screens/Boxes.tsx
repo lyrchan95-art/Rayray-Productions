@@ -41,7 +41,7 @@ function Saved() {
           </button>
           <div className="flex justify-end gap-2 px-3 pt-1">
             <IconButton aria-label={`Make a copy of ${b.name}`} className="!bg-oat !shadow-none" onClick={() => { load(b, true); nav('/'); toast('Copied to the builder') }}><Copy size={18} /></IconButton>
-            <IconButton aria-label={`Delete ${b.name}`} className="!bg-oat !shadow-none" onClick={() => { const { saved: s, plan, basket } = useStore.getState(); removeBox(b.id); toast('Box deleted', ['Undo', () => set({ saved: s, plan, basket })]) }}><Trash2 size={18} /></IconButton>
+            <IconButton aria-label={`Delete ${b.name}`} className="!bg-oat !shadow-none" onClick={() => { const { saved: s, plan, basket, boxId } = useStore.getState(); removeBox(b.id); toast('Box deleted', ['Undo', () => set({ saved: s, plan, basket, boxId })]) }}><Trash2 size={18} /></IconButton>
           </div>
         </li>
       ))}

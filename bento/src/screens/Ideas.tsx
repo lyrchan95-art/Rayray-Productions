@@ -18,7 +18,7 @@ export default function Ideas() {
     const fresh = [...new Set(fit.items.map(i => i.sid))].filter(s => !owned.includes(s))
     const packs = list(fresh.map(s => PACKS.find(p => p.id === sticker(s)!.pack)?.name ?? 'Secret recipes'))
     return { ...b, items: fit.items, changed: fit.changed, fresh, packs }
-  }).sort((a, b) => a.changed - b.changed), [prefs, owned])
+  }).filter(b => !b.raw || b.items.every(i => sticker(i.sid)!.method === 'raw')).sort((a, b) => a.changed - b.changed), [prefs, owned])
   return (
     <div className="flex h-full flex-col">
       <Header title="Ready-made boxes" left={<IconButton aria-label="Back to builder" onClick={() => nav('/')}><ChevronLeft size={22} /></IconButton>} />
@@ -31,7 +31,7 @@ export default function Ideas() {
                 <BoxView items={b.items} scene="table" />
                 <span className="block p-4 pt-3">
                   <b className="block text-[18px] leading-tight">{b.name}</b>
-                  <span className="block pt-0.5 text-[15px]">{b.note}</span>
+                  {!b.changed && <span className="block pt-0.5 text-[15px]">{b.note}</span>}
                   <span className="block pt-1.5 text-[14px] text-soft">{money(totals(b.items, sticker).cost)}, {prepMinutes(b.items, sticker)} min{prefs.plus && `, ${Math.round(totals(b.items, sticker).kcal)} kcal`}</span>
                   {b.changed > 0 && <span className="block pt-0.5 text-[14px] font-semibold">Fitted to how you eat</span>}
                   {b.fresh.length > 0 && <span className="block pt-0.5 text-[14px] text-soft">{b.fresh.length} to try from {b.packs}</span>}

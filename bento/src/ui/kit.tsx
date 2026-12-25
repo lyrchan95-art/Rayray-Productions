@@ -115,13 +115,13 @@ export const dropOffer = () => { if (useToast.getState().action) { clearTimeout(
 export function Toaster() {
   const { msg, id, action } = useToast()
   return (
-    <div aria-live="polite" className="pointer-events-none absolute inset-x-0 top-[calc(env(safe-area-inset-top)+10px)] z-[60] flex justify-center px-6">
+    <div aria-live="polite" className="pointer-events-none absolute inset-x-0 top-[calc(env(safe-area-inset-top)+62px)] z-[60] flex justify-center px-6">
       <AnimatePresence mode="popLayout">
         {msg && (
           <motion.div key={id} initial={{ y: -30, opacity: 0, rotate: -2 }} animate={{ y: 0, opacity: 1, rotate: 0 }} exit={{ y: -20, opacity: 0 }} transition={spring.settle}
             className="pointer-events-auto flex min-h-11 items-center gap-3 rounded-2xl bg-ink px-4 text-[15px] font-semibold text-paper shadow-lift">
-            <span className="py-2.5">{msg}</span>
-            {action && <button className="min-h-11 text-butter" onClick={() => { action[1](); useToast.setState({ msg: '' }) }}>{action[0]}</button>}
+            <span className="line-clamp-2 py-2">{msg}</span>
+            {action && <button className="min-h-11 shrink-0 text-butter" onClick={() => { action[1](); useToast.setState({ msg: '' }) }}>{action[0]}</button>}
           </motion.div>
         )}
       </AnimatePresence>

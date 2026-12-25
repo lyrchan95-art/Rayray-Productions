@@ -17,7 +17,7 @@ export const baseSize = (sid: string): [number, number] => SIZES[sid] ?? CUSTOM_
 export interface Post extends SavedBox { by: string; note: string; likes: number }
 const [starter, ...posts] = community as unknown as Post[]
 export const FEED = posts
-export interface ReadyBox extends SavedBox { note: string }
+export interface ReadyBox extends SavedBox { note: string; /** The box is only worth offering if every food stays no-cook. */ raw?: boolean }
 export const READY = ready as ReadyBox[]
 export const STARTER_BOX: Placement[] = starter.items
 export const KITCHENS = [

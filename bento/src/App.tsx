@@ -28,7 +28,7 @@ function Nav() {
   }
   const acts = [
     [Plus, 'Start an empty box', 'Your current one stays in undo', () => { useStore.getState().clear(); nav('/') }],
-    [LayoutTemplate, 'Start from a ready-made box', 'Eight ideas, all yours to change', () => nav('/ideas')],
+    [LayoutTemplate, 'Start from a ready-made box', 'Finished ideas, all yours to change', () => nav('/ideas')],
     [Shuffle, 'Surprise me', 'A random box from stickers you own', surprise],
     [Camera, 'Snap my groceries', 'Make stickers from what you bought', () => (useStore.getState().prefs.plus ? nav('/snap') : setPlus(true))],
     [CalendarDays, 'Plan my week', 'Five lunches, one grocery run', () => nav('/boxes?tab=week')],

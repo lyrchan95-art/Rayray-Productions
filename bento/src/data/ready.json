@@ -509,6 +509,7 @@
   "id": "r8",
   "name": "Zero Stove",
   "note": "Nothing here needs heat. Assemble and leave.",
+  "raw": true,
   "createdAt": 0,
   "items": [
    {

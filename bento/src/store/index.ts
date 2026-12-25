@@ -70,7 +70,7 @@ export const useStore = create<State & Actions>()(persist((set, get) => {
     /** Tap to add. Until a box is saved, the food it opened with is a placeholder: a tap replaces it instead of piling on top. */
     place(sid) {
       const s = sticker(sid), { items, boxId } = get()
-      const old = s && !boxId && items.find(i => STARTER_IDS.has(i.uid) && i.sid !== sid && sticker(i.sid)?.cat === s.cat)
+      const old = s && !boxId && !items.some(i => STARTER_IDS.has(i.uid) && i.sid === sid) && items.find(i => STARTER_IDS.has(i.uid) && sticker(i.sid)?.cat === s.cat)
       const p = old && snap({ x: old.x, y: old.y, sid, rot: 0, scale: 1 }, sizeOf(sid), LAYOUT)
       if (!old || !p) { const id = get().add(sid); return id ? { id } : null }
       const id = uid()
@@ -111,7 +111,7 @@ export const useStore = create<State & Actions>()(persist((set, get) => {
     load(b, remix) {
       // your own saved box opens as you left it; anything borrowed is fitted to how you eat
       const { owned, prefs } = get(), fit = remix && !get().saved.some(x => x.id === b.id) ? adapt(b.items, sticker, STICKERS, owned, prefs, sizeOf, LAYOUT) : { items: b.items, changed: 0 }
-      commit(remix ? fit.items.map(i => ({ ...i, uid: uid() })) : b.items, { boxId: remix ? null : b.id, name: remix ? '' : b.name, remixOf: remix ? b.id : b.remixOf })
+      commit(remix ? fit.items.map(i => ({ ...i, uid: uid() })) : b.items, { boxId: remix ? null : b.id, name: fit.changed ? '' : b.name, remixOf: remix ? b.id : b.remixOf })
       return fit.changed
     },
     save() {
@@ -124,7 +124,10 @@ export const useStore = create<State & Actions>()(persist((set, get) => {
       const typed = old && old.name !== freeName(autoName(old.items, sticker), s.saved, old.id)
       const name = typed ? old.name : freeName((!open && s.name) || autoName(s.items, sticker), s.saved, old?.id)
       const box: SavedBox = { id: old?.id ?? uid(), name, items: s.items, createdAt: old?.createdAt ?? Date.now(), remixOf: open && !old ? undefined : s.remixOf }
-      set({ saved: [box, ...s.saved.filter(b => b.id !== box.id)], boxId: box.id, name, peels: s.peels + (old ? 0 : 1) })
+      // the steps that led to a first save belong to that box too, so undoing past it still edits the same box
+      const link = (ds: Draft[]) => { const stop = ds.findIndex(d => d.boxId || !d.items.some(i => box.items.some(j => j.uid === i.uid))); return ds.map((d, n) => (stop < 0 || n < stop ? { ...d, boxId: box.id, name } : d)) }
+      const steps = old ? {} : { past: link([...s.past].reverse()).reverse(), future: link(s.future) }
+      set({ ...steps, saved: [box, ...s.saved.filter(b => b.id !== box.id)], boxId: box.id, name, peels: s.peels + (old ? 0 : 1) })
       return { box, was: old }
     },
     keepBoth(old) {

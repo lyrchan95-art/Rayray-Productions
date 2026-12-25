@@ -73,3 +73,21 @@ it('records no undo step when a sticker cannot move', () => {
   const i = s().items.at(-1)!; for (let k = 0; k < 40; k++) s().change(i.uid, { x: s().items.at(-1)!.x + 0.25 })
   expect(s().past.length).toBeLessThan(15)
 })
+
+it('undoing past the first save still edits the same box', () => {
+  const lemon = s().items.find(i => i.sid === 'lemon')!.uid
+  s().remove(lemon); const a = s().save()!.box; s().undo()
+  expect(s().boxId).toBe(a.id); const r = s().save()!
+  expect(r.box.id).toBe(a.id); expect(s().saved).toHaveLength(1); expect(s().peels).toBe(4)
+})
+it('does not link unrelated earlier boxes to a first save', () => {
+  s().clear(); s().add('corn'); const a = s().save()!.box; s().undo(); expect(s().items).toEqual([]); s().undo()
+  expect(sids()).toContain('salmon'); expect(s().boxId).not.toBe(a.id)
+})
+it('tapping a food the starter box already has adds it and removes nothing', () => {
+  const n = s().items.length; expect(s().place('salmon')!.over).toBeUndefined(); expect(s().items).toHaveLength(n + 1)
+})
+it('keeps the name of a ready-made box unless it had to change', () => {
+  s().load(FEED[0], true); expect(s().save()!.box.name).toBe(FEED[0].name)
+  s().pref({ diet: 'vegan' }); s().load(FEED[0], true); expect(s().name).toBe('')
+})

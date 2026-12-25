@@ -55,6 +55,7 @@ export default function Builder() {
     if (put?.over) toast(`Swapped out ${put.over.toLowerCase()}`, ['Undo', undo])
   }
   const makeReal = () => {
+    toast('')
     const r = save()
     if (!r) return
     haptics.success(); nav(`/real/${r.box.id}`, { state: { reveal: true } })
@@ -68,7 +69,7 @@ export default function Builder() {
         <div className="min-w-0 flex-1">
           <Logo className="text-[26px] leading-none" />
           {saved.length
-            ? <button onClick={() => nav(today ? `/real/${today.id}` : '/boxes?tab=week')} className="press -my-3 flex min-h-11 max-w-full items-center gap-1 text-[14px] text-soft short:hidden"><span className="truncate">{today ? <>Today: <b className="text-ink">{today.name}</b></> : 'Nothing planned for today'}</span><ChevronRight size={15} className="shrink-0" /></button>
+            ? <button onClick={() => nav(today ? `/real/${today.id}` : '/boxes?tab=week')} className={`press -my-3 flex min-h-11 max-w-full items-center gap-1 text-[14px] text-soft ${today ? '' : 'short:hidden'}`}><span className="truncate">{today ? <>Today: <b className="text-ink">{today.name}</b></> : 'Nothing planned for today'}</span><ChevronRight size={15} className="shrink-0" /></button>
             : <p className="truncate text-[14px] text-soft short:hidden">{prefs.name ? `Hey ${prefs.name}, let's pack lunch` : "Let's pack today's lunch"}</p>}
         </div>
         <button onClick={() => nav('/profile')} aria-label={`${days} day packing streak`} className="press flex h-11 items-center gap-1.5 rounded-full bg-paper px-4 font-bold text-coral-ink shadow-soft"><Flame size={19} className="fill-coral text-coral" />{days}</button>

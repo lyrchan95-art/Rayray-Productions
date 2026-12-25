@@ -15,8 +15,14 @@ import { PlusSheet } from '../ui/PlusSheet'
 import { ShareSheet } from '../ui/ShareSheet'
 import { Button, Header, IconButton, Sheet, Toggle, cx, money, toast } from '../ui/kit'
 
+/** Keyed by box, so moving to another box never carries over a half-typed name or ticked steps. */
 export default function Real() {
-  const { id } = useParams(), nav = useNavigate(), loc = useLocation(), reveal = !!loc.state?.reveal
+  const { id } = useParams()
+  return <RealBox key={id} id={id} />
+}
+
+function RealBox({ id }: { id?: string }) {
+  const nav = useNavigate(), loc = useLocation(), reveal = !!loc.state?.reveal
   const { saved, prefs, basket, fridge, plan, streak, set, load, undo, pack } = useStore()
   const b = saved.find(x => x.id === id)
   const [done, setDone] = useState<string[]>([]), [open, setOpen] = useState<string | null>(null)
@@ -134,5 +140,5 @@ function Kitchens({ value, onPick }: { value: string; onPick: (k: (typeof KITCHE
 function Name({ id, name }: { id: string; name: string }) {
   const [v, setV] = useState(name)
   const save = () => { const n = v.trim() || name; setV(n); useStore.setState(s => ({ saved: s.saved.map(b => (b.id === id ? { ...b, name: n } : b)), name: s.boxId === id ? n : s.name })) }
-  return <input aria-label="Box name" value={v} maxLength={32} onChange={e => setV(e.target.value)} onBlur={save} onKeyDown={e => e.key === 'Enter' && e.currentTarget.blur()} className="-ml-1.5 w-full rounded-lg bg-transparent px-1.5 text-[24px] font-bold leading-tight" />
+  return <input aria-label="Box name" value={v} maxLength={32} onChange={e => setV(e.target.value)} onBlur={save} onKeyDown={e => e.key === 'Enter' && e.currentTarget.blur()} className="-ml-1.5 w-full text-ellipsis rounded-lg bg-transparent px-1.5 text-[24px] font-bold leading-tight" />
 }
