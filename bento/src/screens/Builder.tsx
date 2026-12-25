@@ -156,12 +156,12 @@ function Tray({ sids, missing, onMissing, onDrop, onGhost, empty }: { sids: stri
           }}
           onPointerCancel={() => { g.current = null; onGhost(null) }}
           onClick={e => { if (e.detail === 0) tap(sid, e.currentTarget) }} // keyboard only: browsers can drop the click that follows a touch drag
-          className="press relative grid h-[70px] touch-pan-x select-none place-items-center rounded-2xl bg-cream p-1.5">
+          className="press relative grid h-[70px] grid-cols-[100%] grid-rows-[100%] touch-pan-x select-none place-items-center rounded-2xl bg-cream p-1.5">
           <img src={imgOf(sid, true)} alt="" draggable={false} className="pointer-events-none size-full object-contain" />
         </motion.button>
       ))}
       {missing.map(sid => (
-        <button key={sid} aria-label={`${sticker(sid)?.name}, find it in Sticker Packs`} onClick={onMissing} className="press relative grid h-[70px] place-items-center rounded-2xl border-2 border-dashed border-line p-1.5">
+        <button key={sid} aria-label={`${sticker(sid)?.name}, find it in Sticker Packs`} onClick={onMissing} className="press relative grid h-[70px] grid-cols-[100%] grid-rows-[100%] place-items-center rounded-2xl border-2 border-dashed border-line p-1.5">
           <img src={imgOf(sid, true)} alt="" draggable={false} className="pointer-events-none size-full object-contain opacity-40 grayscale-[.8]" />
           <Lock size={13} className="absolute bottom-1.5 right-1.5 text-soft" />
         </button>

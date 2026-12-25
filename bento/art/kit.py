@@ -137,11 +137,11 @@ def block(size, n=3., seg=60, shade=None, warp=None, disp=0., dscale=3., seed=0)
     return mesh(P, F, shade(U, P) if shade else None)
 
 
-def disc(R, h, shade, top=None, edge=None, nr=70, nt=180, dome=0.):
+def disc(R, h, shade, top=None, edge=None, nr=70, nt=180, dome=0., hole=0.):
     """Slice with a drawn cut face. shade(r,t,x,y)->rgb with r in 0..1; edge(t)->radius multiplier."""
     r = np.linspace(0, 1, nr); t = np.linspace(0, 2 * PI, nt, endpoint=False)
     T, RR = np.meshgrid(t, r); e = edge(T) if edge else 1
-    X = RR * np.cos(T) * R * e; Y = RR * np.sin(T) * R * e
+    rad = hole + (1 - hole) * RR; X = rad * np.cos(T) * R * e; Y = rad * np.sin(T) * R * e
     Z = h + (top(RR, T) if top else 0) - ss(.9, 1, RR) * h * .3 + dome * (1 - RR ** 2)
     V = [np.stack([X, Y, Z], -1).reshape(-1, 3)]
     C = [shade(RR.ravel(), T.ravel(), X.ravel(), Y.ravel())]

@@ -14,7 +14,7 @@ npm run build    # static site in dist/, works from any sub-folder
 | Folder | What lives there | Ports to iOS? |
 |---|---|---|
 | `src/core` | Snap geometry, nutrition, recipes, groceries, swaps, packs. Pure TypeScript, no DOM | As is |
-| `src/data` | Mock JSON: 50 stickers, community boxes, layout geometry | As is |
+| `src/data` | Mock JSON: 80 stickers, community boxes, layout geometry | As is |
 | `src/design/tokens.ts` | Colours, spring settings, touch size. The web shell turns the colours into CSS variables | As is |
 | `src/store` | Zustand store, persisted through the storage adapter | As is |
 | `src/services` | Adapters for storage, camera, sharing, haptics. `index.ts` picks the implementation | Replace `web.ts` |

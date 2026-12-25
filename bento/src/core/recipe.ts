@@ -51,7 +51,7 @@ export function qtyLabel({ qty, unit }: BuyLine): string {
 export function autoName(items: Placement[], get: Lookup): string {
   const f = foods(items, get)
   if (!f.length) return 'Untitled bento'
-  const rice = f.find(s => ['rice', 'multigrain', 'friedrice', 'onigiri'].includes(s.id))
+  const rice = f.find(s => ['rice', 'multigrain', 'friedrice', 'onigiri', 'panda'].includes(s.id))
   const star = [...f].filter(s => s !== rice).sort((a, b) => rank(b) - rank(a))[0]
   const word = (s: Sticker) => s.name.split(' ').at(s.name.match(/^(Salmon|Shrimp|Avo|Mini)/) ? 0 : -1)!.replace(/^./, c => c.toUpperCase())
   return `${star ? word(star) : 'Plain'} ${rice ? 'Rice ' : ''}Bento`

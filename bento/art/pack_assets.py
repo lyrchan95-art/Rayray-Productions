@@ -6,7 +6,7 @@ from PIL import Image, ImageFilter
 from scipy.ndimage import distance_transform_edt, gaussian_filter
 R, B, PUB, DATA = sys.argv[1:]; PX = 110; PAD = 20
 os.makedirs(f'{PUB}/food', exist_ok=True); os.makedirs(f'{PUB}/scene', exist_ok=True)
-LIFT = {'rice': 1.14, 'onigiri': 1.14, 'kimbap': 1.06, 'cauliflower': 1.12, 'egg': 1.04, 'naruto': 1.05}
+LIFT = {'rice': 1.14, 'panda': 1.14, 'floweregg': 1.05, 'sandwich': 1.05, 'onigiri': 1.14, 'kimbap': 1.06, 'cauliflower': 1.12, 'egg': 1.04, 'naruto': 1.05}
 
 
 def solid(mask, color, a=1.):

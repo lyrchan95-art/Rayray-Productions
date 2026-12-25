@@ -3,11 +3,11 @@ import type { PackId, Sticker } from './types'
 export interface Pack { id: PackId; name: string; line: string; week: number; tint: string; hero: string[] }
 /** `week` is relative to the week the user installed: 0 is live on day one, 1 lands next Friday. */
 export const PACKS: Pack[] = [
-  { id: 'kawaii', name: 'Kawaii Weekly Pack', line: 'New drops every Friday', week: 0, tint: '#DCCBF2', hero: ['boba', 'strawberry', 'chick'] },
-  { id: 'budget', name: 'Budget Student', line: 'Big flavour, tiny receipts', week: -1, tint: '#FFE3A3', hero: ['friedrice', 'katsu', 'banana'] },
-  { id: 'seoul', name: 'Seoul Street Food', line: 'Sweet, spicy, sticky', week: 1, tint: '#FFC9BC', hero: ['tteokbokki', 'kimbap', 'bulgogi'] },
-  { id: 'gym', name: 'High-Protein Gym', line: 'Post-workout, pre-meeting', week: 2, tint: '#C9DDF5', hero: ['grilled', 'proteinballs', 'blueberry'] },
-  { id: 'brunch', name: 'Cafe Brunch', line: 'Weekend energy on a Tuesday', week: 3, tint: '#D5E6BE', hero: ['pancakes', 'toast', 'kiwi'] },
+  { id: 'kawaii', name: 'Kawaii Weekly Pack', line: 'New drops every Friday', week: 0, tint: '#DCCBF2', hero: ['boba', 'panda', 'dango'] },
+  { id: 'budget', name: 'Budget Student', line: 'Big flavour, tiny receipts', week: -1, tint: '#FFE3A3', hero: ['pasta', 'katsu', 'sandwich'] },
+  { id: 'seoul', name: 'Seoul Street Food', line: 'Sweet, spicy, sticky', week: 1, tint: '#FFC9BC', hero: ['friedchicken', 'kimbap', 'tteokbokki'] },
+  { id: 'gym', name: 'High-Protein Gym', line: 'Post-workout, pre-meeting', week: 2, tint: '#C9DDF5', hero: ['steak', 'proteinballs', 'quinoa'] },
+  { id: 'brunch', name: 'Cafe Brunch', line: 'Weekend energy on a Tuesday', week: 3, tint: '#D5E6BE', hero: ['croissant', 'raspberry', 'waffle'] },
 ]
 export const DAY = 864e5
 

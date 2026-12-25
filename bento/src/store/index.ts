@@ -105,6 +105,11 @@ export const useStore = create<State & Actions>()(persist((set, get) => {
 }, {
   name: 'state', version: 1,
   storage: createJSONStorage(() => ({ getItem: storage.get, setItem: storage.set, removeItem: storage.remove })),
+  // starter stickers added in later releases reach people who already have a saved library
+  merge: (saved, fresh) => {
+    const s = saved as Partial<State> | undefined
+    return { ...fresh, ...s, owned: [...new Set([...fresh.owned, ...(s?.owned ?? [])])] }
+  },
   partialize: ({ past: _p, future: _f, ...s }) => s as never,
 }))
 

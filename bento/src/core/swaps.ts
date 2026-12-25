@@ -17,7 +17,7 @@ export const colorGap = (a: string, b: string) => {
   const [p, q] = [rgb(a), rgb(b)]
   return Math.hypot(...p.map((v, i) => v - q[i])) / 441.7
 }
-const CARB = new Set(['rice', 'multigrain', 'friedrice', 'onigiri', 'soba', 'kimbap', 'tteokbokki', 'toast'])
+const CARB = new Set(['rice', 'multigrain', 'friedrice', 'onigiri', 'soba', 'kimbap', 'tteokbokki', 'toast', 'quinoa', 'japchae', 'pasta', 'sandwich', 'croissant', 'bagel', 'panda'])
 const role = (s: Sticker) => (s.cat === 'mains' ? (CARB.has(s.id) ? 'carb' : 'main') : s.cat)
 
 /** Rule-based stand-in for the Build 2 suggestions API; same input and output shape. */

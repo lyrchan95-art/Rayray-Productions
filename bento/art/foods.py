@@ -518,5 +518,312 @@ def soyfish():
 
 
 
+# ---------- second sheet ----------
+HERB = lambda: [M('#4f8d2a', rough=.5), M('#2f6418', rough=.5)]
+
+
+def _leaf(mat, W, k=1.):
+    o = add(block((.34 * k, .2 * k, .02), 2.2, 24, None, lambda P, U: np.column_stack([P[:, 0], P[:, 1] * (1 - .45 * U[:, 0]), P[:, 2] + .08 * U[:, 1] ** 2 - .07 * U[:, 0] ** 2 + .015 * np.sin(np.abs(U[:, 1]) * 9 - U[:, 0] * 8)])), mat); o.matrix_world = W; return o
+
+
+def _at(x, y, z, rx=0, ry=0, a=0): return Matrix.Translation((x, y, z)) @ Euler((rx, ry, a)).to_matrix().to_4x4()
+
+
+def _pile(me, mats, n, rx, ry, h, seed, base=.2, s=(.88, 1.12)):
+    r = R(seed)
+    for i in range(n):
+        a = i * 2.4; d = (i / n) ** .5
+        add(me.copy(), mats[i % len(mats)], (math.cos(a) * d * rx, math.sin(a) * d * ry, base + h * (1 - d * d)), (r.random() * 6, r.random() * 6, r.random() * 6), r.uniform(*s))
+
+
+def steak():
+    def sh(U, P):
+        q = np.sqrt((np.abs(U[:, 1]) ** 3 + np.abs(U[:, 2]) ** 3)) ** .667; n = fbm(P, 5, 2)
+        c = mix(lin('#d8505a'), lin('#e88a80'), ss(-.1, .6, fbm(P * np.array([1, 1, 4]), 4, 1))); c = mix(c, lin('#a8674e'), ss(.62, .82, q + .05 * n))
+        return mix(c, mix(lin('#5a2c18'), lin('#341609'), ss(-.2, .5, n)), ss(.84, .93, q))
+    _slices(6, (.2, .98, .55), sh, M(vcol=True, rough=.3, sss=.2, coat=.5, bump=.15, bscale=12), .52, .95, disp=.05, nexp=3.4)
+    fl = M('#ffffff', trans=.2, rough=.15); sprinkle([fl, fl, HERB()[0], M('#1c1a19')], onto(scatter2(60, 0, 0, 1.5, .6, 2)), (.045, .04, .03), 3)
+
+
+def blackcod():
+    def warp(P, U):
+        x = U[:, 0]; Q = P.copy(); Q[:, 1] *= 1 - .2 * ss(0, 1, x); Q[:, 2] *= 1 - .3 * ss(.1, 1, x); Q[:, 1] += -.2 * x ** 2 + .14; Q[:, 2] += .55 + .02 * np.sin(x * 22 + 3 * U[:, 1] ** 2); return Q
+    def sh(U, P):
+        s = (U[:, 0] + .35 * U[:, 1] ** 2) * 5; line = 1 - ss(0, .12, np.abs(s - np.round(s)))
+        c = mix(lin('#f3c072'), lin('#d9903a'), ss(-.3, .4, fbm(P, 2, 2))); c = mix(c, lin('#fbe7c0'), line * .6 * ss(0, .4, U[:, 2]))
+        c = mix(c, lin('#5d2a0c'), ss(-.05, .4, fbm(P, 1.7, 9)) * ss(.1, .6, U[:, 2]) * .9); return mix(c, lin('#fff3dc'), ss(.1, -.4, U[:, 2]))
+    add(block((1.75, .95, .5), 3, 140, sh, warp, .04, 5), M(vcol=True, rough=.25, sss=.25, coat=.8, bump=.15, bscale=12))
+    sprinkle(SESAME()[:2], onto(scatter2(24, .1, .1, .7, .35, 2)), seed=3); g = M('#ff9db0', '#ffd0d6', 1.2, .3, .3, .3)
+    for k in range(3): tube([(-.5 + k * .25, -.55, .95, .05), (.1 + k * .2, -.85, 1.02, .05), (.6 + k * .22, -.98, .9, .02)], .05, g)
+
+
+def quinoa():
+    add(block((1.5, 1.2, .5), 4, 30), M('#d9c18f', sss=.3)); ms = [M('#ecd9ab', rough=.4, sss=.3), M('#dcc186', rough=.4, sss=.3), M('#9c4a35', rough=.4), M('#4a2a22', rough=.4)]
+    rng = R(4); g = [add(block((.066, .066, .04), 2, 7), m, (0, 0, -99)) for m in ms]
+    for p in rice_pts(3400, 1.58, 1.28, .62, 6): inst(g[rng.choices(range(4), (6, 5, 2, .6))[0]], p, (rng.uniform(-.8, .8), rng.uniform(-.8, .8), 0), rng.uniform(.85, 1.2))
+    b = [add(block((.12, .12, .09), 4, 10), M('#e0331b', rough=.15, coat=.8), (0, 0, -99)), add(block((.13, .12, .08), 5, 10), M('#c5de86', '#4f9a35', 3, .25, .2, .4), (0, 0, -99))]
+    for p in onto(scatter2(46, 0, 0, 1.35, 1.05, 9)): inst(rng.choice(b), p, (rng.random(), rng.random(), rng.random() * 6), rng.uniform(.8, 1.2))
+    sprinkle(HERB(), onto(scatter2(70, 0, 0, 1.35, 1.05, 3)), (.07, .035, .012), 5)
+
+
+def japchae():
+    m = [M('#a8763f', rough=.12, trans=.25, sss=.2, coat=.8), M('#8a5a2c', rough=.12, trans=.25, sss=.2, coat=.8)]; r = np.random.default_rng(7)
+    def swirl(n, mats, rad, lift, seg):
+        for i in range(n):
+            a = r.uniform(0, 6.28); w0 = r.uniform(.15, 1.15); cx, cy = r.uniform(-.25, .25), r.uniform(-.2, .2)
+            tube([(cx + math.cos(a + k * .5) * w0 * (1 + .18 * math.sin(k * 1.9 + i)) * 1.1, cy + math.sin(a + k * .5) * w0 * .85, .1 + lift * (1 - (w0 / 1.5) ** 2) + r.uniform(-.06, .1), rad) for k in range(seg)], rad, mats[i % len(mats)], 3)
+    swirl(66, m, .05, .6, 9); swirl(12, [M('#f57a14', rough=.25, coat=.5), M('#e2331b', rough=.2, coat=.6)], .055, .74, 3); swirl(9, [M('#2f7a2a', '#1f5a1c', 5, .3, .2, .4)], .09, .72, 3)
+    sprinkle(SESAME()[:2], onto(scatter2(70, 0, 0, 1.05, .8, 2)), seed=3)
+
+
+def friedchicken():
+    def sh(U, P): return mix(mix(lin('#e2551c'), lin('#b52c0a'), ss(-.3, .4, fbm(P, 3, 2))), lin('#f39a3c'), ss(.25, .6, fbm(P, 6, 8)) * .7)
+    m = M(vcol=True, rough=.12, sss=.12, coat=1, bump=.35, bscale=9)
+    for i, (x, y, z, a) in enumerate([(-.85, .5, .45, .4), (.15, .62, .45, 2), (1.0, .4, .45, 1.2), (-.55, -.5, .5, 2.6), (.5, -.45, .5, .2), (.05, .05, 1.05, 1)]):
+        add(block((.58, .47, .43), 2.2, 60, sh, None, .3, 2.6, i * 5), m, (x, y, z), (0, 0, a))
+    sprinkle(SESAME()[:2] + HERB()[:1], onto(scatter2(90, 0, 0, 1.3, .9, 2)), seed=3)
+
+
+def mandu():
+    def col(P, z): return mix(mix(lin('#fdebc8'), lin('#f0cd90'), ss(-.3, .5, fbm(P, 2, 3))), lin('#b9661c'), ss(-.05, .35, fbm(P, 1.4, 6)) * z)
+    def warp(P, U):                      # plump half-moon, folds radiating from the belly to the crimp
+        t = np.arctan2(U[:, 1] + .9, U[:, 0]); back = ss(-.2, .7, U[:, 1]); Q = P.copy()
+        Q[:, 2] *= 1 - .5 * back; Q[:, 2] += .055 * np.sin(t * 24) * back * (U[:, 2] > 0); Q[:, 1] -= .2 * U[:, 0] ** 2; return Q
+    b = block((.84, .42, .36), 2.3, 90, lambda U, P: col(P, ss(-.5, .2, -U[:, 1]) * ss(0, .5, U[:, 2]) * .9), warp)
+    t = np.linspace(-1.22, 1.22, 150); V = []
+    for k in range(7):
+        q = k / 6; w = np.sin(t * 21) * (.03 + .05 * q)
+        V.append(np.stack([np.sin(t) * (.72 + .26 * q), -.42 + np.cos(t) * (.66 + .25 * q) - .1 * np.abs(np.sin(t)) ** 2, .2 - .1 * q + w], -1))
+    V = np.concatenate(V); i = np.arange(6)[:, None] * 150; j = np.arange(149)[None]; a = i + j; me = mesh(V, np.stack([a, a + 1, a + 151, a + 150], -1).reshape(-1, 4), col(V * 1.0, ss(.75, 1, np.hypot(V[:, 0], V[:, 1] + .42)) * .8))
+    m = M(vcol=True, rough=.3, sss=.4, coat=.4, bump=.08, bscale=14)
+    for x, y, z, r in ((-.8, .5, .3, .14), (.82, .42, .34, -.16), (-.7, -.5, .5, .06), (.9, -.56, .54, -.08)):
+        W = _at(x, y, z, .22, 0, r); add(b.copy(), m).matrix_world = W; o = add(me.copy(), m); o.matrix_world = W; k = o.modifiers.new('s', 'SOLIDIFY'); k.thickness = .06; k.offset = 0
+    sprinkle(SESAME() + HERB()[:1], onto(scatter2(40, 0, 0, 1.2, .8, 2)), (.05, .03, .02), 3)
+
+
+def corndog():
+    def sh(U, P): return mix(mix(lin('#e0a04a'), lin('#b8691f'), ss(-.3, .4, fbm(P, 3, 2))), lin('#f3cb86'), ss(.3, .7, fbm(P, 8, 5)) * .7)
+    m = M(vcol=True, rough=.5, sss=.15, bump=.5, bscale=14); st = M('#dcb888', '#c89a62', 5, .6); k = M('#d8230f', rough=.12, coat=1); y = M('#ffc61e', rough=.15, coat=1)
+    for i, (x, a) in enumerate(((-.55, .14), (.55, -.1))):
+        W = _at(x, .15, .45, 0, 0, a); add(block((.42, .98, .42), 2.7, 70, sh, None, .07, 5, i), m).matrix_world = W; tube([(0, -.8, 0, .055), (0, -1.75, 0, .055)], .05, st).matrix_world = W
+        for c, o in ((k, 0), (y, .5)): tube([(math.sin(t * 2.6 + o * 5) * .2, -.7 + t * .24, .43 - (math.sin(t * 2.6 + o * 5) * .2) ** 2 * 1.1, .05) for t in np.linspace(0, 6, 22)], .05, c).matrix_world = W
+
+
+def danmuji():
+    def sh(r, t, x, y):
+        P = np.stack([x, y, x * 0], -1); c = mix(lin('#ffdf2a'), lin('#ffc800'), ss(-.3, .5, fbm(P, 2, 1))); return mix(c, lin('#f0ae00'), ss(.86, .97, r))
+    d = disc(.68, .13, sh, lambda r, t: .012 * np.sin(t * 7 + r * 9), lambda t: 1 + .02 * np.cos(3 * t))
+    _fan(d, M(vcol=True, rough=.12, sss=.45, coat=.8), [(-.8, .4, 0, .12, -.12, 0), (-.05, .52, .09, .18, -.15, 1), (.75, .36, .18, .22, -.2, 2), (-.45, -.42, .22, .25, -.12, 3), (.4, -.46, .32, .28, -.2, 4)])
+    sprinkle(SESAME(), onto(scatter2(36, 0, 0, 1.1, .8, 2)), (.05, .03, .02), 3)
+
+
+def pasta():
+    m = [M('#f0862f', '#e2601c', 3, .2, .25, .7), M('#f5a044', rough=.2, sss=.25, coat=.7)]; r = np.random.default_rng(5)
+    for i in range(72):
+        a = r.uniform(0, 6.28); w0 = r.uniform(.12, 1.12); tube([(math.cos(a + k * .55) * w0 * (1 + .14 * math.sin(k * 1.7 + i)) * 1.1, math.sin(a + k * .55) * w0 * .88, .1 + .72 * (1 - (w0 / 1.4) ** 2) + r.uniform(-.06, .08), .056) for k in range(9)], .056, m[i % 2], 3)
+    t = add(block((.24, .24, .16), 2.4, 20, disp=.08), M('#c9200e', '#e8462a', 3, .12, .2, 1), (0, 0, -99))
+    for p in onto(scatter2(13, 0, 0, .95, .7, 4)): inst(t, p, (0, 0, p[0] * 9), .9 + .25 * math.sin(p[1] * 9))
+    g = M('#4c9a2e', '#2f7320', 4, .35, .25, .4)
+    for x, y, a in ((-.1, .12, .5), (.2, -.02, 2.3), (0, -.22, 4.3)): _leaf(g, _at(x, y, 1.0, -.2, -.25, a), 1.1)
+
+
+def sandwich():
+    def br(U, P): return mix(mix(lin('#fff4dc'), lin('#f5dfb8'), ss(-.2, .5, fbm(P, 7, 1))), lin('#d8a25a'), ss(.9, .98, np.abs(U[:, 0])) * .5)
+    b = M(vcol=True, rough=.75, sss=.3, bump=.5, bscale=16); eg = M('#ffe78f', '#ffd257', 5, .4, .35, .2, .5, 7); le = M('#8fcf4a', '#5fae2f', 4, .3, .3, .4); to = M('#e2331b', '#f0573a', 5, .15, .25, .8); tu = M('#f0d3b0', '#d9ac80', 6, .5, .3, .1, .7, 9)
+    for k, (y0, x0, a) in enumerate(((.66, -.1, .03), (-.62, .1, -.04))):
+        W = _at(x0, y0, .5, -.12, 0, a)
+        def L(size, n, mat, y, sh=None, warp=None, d=0): add(block(size, n, 50, sh, warp, d, 4, k), mat).matrix_world = W @ Matrix.Translation((0, y, 0))
+        wav = lambda P, U: P + np.stack([P[:, 0] * 0, .045 * np.sin(P[:, 0] * 9 + 2 * k) * (U[:, 2] > 0), .05 * np.sin(P[:, 0] * 13)], -1)
+        L((1.18, .15, .48), 6, b, .42, br); L((1.2, .055, .5), 5, le, .22, None, wav); L((1.13, .16, .47), 5, eg if k == 0 else tu, .04, None, None, .07); L((1.08, .06, .47), 6, to, -.16); L((1.18, .15, .48), 6, b, -.36, br)
+
+
+def beans():
+    b = skin([[(-.17, 0, 0, .1), (0, .05, 0, .125), (.17, 0, 0, .1)]], .02, 5, fine=3); _pile(b, [M('#2b1a20', rough=.15, coat=.8), M('#3a2024', rough=.15, coat=.8), M('#1d1418', rough=.15, coat=.8)], 95, 1.25, .95, .55, 3, .14)
+    r = R(2); c = add(block((.1, .09, .08), 3, 10), M('#ffcb2e', rough=.2, sss=.3, coat=.6), (0, 0, -99)); o = add(block((.08, .1, .05), 5, 8), M('#d95a8a', '#f3c3d6', 5, .3), (0, 0, -99))
+    for p in onto(scatter2(40, 0, 0, 1.2, .9, 8)): inst(r.choice((c, c, o)), p, (r.random(), r.random(), r.random() * 6))
+    sprinkle(HERB(), onto(scatter2(60, 0, 0, 1.2, .9, 2)), (.075, .045, .012), 3)
+
+
+def wedges():
+    def warp(P, U):
+        Q = P.copy(); e = 1 - .55 * np.abs(U[:, 0]) ** 2.6; Q[:, 1] *= (.06 + .94 * (1 - U[:, 2]) / 2) * e; Q[:, 2] = (P[:, 2] + .32) * (.55 + .45 * e) - .32 + .12 * (1 - U[:, 0] ** 2); return Q
+    def sh(U, P):
+        c = mix(lin('#ffe08a'), lin('#f7c655'), ss(-.3, .4, fbm(P, 3, 1))); ridge = ss(.72, .98, U[:, 2]) + ss(.8, 1, np.abs(U[:, 0]))
+        return mix(mix(c, lin('#b5601a'), np.clip(ridge * .75 + ss(.15, .55, fbm(P, 2.6, 7)) * .55, 0, .9)), lin('#8a5226'), ss(-.6, -.85, U[:, 2]))
+    m = M(vcol=True, rough=.42, sss=.2, coat=.2, bump=.3, bscale=12)
+    for i, (x, y, z, a, k) in enumerate([(-.55, .75, 0, .3, 1), (.7, .72, 0, -.35, 1), (-.75, .02, .05, -.2, 1), (.55, .05, .05, .25, 1), (-.35, -.7, .1, .15, 1), (.85, -.62, .1, -.4, .95), (.05, .35, .45, 1.1, .9), (.15, -.3, .5, -.75, .9)]):
+        add(block((.74, .4, .36), 5.5, 60, sh, warp, .03, 3, i), m, (x, y, .34 + z), (.35 * (-1) ** i, 0, a), k)
+    sprinkle(HERB() + [M('#ffffff', rough=.3)], onto(scatter2(70, 0, 0, 1.2, .9, 2)), (.05, .028, .015), 3)
+
+
+def asparagus():
+    def sh(P): return mix(mix(lin('#86bf45'), lin('#5f9e2c'), ss(-.4, .5, fbm(P, 2, 3))), lin('#4b7a36'), ss(.6, 1.1, P[:, 0]))
+    s = skin([[(-1.45, 0, 0, .12), (-.6, .02, 0, .125), (.3, 0, 0, .12), (.8, 0, 0, .15), (1.15, 0, 0, .12), (1.42, 0, 0, .03)]], .022, 3, 0, 3, sh, fine=3)
+    m = M(vcol=True, rough=.3, sss=.25, coat=.4, bump=.1, bscale=20); t = M('#5c8a4a', '#6d5a78', 3, .4, .2, .2); lf = block((.13, .065, .025), 2.2, 10)
+    for i, (y, z, a) in enumerate(((.78, .15, .03), (.47, .16, -.04), (.16, .15, .02), (-.15, .16, .05), (-.46, .15, -.03), (-.77, .16, .02), (.3, .42, .1), (-.28, .42, -.09))):
+        W = _at(.04 * (-1) ** i, y, z, i, 0, a); add(s.copy(), m).matrix_world = W
+        for j in range(22):
+            q = j * 2.4; x = .72 + j * .03; add(lf.copy(), t).matrix_world = W @ Matrix.Translation((x, math.cos(q) * (.15 - j * .0045), math.sin(q) * (.15 - j * .0045))) @ Euler((q + PI / 2, 0, 0)).to_matrix().to_4x4() @ Euler((0, -.15, 0)).to_matrix().to_4x4()
+        for x, q in ((-1.0, 1.2), (-.45, 2.0), (.15, 1.4)): add(lf.copy(), t).matrix_world = W @ Matrix.Translation((x, math.cos(q) * .125, math.sin(q) * .125)) @ Euler((q + PI / 2, 0, 0)).to_matrix().to_4x4()
+    sprinkle([M('#ffffff', rough=.3), M('#ffe04a')], onto(scatter2(50, 0, 0, 1.2, .7, 2)), (.04, .03, .02), 3)
+
+
+def almonds():
+    def sh(P): return mix(lin('#b8713a'), lin('#8a4a20'), ss(-.35, .4, np.sin(P[:, 1] * 60 + P[:, 0] * 4) * .3 + fbm(P * np.array([.6, 4, 4]), 3, 2)))
+    b = skin([[(-.3, 0, 0, .08), (-.12, 0, 0, .17), (.08, 0, 0, .16), (.33, 0, 0, .03)]], .02, 4, 0, 3, sh, fine=3); m = M(vcol=True, rough=.5, sss=.1, coat=.1, bump=.3, bscale=22); r = R(5)
+    for i in range(38):
+        a = i * 2.4; d = (i / 38) ** .5; add(b.copy(), m, (math.cos(a) * d * 1.0, math.sin(a) * d * .78, .14 + .5 * (1 - d * d)), (r.uniform(-.5, .5), r.uniform(-.4, .4), r.random() * 6), (1.05, 1.05, .8))
+    sprinkle([M('#ffffff', rough=.2)], onto(scatter2(40, 0, 0, .9, .7, 2)), (.03, .03, .025), 3)
+
+
+def meatballs():
+    def sh(U, P): return mix(mix(lin('#a3602f'), lin('#6f3a18'), ss(-.3, .4, fbm(P, 4, 2))), lin('#3f1d0a'), ss(.2, .6, fbm(P, 2, 8)) * .6)
+    add(block((1.35, 1.05, .16), 2.6, 40, disp=.1), M('#b32a0c', '#d2481c', 3, .1, .2, 1), (0, 0, .1)); m = M(vcol=True, rough=.28, sss=.1, coat=.6, bump=.6, bscale=9); sc = M('#c4300e', '#e0562a', 4, .08, .2, 1)
+    for i, (x, y, z) in enumerate([(-.68, .42, .5), (.3, .6, .5), (-.35, -.5, .52), (.72, -.25, .52), (.02, .08, 1.0)]):
+        add(block((.5,) * 3, 2.05, 50, sh, None, .1, 4, i), m, (x, y, z)); add(block((.27, .25, .13), 2.1, 24, disp=.12, dscale=3, seed=i), sc, (x - .03, y + .02, z + .42))
+    sprinkle(HERB() + [M('#fff6df', rough=.6)], onto(scatter2(80, 0, 0, 1.0, .8, 2)), (.06, .032, .015), 3)
+
+
+def croissant():
+    N = 9
+    def ang(P): return np.arctan2(P[:, 1] + 1.0, P[:, 0])
+    def sh(P):
+        t = (ang(P) - .28) / (PI - .56) * N; f = t % 1; f = np.where(t > N / 2, 1 - f, f)
+        c = mix(lin('#eab05a'), lin('#bd6c20'), ss(.1, 1.1, f + .5 * fbm(P, 3, 2))); return mix(c, lin('#8f4310'), ss(.2, .6, fbm(P, 2.2, 7)) * .45)
+    st = []
+    for k in np.linspace(0, 1, 46):
+        a = .28 + k * (PI - .56); t = k * N; f = t % 1; f = 1 - f if k > .5 else f; e = math.sin(k * PI) ** .6
+        st.append((math.cos(a) * 1.32, math.sin(a) * 1.2 - 1.0, .3 + .22 * e, max(.1, (.13 + .46 * e) * (.8 + .22 * f))))
+    add(skin([st], .026, 2, .02, 4, sh, fine=3), M(vcol=True, rough=.3, sss=.15, coat=.45, bump=.25, bscale=14), (0, .35, 0), (0, 0, .1), 1.05)
+
+
+def bagel():
+    def ring(z, r1, squash): t = np.linspace(0, 2 * PI, 40); return [(.72 + math.cos(q) * r1, z + math.sin(q) * r1 * squash) for q in t]
+    def col(pr): p = np.repeat(np.array(pr), 96, 0); V = np.stack([p[:, 0] * np.tile(np.cos(np.linspace(0, 2 * PI, 96, endpoint=False)), len(pr)), p[:, 0] * np.tile(np.sin(np.linspace(0, 2 * PI, 96, endpoint=False)), len(pr)), p[:, 1]], -1); return mix(lin('#dd9a45'), lin('#b56a22'), ss(-.3, .5, fbm(V, 1.8, 3)))
+    m = M(vcol=True, rough=.35, sss=.15, coat=.3, bump=.12, bscale=10); W = _at(0, 0, .1, .22, 0, .2)
+    for z, q in ((.25, .62), (.98, .72)): pr = ring(z, .47, q); add(lathe(pr, 96, col(pr)), m).matrix_world = W
+    c = lathe([(.24, .5), (.3, .66), (.72, .72), (1.2, .68), (1.27, .57), (1.2, .46), (.7, .45), (.24, .5)], 120)
+    for v in c.vertices: a = math.atan2(v.co.y, v.co.x); k = 1 + .045 * math.sin(a * 7) + .03 * math.sin(a * 13); v.co.x *= k; v.co.y *= k
+    add(c, M('#fffaf0', rough=.4, sss=.4)).matrix_world = W
+    g = M('#69a832', rough=.4); r = R(3)
+    for i in range(34): a = r.random() * 6.28; add(block((.05, .05, .03), 3, 8), g).matrix_world = W @ Matrix.Translation((math.cos(a) * 1.25, math.sin(a) * 1.25, .58 + r.uniform(-.07, .08)))
+    n = np.random.default_rng(2); A = n.uniform(0, 6.28, 230); D = n.normal(.74, .2, 230); sprinkle(SESAME() + [M('#fff6df', rough=.5)], [p for p in onto(np.stack([np.cos(A) * D, np.sin(A) * D * .97 - .12], -1)) if p[2] > 1.05], (.065, .038, .025), 3)
+
+
+def _grid(U, n, w=.2): return np.minimum(ss(0, w, np.abs(((U[:, 0] * n + 10.5) % 1) - .5) * 2 - .22), ss(0, w, np.abs(((U[:, 1] * n + 10.5) % 1) - .5) * 2 - .22))
+
+
+def waffle():
+    def warp(P, U): Q = P.copy(); top = ss(.55, .85, U[:, 2]) * (np.maximum(np.abs(U[:, 0]), np.abs(U[:, 1])) < .9); Q[:, 2] -= top * .2 * (1 - np.clip(1 - _grid(U, 2.2), 0, 1)); return Q
+    def sh(U, P): g = 1 - _grid(U, 2.2); c = mix(lin('#c8792a'), lin('#efb65c'), ss(-.2, .5, fbm(P, 2, 3) + .35 * (1 - g))); return mix(c, lin('#a45818'), g * .55 * ss(.4, .8, U[:, 2]))
+    m = M(vcol=True, rough=.5, sss=.15, coat=.1, bump=.2, bscale=14)
+    for x, y, z, a, rx in ((-.38, .28, .25, .12, .08), (.4, -.25, .62, -.14, .14)): add(block((1.0, 1.0, .25), 7, 150, sh, warp, .02), m).matrix_world = _at(x, y, z, rx, 0, a)
+    sy = M('#b45c10', rough=.05, trans=.3, coat=1); add(skin([[(-.25, 0, 0, .2), (.2, .08, 0, .24)], [(.25, 0, 0, .15), (.5, -.35, -.02, .1)], [(-.2, -.05, 0, .13), (-.35, -.45, -.02, .09)]], .03, 6, fine=3), sy, (.4, -.12, .86), (.14, 0, 0), (1, 1, .55))
+    add(block((.24, .24, .12), 6, 20), M('#ffe27a', rough=.25, sss=.4, coat=.4), (.36, -.05, 1.08), (.14, .05, .5))
+
+
+def raspberry():
+    ms = [M('#e02a50', '#c4163c', 2, .22, .35, .6), M('#ec4767', '#cf2048', 2, .22, .35, .6)]; b = [add(block((.1,) * 3, 2.05, 12), m, (0, 0, -99)) for m in ms]; r = R(4)
+    for x, y, z, tl, a in ((-.85, .45, .32, .5, 0), (-.05, .62, .32, .8, 1), (.78, .45, .32, .4, 2), (-.5, -.28, .36, .6, 3), (.32, -.25, .4, .5, 4), (1.05, -.35, .32, .9, 5), (-.05, -.85, .34, .4, 6)):
+        W = _at(x, y, z, .3 + tl * .5, 0, a); add(block((.3, .3, .32), 2.1, 16), ms[0]).matrix_world = W
+        for j in range(7):
+            zz = -.3 + j * .11; q = .36 * math.sqrt(max(.03, 1 - max(0, zz + .12) ** 2 / .27)); n = max(1, int(q * 2 * PI / .165))
+            for i in range(n): t = (i + .5 * (j % 2)) / n * 2 * PI; inst(r.choice(b), (0, 0, 0)).matrix_world = W @ Matrix.Translation((math.cos(t) * q, math.sin(t) * q, zz)) @ Matrix.Scale(r.uniform(.92, 1.08), 4)
+
+
+def mango():
+    sk = M(vcol=True, rough=.3, sss=.2, coat=.5); fl = [M('#ffb21c', '#ff9d0a', 2, .18, .5, .6), M('#ffc23a', '#ffa814', 2, .18, .5, .6)]; r = R(4)
+    def sh(U, P): return mix(mix(lin('#e8622a'), lin('#b9b83c'), ss(-.4, .5, fbm(P, .9, 3))), lin('#ff9a12'), ss(.1, .3, U[:, 2]))
+    cube = block((.15, .15, .24), 5, 16)
+    for x, y, z, a in ((-.66, .22, .1, .22), (.7, -.18, .16, -.2)):
+        W = _at(x, y, z, .1, 0, a); add(block((.66, .98, .34), 2.4, 50, sh), sk).matrix_world = W @ Matrix.Translation((0, 0, .3))
+        for i in range(-2, 3):
+            for j in range(-3, 4):
+                u, v = i * .255, j * .27; q = (u / .66) ** 2 + (v / .98) ** 2
+                if q > .92: continue
+                n = Vector((u * 1.0, v * .62, 1)).normalized(); h = .5 + .28 * (1 - q)
+                add(cube.copy(), r.choice(fl)).matrix_world = W @ Matrix.Translation((u * 1.12, v * 1.08, h)) @ n.to_track_quat('Z', 'Y').to_matrix().to_4x4() @ Matrix.Scale(r.uniform(.94, 1.04), 4)
+    g = M('#5fae34', '#3f8a22', 4, .35, .25, .3); _leaf(g, _at(.0, .95, .7, .2, -.2, .5), 1.1); _leaf(g, _at(.22, .85, .74, .2, -.2, -.5), .9)
+
+
+def watermelon():
+    def warp(P, U): Q = P.copy(); v = (U[:, 1] + 1) / 2; Q[:, 0] *= .1 + .9 * v; Q[:, 1] += .16 * (1 - U[:, 0] ** 2) * v; return Q
+    def sh(U, P):
+        y = U[:, 1]; c = mix(lin('#f0343f'), lin('#ff5a5a'), ss(-.3, .5, fbm(P, 4, 2))); c = mix(c, lin('#fff2d8'), ss(.6, .72, y)); c = mix(c, lin('#8cc860'), ss(.78, .84, y)); return mix(c, mix(lin('#2f7a34'), lin('#1f5526'), ss(-.1, .1, np.sin(P[:, 0] * 16))), ss(.87, .92, y))
+    m = M(vcol=True, rough=.2, sss=.35, coat=.5, bump=.12, bscale=18); k = M('#1d1512', rough=.15, coat=.8); b = block((.72, .8, .15), 7, 70, sh, warp)
+    for i, (x, y, z, a) in enumerate(((-.72, .25, .16, .25), (.7, .3, .22, -.3), (0, -.32, .48, .02))):
+        W = _at(x, y, z, .16, 0, a); add(b.copy(), m).matrix_world = W
+        for sx, sy in ((-.3, .22), (0, .3), (.3, .2), (-.14, -.05), (.15, -.02), (0, -.35)): add(block((.035, .06, .02), 2, 10), k).matrix_world = W @ Matrix.Translation((sx, sy, .152)) @ Euler((0, 0, -sx * 1.4)).to_matrix().to_4x4()
+
+
+def pineapple():
+    def sh(r, t, x, y):
+        f = np.sin(t * 46 + 4 * np.sin(r * 4)) * .3; c = mix(lin('#ffe25a'), lin('#ffc61c'), ss(-.4, .5, f + fbm(np.stack([x, y, x * 0], -1), 3, 2))); return mix(c, lin('#e09a10'), ss(.88, 1, r) * .7 + ss(.12, 0, r) * .4)
+    d = disc(.82, .24, sh, lambda r, t: .012 * np.sin(t * 46), lambda t: 1 + .025 * np.cos(t * 12), hole=.27); w = lathe([(.225, .24), (.225, 0)], 60); m = M(vcol=True, rough=.15, sss=.4, coat=.7); mw = M('#f0ae18', rough=.3, sss=.4)
+    for x, y, z, rx, ry in ((-.62, .4, 0, .1, -.1), (.62, .45, .1, .16, -.14), (0, -.5, .28, .24, -.06)): add(d.copy(), m, (x, y, z), (rx, ry, x)); add(w.copy(), mw, (x, y, z), (rx, ry, x))
+    g = M('#5fae34', '#3f8a22', 4, .35, .25, .3); _leaf(g, _at(.1, .12, .72, .2, -.2, .6), .9); _leaf(g, _at(-.08, .02, .74, .2, -.2, 2.6), .8)
+
+
+def mushroom():
+    def sh(r, t, x, y):
+        P = np.stack([x, y, x * 0], -1); c = mix(lin('#8a5630'), lin('#5c351b'), ss(-.3, .5, fbm(P, 2.4, 2))); s = np.minimum.reduce([np.abs(np.sin(t + k * PI / 3)) * r for k in range(3)]); return mix(c, lin('#fbeed2'), ss(.075, .04, s) * ss(.68, .55, r))
+    d = disc(.6, .3, sh, None, lambda t: 1 + .03 * np.cos(3 * t), dome=.24); m = M(vcol=True, rough=.35, sss=.2, coat=.4, bump=.15, bscale=12)
+    _fan(d, m, [(-.72, .5, .05, .12, 0, .3), (.42, .62, .05, .15, -.05, 1), (-.42, -.5, .16, .2, .05, .7), (.78, -.38, .18, .2, -.08, 0)])
+    sprinkle(HERB() + SESAME()[:1], onto(scatter2(40, 0, 0, 1.2, .9, 2)), (.05, .03, .015), 3)
+
+
+def snappeas():
+    def sh(P): return mix(lin('#9bd645'), lin('#64ab25'), ss(-.4, .5, fbm(P, 1.6, 3)))
+    s = skin([[(-1.12, .2, 0, .05), (-.75, .04, 0, .22), (-.3, -.06, 0, .27), (.2, -.06, 0, .27), (.7, .06, 0, .21), (1.05, .22, 0, .05), (1.18, .3, .02, .03)]], .024, 4, .02, 5, sh, fine=3)
+    m = M(vcol=True, rough=.28, sss=.3, coat=.45); g = M('#a6e04c', '#7cc22e', 2, .2, .35, .6); inn = M('#cdeb95', rough=.4, sss=.4); st = M('#5a8f2a')
+    for i, (y, z, a, op) in enumerate(((.72, .2, -.1, 0), (.28, .3, .08, 1), (-.2, .3, -.06, 0), (-.68, .32, .1, 1))):
+        W = _at(.1 * (-1) ** i, y, z, 0, 0, a + (PI if i == 2 else 0)); add(s.copy(), m).matrix_world = W @ Matrix.Diagonal((1.08, 1.05, .72, 1))
+        tube([(1.2, .3, 0, .035), (1.32, .32, .04, .03)], .03, st).matrix_world = W
+        if op:
+            add(block((.86, .13, .06), 2.3, 30, None, lambda P, U: P + np.stack([P[:, 0] * 0, .16 * U[:, 0] ** 2, P[:, 0] * 0], -1)), inn).matrix_world = W @ Matrix.Translation((0, -.06, .17))
+            for x in np.linspace(-.66, .66, 6): add(block((.135,) * 3, 2.05, 18), g).matrix_world = W @ Matrix.Translation((x, -.06 + .16 * (x / .86) ** 2, .2)) @ Matrix.Scale(1.05 - .22 * abs(x), 4)
+
+
+def panda():
+    add(block((.98, .86, .5), 2.4, 40), M('#f4efe2', sss=.4), (0, 0, .5)); r = np.random.default_rng(4); U = r.normal(size=(2700, 3)); U /= ((np.abs(U) ** 2.4).sum(1) ** (1 / 2.4))[:, None]
+    P = U * np.array((.99, .87, .51)); P[:, 2] += .5; grains([p for p in P if p[2] > .2], WHITE(), 2, .78)
+    n = M('#1b211d', '#0f1411', 8, .5, 0, .15, .4, 30); k = M('#1a1210', rough=.15, coat=1); w = M('#ffffff', rough=.2); pk = M('#ff9d8f', rough=.6)
+    for sx in (-1, 1):
+        add(block((.27, .27, .2), 2.3, 24), n, (sx * .72, .74, .5)); add(block((.2, .25, .1), 2.2, 24), n, (sx * .34, .1, 1.03), (.0, sx * .2, sx * -.5))
+        add(block((.055, .065, .03), 2, 12), w, (sx * .3, .14, 1.13)); add(block((.11, .07, .02), 2, 12), pk, (sx * .6, -.2, 1.0))
+        add(block((.17, .2, .16), 2.2, 18), n, (sx * .62, -.72, .62))
+    add(block((.09, .06, .04), 2.2, 12), k, (0, -.12, 1.1)); tube([(-.09, -.27, 1.1, .016), (0, -.21, 1.11, .016), (.09, -.27, 1.1, .016)], .016, k)
+
+
+def dango():
+    cs = [M('#ffb3c4', '#ffa0b6', 1.5, .25, .5, .35), M('#fffaf0', '#f7eedd', 1.5, .25, .5, .35), M('#b5d47c', '#a0c463', 1.5, .25, .5, .35)]; st = M('#dcb888', '#c89a62', 5, .6)
+    for i, (y, a) in enumerate(((.62, .1), (-.08, -.04), (-.76, .07))):
+        W = _at(-.1, y, .38 + .02 * i, 0, 0, a); tube([(-1.75, 0, 0, .05), (1.32, 0, 0, .05), (1.42, 0, 0, .015)], .05, st).matrix_world = W
+        for k, x in enumerate((-.7, .05, .8)): add(block((.39, .37, .36), 2.15, 30, disp=.025, dscale=2, seed=i * 3 + k), cs[2 - k]).matrix_world = W @ Matrix.Translation((x, 0, 0))
+
+
+def macaron():
+    cs = [('#f7a5b8', '#fff0ea'), ('#bcd68c', '#fff6dc'), ('#c9b0ec', '#fbeefc')]; spots = ((-.72, .32, .42, .55, -.25, .2), (.7, .36, .46, .6, .3, -.2), (0, -.55, .55, .75, 0, 0))
+    for (c, f), (x, y, z, rx, ry, a) in zip(cs, spots):
+        W = _at(x, y, z, rx, ry, a); m = M(c, rough=.4, sss=.35, coat=.12, bump=.04, bscale=30); ft = M(c, rough=.7, sss=.3, bump=1, bscale=13)
+        for s in (1, -1):
+            add(lathe([(0, .44 * s), (.3, .43 * s), (.52, .36 * s), (.63, .24 * s), (.645, .17 * s), (.6, .14 * s)], 90), m).matrix_world = W
+            b = lathe([(.55, .19 * s), (.66, .17 * s), (.69, .125 * s), (.65, .08 * s), (.5, .08 * s)], 180)
+            for v in b.vertices: t = math.atan2(v.co.y, v.co.x); k = 1 + .02 * math.sin(t * 31 + s) + .015 * math.sin(t * 53); v.co.x *= k; v.co.y *= k
+            add(b, ft).matrix_world = W
+        add(lathe([(0, .1), (.55, .1), (.62, .05), (.62, -.05), (.55, -.1), (0, -.1)], 80), M(f, rough=.4, sss=.4)).matrix_world = W
+
+
+def floweregg():
+    def sh(r, t, x, y): return mix(mix(lin('#fffdf6'), lin('#fff5e2'), ss(.5, .9, r)), lin('#e8b665'), ss(.93, 1, r) * ss(-.2, .4, np.sin(t * 5 + 1) + np.sin(t * 11)) * .8)
+    d = disc(1.02, .2, sh, lambda r, t: .1 * ss(1, .5, r) + .02 * np.sin(r * 9 + t * 3), lambda t: .84 + .17 * np.abs(np.cos(t * 2.5)) ** .6); m = M(vcol=True, rough=.22, sss=.4, coat=.5); yk = M('#ffae14', '#ff9606', 1.2, .08, .35, 1)
+    for x, y, z, a in ((-.62, .34, .02, .2), (.62, -.3, .16, .75)): add(d.copy(), m, (x, y, z), (.12, -.06, a), .95); add(block((.38, .38, .24), 2.1, 30), yk, (x, y - .02, z + .34), (.12, 0, 0))
+    sprinkle([M('#1c1a19')] + HERB(), onto(scatter2(46, 0, 0, 1.3, .8, 2)), (.035, .025, .015), 3)
+
+
+def hummus(): _cup('#ecd3a0', '#d9b878', ['#c8401a', '#5f9a2d', '#b5521c'], rough=.4)
+def maple(): _cup('#c8741a', '#9c4d08', rough=.04)
+
+
 ALL = [k for k, v in list(globals().items()) if callable(v) and getattr(v, '__module__', '') == __name__ and not k.startswith('_')
-       and k not in ('rice_pts', 'grains', 'WHITE')]
+       and k not in ('rice_pts', 'grains', 'WHITE', 'HERB', 'SESAME')]
