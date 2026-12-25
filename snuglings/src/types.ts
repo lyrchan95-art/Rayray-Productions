@@ -8,7 +8,10 @@ export type AssetKind = 'companions' | 'spins' | 'zones' | 'home' | 'items' | 'u
 export type SpeciesId =
   | 'emberkit' | 'emberlynx' | 'emberlord' | 'sproutle' | 'mossback' | 'elderoot' | 'bubblit' | 'puddlefin' | 'tidequeen'
   | 'petalit' | 'flinty' | 'bubble' | 'sparkit' | 'shroomie' | 'frostnip' | 'shadowmoth' | 'crystalcrab' | 'cindermole'
-  | 'leafdeer' | 'voltjelly' | 'snowowl' | 'emberbee' | 'tidepup' | 'starling';
+  | 'leafdeer' | 'voltjelly' | 'snowowl' | 'emberbee' | 'tidepup' | 'starling'
+  // grown forms: two of the same wild companion, combined
+  | 'thornhare' | 'stormane' | 'pyrewasp' | 'basalthorn' | 'forgeclaw' | 'sporewarden' | 'grovestag' | 'duskmantle'
+  | 'lanternmaw' | 'stormbell' | 'tidetusk' | 'frosthowl' | 'geodeclaw' | 'winterhorn' | 'constellark';
 
 export type ItemId =
   | 'berry-snack' | 'honey-cake' | 'veggie-bento' | 'star-fruit'
@@ -65,9 +68,13 @@ export interface Species {
   rarity: 'common' | 'uncommon' | 'rare' | 'very-rare';
   learnset: { level: number; move: MoveId }[];
   evolvesTo?: { species: SpeciesId; level: number };
+  /** for companions that never evolve by level: what two of them become */
+  combinesTo?: SpeciesId;
   /** true for evolution lines, which grow by evolving instead of blooming */
   evolutionLine: boolean;
   stage: 1 | 2 | 3;
+  /** how large it is drawn next to the others */
+  size: number;
   habitat: string;
   description: string;
 }
@@ -129,7 +136,7 @@ export interface Companion {
 }
 
 export type CounterId =
-  | 'feed' | 'play' | 'groom' | 'train' | 'rest' | 'win' | 'catch' | 'explore' | 'evolve' | 'shiny' | 'spend';
+  | 'feed' | 'play' | 'groom' | 'train' | 'rest' | 'win' | 'catch' | 'explore' | 'evolve' | 'combine' | 'shiny' | 'spend';
 
 export type Counters = Record<CounterId, number>;
 export interface Reward { coins: number; gems: number; items?: Partial<Record<ItemId, number>> }

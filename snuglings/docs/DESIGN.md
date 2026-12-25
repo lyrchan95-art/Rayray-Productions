@@ -56,6 +56,9 @@ A full page. The companion stands on a disc and turns by drag, flick or arrow ke
 ### Collection
 Two-column cards tinted by type, filter chips for every type, and a progress bar. The type guide is the second tab.
 
+### Combine
+Opens from the catch result, the Party list, a profile, or Home the first time. Two sprites stand side by side with the next form behind them as a shadow until you have met it. The card shows power and each stat before and after, and who joins whom. With three or more you choose the partner, and the least raised is picked first. "Keep both" is always there. The change is saved before the light show, so closing the page cannot lose anyone.
+
 ### Milestones
 Finding a lost hour and opening a zone each get their own full screen with one gold button, before the reward card. The card then shows health and XP for everyone, what a level gave, and any new move.
 
@@ -91,8 +94,8 @@ All of it is original and made by code in this repo, with nothing downloaded.
 
 | What | Files | Made by |
 |---|---|---|
-| Companions, four faces each | 96 WebP | `art3d/creatures.py`, `finish.py` |
-| Companions from 24 angles, for the profile | 24 WebP | `render_creatures.py spin`, `finish.py --spin` |
+| Companions, four faces each | 156 WebP | `art3d/creatures.py`, `grand.py`, `finish.py` |
+| Companions from 24 angles, for the profile | 39 WebP | `render_creatures.py spin`, `finish.py --spin` |
 | Battle scenes, world map, cottage at three times of day | 9 WebP | `art3d/zones.py`, `worldmap.py`, `room.py` |
 | Items, keepsakes, zone badges, picture icons | 55 WebP | `art3d/props.py` |
 | Line icons and battle effects | 26 SVG | `scripts/gen-art.mjs` |

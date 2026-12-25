@@ -20,7 +20,8 @@ Add `--draft` for a small, quick, grainy version. Leave the names off to make ev
 | File | What is in it |
 |---|---|
 | `kit.py` | Clay-like bodies, fur, faces, studio light. 512 by 512 drawing sheet |
-| `creatures.py` | The 24 companions |
+| `creatures.py` | The first 24 companions |
+| `grand.py` | The 15 grown forms: each starts from the smaller one and adds to it |
 | `scenery.py` | Land, trees, buildings, sky |
 
 `room.py` and `worldmap.py` print where things landed, in percent of the picture. The spots in `src/data/decor.ts` and `src/data/ui.ts` come from those numbers.

@@ -64,7 +64,7 @@ describe('store', () => {
     vi.setSystemTime(new Date(2030, 0, 9, 9)); g().tick(); expect(claimableCount(g())).toBeGreaterThan(0); expect(g().claimGift()?.coins).toBe(60);
   });
   it('quests pay once, then the bonus once', () => {
-    useGame.setState({ quests: { ...g().quests, progress: { feed: 9, play: 9, groom: 9, train: 9, rest: 9, win: 9, catch: 9, explore: 9, evolve: 9, shiny: 0, spend: 0 } } });
+    useGame.setState({ quests: { ...g().quests, progress: { feed: 9, play: 9, groom: 9, train: 9, rest: 9, win: 9, catch: 9, explore: 9, evolve: 9, combine: 0, shiny: 0, spend: 0 } } });
     const before = g().coins; for (const id of g().quests.ids) { expect(g().claimQuest(id)).not.toBeNull(); expect(g().claimQuest(id)).toBeNull(); }
     expect(g().claimQuestBonus()).not.toBeNull(); expect(g().claimQuestBonus()).toBeNull(); expect(g().coins).toBeGreaterThan(before);
   });

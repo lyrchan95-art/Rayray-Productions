@@ -31,3 +31,6 @@ Where the roles disagreed, and who won. Game Designer decides fun and balance, D
 | 25 | What makes a companion look cool? | Angry faces read as villains. Blank ones read as bored. | Heavy lids, a level mouth or half a smirk, one small highlight in the eye, darker feet and ears. Smiles are saved for when you earn one. |
 | 26 | Real 3D on the profile? | A live model means a 3D engine and a fur shader on a phone. | 24 rendered angles. It keeps the real fur and works offline, for about 200 KB each. |
 | 27 | Six tabs? | Home, Explore, Train, Fight, Party, Collection and Shop is seven. | Collection sits beside Party, since both are about who you know. |
+| 28 | What happens to a second one of the same kind? | It joined and had nothing to do (reported by a player). | Two combine into one bigger form with at least 8% more power, usually about 18%. The 15 that never evolved each got a new form for it. |
+| 29 | Is one of them used up? | Most games feed the spare to the favourite, which is grim for a pet. | They are the same companion, met at two different hours. Together it catches up with itself. The best of both is kept. |
+| 30 | Automatic, or a button? | Automatic is quicker, but someone may love both. | A button, with the exact gain shown first and "Keep both" beside it. |

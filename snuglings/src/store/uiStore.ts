@@ -30,6 +30,8 @@ interface UiState {
   bout: Bout | null;
   overlay: Overlay | null;
   evolving: string | null;
+  /** the companion you are combining with another of its kind */
+  combining: string | null;
   toasts: Toast[];
   /** open sheets; the screen behind them is inert while this is above zero */
   dialogs: number;
@@ -45,11 +47,12 @@ interface UiState {
   leave: (tab: Tab) => void;
   startEvolution: (uid: string) => void;
   endEvolution: () => void;
+  startCombine: (uid: string) => void;
 }
 
 let nextId = 1;
 export const useUi = create<UiState>()((set, get) => ({
-  tab: 'home', zone: null, encounter: null, bout: null, overlay: null, evolving: null, toasts: [], dialogs: 0,
+  tab: 'home', zone: null, encounter: null, bout: null, overlay: null, evolving: null, combining: null, toasts: [], dialogs: 0,
   setTab: (tab) => { sound('tap'); set({ tab, overlay: null }); },
   setZone: (zone) => set({ zone }),
   open: (overlay) => { sound('tap'); set({ overlay }); },
@@ -87,5 +90,6 @@ export const useUi = create<UiState>()((set, get) => ({
   restThen: (next) => { useGame.getState().restParty(); if (next.kind === 'explore') get().explore(next.zoneId); else get().fight(next.zoneId, next.rung); },
   leave: (tab) => set({ encounter: null, bout: null, tab, overlay: null }),
   startEvolution: (uid) => set({ evolving: uid, overlay: null }),
-  endEvolution: () => set({ evolving: null }),
+  endEvolution: () => set({ evolving: null, combining: null }),
+  startCombine: (uid) => { sound('tap'); set({ combining: uid, overlay: null }); },
 }));

@@ -9,6 +9,7 @@ import { EXPLORE_ENERGY, isCozy, isNapping, TRAIN_ENERGY } from '../src/systems/
 import { catchChance, throwOrb } from '../src/systems/catchRate';
 import { openFoe } from '../src/systems/encounter';
 import { ANSWER, approach, startMeeting, turnedDown } from '../src/systems/meeting';
+import { readyPairs, partnersFor } from '../src/systems/combine';
 import { pick } from '../src/systems/rng';
 import { topLevel } from '../src/systems/save';
 import { canEvolve } from '../src/systems/stats';
@@ -17,6 +18,8 @@ import type { Companion, Zone } from '../src/types';
 
 const g = () => useGame.getState();
 const rng = Math.random;
+/** `npm run playthrough -- apart` never combines, to show the game can still be finished that way */
+const COMBINE = process.argv[2] !== 'apart';
 const party = (): Companion[] => g().party.map((u) => g().companions[u]).filter((c): c is Companion => c !== undefined);
 
 function bout(zone: Zone, rung: number | null): boolean {
@@ -56,6 +59,7 @@ for (let n = 0; n < 9; n++) {
   const starter = STARTERS[n % 3] ?? 'emberkit'; g().reset(); g().adoptStarter(starter, ''); let bouts = 0; let lost = 0; let meets = 0; let practice = 0; const log: string[] = [];
   for (let step = 0; step < 3000 && g().keepsakes.length < ZONES.length; step++) {
     for (const c of Object.values(g().companions)) if (canEvolve(c)) g().evolve(c.uid);
+    for (let p = readyPairs(g().companions)[0]; COMBINE && p; p = readyPairs(g().companions)[0]) g().combine(p.uid, partnersFor(g().companions, p.uid)[0]?.uid ?? '');
     const top = topLevel(g()); const zone = ZONES.find((z) => z.unlockLevel <= top && !g().keepsakes.includes(z.id)); const newest = [...ZONES].reverse().find((z) => z.unlockLevel <= top) ?? ZONES[0]; if (!newest) break;
     // strongest four travel together
     const best = Object.values(g().companions).sort((a, b) => b.level - a.level).slice(0, 4).map((c) => c.uid);

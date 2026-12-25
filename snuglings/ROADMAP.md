@@ -6,12 +6,13 @@
 |---|---|
 | 0 Foundation | Design tokens, screen specs, data model, all content tables, original pictures for every id, asset gate |
 | 1 Core | Starter choice, home care, five zones, battles, befriending, saving |
-| 2 Collection | 24 species, party and den, evolution, moves, book, shop, types |
+| 2 Collection | 24 species, now 39, party and den, evolution, moves, book, shop, types |
 | 3 Retention | Daily present, daily goals, long goals, today's breeze, lost hours, no-guilt time away |
 | 4.1 Polish | Rhythm, faces, catch and milestone moments, room keepsakes |
 | 4.2 Polish | Visible health, fair first trips, sparkling event, level-up payoff |
 | 5 Premium look | Rendered creatures, scenes and items, new visual system, one-piece world map, rebuilt Home, Battle and Collection |
 | 6 Clear roles | Meeting and fighting split apart, 25 named rivals, drills that raise stats, a profile you can turn all the way round, a drawer that folds away, cooler companions and words |
+| 7 Combining | Two of a kind become one bigger form, 15 new creatures, power on the profile, grown rivals |
 
 ## In progress
 

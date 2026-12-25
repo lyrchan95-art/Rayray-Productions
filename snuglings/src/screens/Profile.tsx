@@ -15,6 +15,7 @@ import { ZONE_BY_ID } from '../data/zones';
 import { useGame, type ActionResult } from '../store/gameStore';
 import { useUi } from '../store/uiStore';
 import { isNapping } from '../systems/care';
+import { nextForm, partnersFor, powerOf } from '../systems/combine';
 import { NICKNAME_MAX, PARTY_SIZE } from '../systems/save';
 import { sound } from '../systems/sound';
 import { BLOOM_LEVELS, canEvolve, knownMoves, statsAt } from '../systems/stats';
@@ -26,9 +27,9 @@ type View = 'stats' | 'moves' | 'story';
 /** Everyone in the same evolution line, in order. */
 const familyOf = (sp: Species): Species[] => {
   let first = sp;
-  for (let p: Species | undefined = sp; p; p = SPECIES_LIST.find((x) => x.evolvesTo?.species === first.id)) first = p;
+  for (let p: Species | undefined = sp; p; p = SPECIES_LIST.find((x) => nextForm(x.id) === first.id)) first = p;
   const line = [first];
-  for (let e = first.evolvesTo; e; e = SPECIES[e.species].evolvesTo) line.push(SPECIES[e.species]);
+  for (let e = nextForm(first.id); e; e = nextForm(e)) line.push(SPECIES[e]);
   return line;
 };
 /** The strongest a stat gets, so bars can be compared between companions. */
@@ -57,6 +58,8 @@ export function Profile({ uid }: { uid: string }) {
   const remedies = ITEM_LIST.filter((i) => i.effect.kind === (isNapping(c) ? 'revive' : 'heal') && (g.inventory[i.id] ?? 0) > 0);
   const future = sp.evolvesTo ? `Evolves at Lv ${sp.evolvesTo.level}` : sp.evolutionLine ? 'Final form' : c.level < BLOOM_LEVELS[0] ? `Blooms at Lv ${BLOOM_LEVELS[0]}` : c.level < BLOOM_LEVELS[1] ? `Blooms again at Lv ${BLOOM_LEVELS[1]}` : 'In full bloom';
   const family = familyOf(sp);
+  const partners = partnersFor(g.companions, uid);
+  const bigger = nextForm(sp.id);
   const met = c.metAt > 0 ? new Date(c.metAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : null;
 
   if (swapping) return (
@@ -84,9 +87,11 @@ export function Profile({ uid }: { uid: string }) {
           <div className="mt-3 flex items-center gap-3"><span className="font-display text-xl font-bold leading-none">Lv {c.level}</span><Meter value={c.level >= MAX_LEVEL ? 1 : c.xp} max={c.level >= MAX_LEVEL ? 1 : xpToNext(c.level)} tone="#7a55c4" label="Experience" /><span className="text-[13px] font-bold text-ink-soft">{c.level >= MAX_LEVEL ? 'Top level' : `${xpToNext(c.level) - c.xp} XP to go`}</span></div>
           <div className="mt-2.5 flex flex-wrap items-center gap-1.5">{sp.types.map((t) => <TypeBadge key={t} type={t} small />)}{!canEvolve(c) && <span className="ml-1 text-[13px] font-bold text-ink-soft">{future}</span>}</div>
           {canEvolve(c) && <Button tone="gold" big icon="sparkle" className="mt-3 w-full" onClick={() => ui.startEvolution(uid)}>Ready to evolve</Button>}
+          {bigger && (partners.length > 0 ? <Button tone={canEvolve(c) ? 'cream' : 'gold'} big icon="sparkle" className="mt-3 w-full" onClick={() => ui.startCombine(uid)}>Combine with another {sp.name}</Button> : <p className="mt-2 text-[14px] font-semibold text-ink-soft">Bring home another {sp.name} and the two combine into {g.book[bigger] ? SPECIES[bigger].name : 'something bigger'}.</p>)}
 
           <div className="mt-4"><Tabs label="Profile" value={view} options={[{ id: 'stats', label: 'Stats' }, { id: 'moves', label: 'Moves' }, { id: 'story', label: 'Story' }]} onChange={setView} /></div>
           {view === 'stats' && <div role="tabpanel" aria-label="Stats" className="mt-4 space-y-3">
+            <p className="flex items-baseline justify-between rounded-pill bg-white px-4 py-2.5 shadow-soft"><span className="text-[15px] font-bold">Power</span><span className="font-display text-2xl font-bold leading-none tabular-nums">{powerOf(c)}</span></p>
             <div className="flex items-center gap-3 text-[15px] font-bold"><span className="w-20">Health</span><Meter value={c.hp} max={st.hp} tone={hpTone(c.hp, st.hp)} label="Health" showNumber /></div>
             {STATS.map((id) => <div key={id} className="flex items-center gap-3 text-[15px] font-bold"><span className="w-20">{DRILLS[id].stat}</span><Meter value={st[id]} max={BEST} tone={id === 'atk' ? '#ee7a5c' : id === 'def' ? '#3fa57d' : '#4a90dc'} label={DRILLS[id].stat} /><span className="w-19 text-right tabular-nums">{Math.round(st[id])}{c.training[id] > 0 && <span className="ml-1 text-[13px] text-mint-deep">+{Math.round(c.training[id] * TRAIN_STEP * 100)}%</span>}</span></div>)}
             {remedies.length > 0 && c.hp < st.hp && <div className="flex flex-wrap gap-2">{remedies.map((i) => <button key={i.id} type="button" onClick={() => tell(g.healWith(uid, i.id), 'Much better.')} className="press flex min-h-11 items-center gap-1.5 rounded-pill bg-white px-2.5 text-sm font-bold"><AssetImage kind="items" id={i.assetId} className="size-7" eager />{i.name} ({g.inventory[i.id]})</button>)}</div>}

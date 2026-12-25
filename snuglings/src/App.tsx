@@ -1,6 +1,7 @@
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import { useEffect } from 'react';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { Combine } from './components/Combine';
 import { Evolution } from './components/Evolution';
 import { Journal } from './components/Journal';
 import { ClockSheet, FindSheet, SettingsSheet, SleepySheet } from './components/Overlays';
@@ -59,7 +60,7 @@ export function App() {
         <ErrorBoundary onReset={() => ui.leave('home')}>
           {!g.started ? <Onboarding /> : (
             <>
-              <div className="contents" inert={ui.dialogs > 0 || ui.encounter !== null || ui.bout !== null || ui.evolving !== null}>
+              <div className="contents" inert={ui.dialogs > 0 || ui.encounter !== null || ui.bout !== null || ui.evolving !== null || ui.combining !== null}>
               {ui.tab === 'home' && <Home zoneForExplore={suggestedZone(lead?.level ?? 1, topLevel(g))} />}
               {ui.tab === 'map' && <WorldMap zoneId={zone} />}
               {ui.tab === 'train' && <Train />}
@@ -83,6 +84,7 @@ export function App() {
                 {o?.kind === 'clock' && <ClockSheet key="clock" />}
                 {o?.kind === 'companion' && <Profile key={`c-${o.uid}`} uid={o.uid} />}
                 {ui.evolving && <Evolution key={`e-${ui.evolving}`} uid={ui.evolving} />}
+                {ui.combining && <Combine key={`m-${ui.combining}`} uid={ui.combining} />}
                 {o?.kind === 'sleepy' && <SleepySheet key="sleepy" next={o.next} reason={o.reason} />}
                 {o?.kind === 'find' && <FindSheet key="find" zoneId={o.zoneId} item={o.item} count={o.count} />}
               </AnimatePresence>

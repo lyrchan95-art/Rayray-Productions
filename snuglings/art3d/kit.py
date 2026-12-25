@@ -1,5 +1,6 @@
 """A small sculpting kit for Blender. Creatures are soft unions of simple shapes, laid out on a
 512 by 512 sheet: (x, y) in sheet pixels, depth d in the same units towards the viewer."""
+import colorsys
 import math
 import bpy
 import numpy as np
@@ -13,10 +14,16 @@ ZOOM = 1.07  # headroom for antlers, ears and flames
 TONE = 1.0  # above 1 deepens every colour; white stays white
 
 
+SHIFT = None  # (hue turn in degrees, saturation, value, tint, how much tint): repaints a whole creature
+
+
 def rgb(h):
     """hex to linear light"""
     h = h.lstrip('#')
     c = np.array([int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)])
+    if SHIFT:
+        turn, sat, val, tint, much = SHIFT; u = colorsys.rgb_to_hsv(*c); c = np.array(colorsys.hsv_to_rgb((u[0] + turn / 360) % 1, min(u[1] * sat, 1), min(u[2] * val, 1)))
+        c = c * (1 - much + much * np.array([int(tint[i:i + 2], 16) / 255 for i in (1, 3, 5)]))
     return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4) ** TONE
 
 

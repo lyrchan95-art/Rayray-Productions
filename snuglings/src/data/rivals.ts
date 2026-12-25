@@ -4,7 +4,7 @@ export interface Foe { species: SpeciesId; level: number }
 export interface Rival { name: string; title: string; line: string; team: readonly Foe[] }
 const foe = (species: SpeciesId, level: number): Foe => ({ species, level });
 
-/** Five keepers wait in the ring of each age. Later ones bring more than one companion, and the fifth holds that age's lost hour. */
+/** Five keepers wait in the ring of each age. Later ones bring more than one companion, and the fifth holds that age's lost hour. From the third age on, the fifth has combined one too. */
 export const RIVALS: Record<ZoneId, readonly Rival[]> = {
   'sunpetal-meadow': [
     { name: 'Wren Barley', title: 'Gleaner', line: 'I only fight in the afternoon. You are in luck.', team: [foe('petalit', 2)] },
@@ -25,21 +25,21 @@ export const RIVALS: Record<ZoneId, readonly Rival[]> = {
     { name: 'Orrin Vell', title: 'Toll keeper', line: 'There is no toll. There is only me.', team: [foe('mossback', 12)] },
     { name: 'Nan Hollow', title: 'Mushroom judge', line: 'Second prize, nine years running. Not tonight.', team: [foe('leafdeer', 12), foe('shroomie', 13)] },
     { name: 'Quill Dusk', title: 'Map forger', line: 'You are not lost. I drew it that way.', team: [foe('leafdeer', 12), foe('shadowmoth', 14)] },
-    { name: 'The Lamplighter', title: 'Holds the hour of lamps', line: 'So you are the one who has been following my lights.', team: [foe('mossback', 13), foe('shadowmoth', 14)] },
+    { name: 'The Lamplighter', title: 'Holds the hour of lamps', line: 'So you are the one who has been following my lights.', team: [foe('shadowmoth', 13), foe('sporewarden', 14)] },
   ],
   'dewdrop-shores': [
     { name: 'Jory Kelp', title: 'Rope maker', line: 'I know four hundred knots. This one is called losing.', team: [foe('tidepup', 16)] },
     { name: 'Sable Marsh', title: 'Smuggler', line: 'You did not see me. You will not see this either.', team: [foe('bubble', 17)] },
     { name: 'Piers Brine', title: 'Ship surgeon', line: 'I can fix whatever I break. That is the arrangement.', team: [foe('bubble', 17), foe('voltjelly', 18)] },
     { name: 'Old Neap', title: 'Tide clerk', line: 'High water at six. You will be done by then.', team: [foe('tidepup', 18), foe('puddlefin', 19)] },
-    { name: 'The Captain', title: 'Holds the dawn', line: 'I said I would sail at sunrise. So I kept the sunrise.', team: [foe('bubble', 18), foe('tidepup', 19), foe('voltjelly', 20)] },
+    { name: 'The Captain', title: 'Holds the dawn', line: 'I said I would sail at sunrise. So I kept the sunrise.', team: [foe('tidepup', 18), foe('stormbell', 20)] },
   ],
   'starlight-peaks': [
     { name: 'Hale Rime', title: 'Snow reader', line: 'Your footprints say you are nervous.', team: [foe('frostnip', 21)] },
     { name: 'Edda Cairn', title: 'Stone stacker', line: 'I built the ring. I know which stones are loose.', team: [foe('crystalcrab', 23)] },
     { name: 'Vigil', title: 'Night watch', line: 'I have been awake since time began. Do go on.', team: [foe('frostnip', 23), foe('snowowl', 24)] },
     { name: 'Sister Glass', title: 'Lens grinder', line: 'I saw this bout last week. You were good.', team: [foe('crystalcrab', 25), foe('starling', 26)] },
-    { name: 'The First Keeper', title: 'Holds midnight', line: 'Before me there was no before. Shall we?', team: [foe('frostnip', 27), foe('crystalcrab', 27), foe('snowowl', 28)] },
+    { name: 'The First Keeper', title: 'Holds midnight', line: 'Before me there was no before. Shall we?', team: [foe('crystalcrab', 26), foe('winterhorn', 28)] },
   ],
 };
 

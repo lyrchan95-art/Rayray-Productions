@@ -5,6 +5,8 @@ import { DAILY_GIFTS } from '../src/data/goals';
 import { ITEM_LIST } from '../src/data/items';
 import { MOVE_LIST, MOVES } from '../src/data/moves';
 import { STARLING, ZONES } from '../src/data/zones';
+import { nextForm } from '../src/systems/combine';
+import type { SpeciesId } from '../src/types';
 import { questsFor, breezeFor } from '../src/systems/daily';
 import { defaultMoves, statsAt } from '../src/systems/stats';
 import { TYPES, strongAgainst, weakAgainst } from '../src/systems/typeChart';
@@ -12,12 +14,12 @@ import { MAX_LEVEL, xpForBattle, xpToNext } from '../src/systems/xpCurve';
 
 describe('data model: impossible states', () => {
   it('has the counts in the brief', () => {
-    expect(SPECIES_LIST).toHaveLength(24); expect(MOVE_LIST).toHaveLength(30); expect(ZONES).toHaveLength(5); expect(ITEM_LIST).toHaveLength(18); expect(TYPES).toHaveLength(8);
-    expect(new Set(SPECIES_LIST.map((s) => s.id)).size).toBe(24); expect(new Set(MOVE_LIST.map((s) => s.id)).size).toBe(30);
+    expect(SPECIES_LIST).toHaveLength(39); expect(MOVE_LIST).toHaveLength(30); expect(ZONES).toHaveLength(5); expect(ITEM_LIST).toHaveLength(18); expect(TYPES).toHaveLength(8);
+    expect(new Set(SPECIES_LIST.map((s) => s.id)).size).toBe(39); expect(new Set(MOVE_LIST.map((s) => s.id)).size).toBe(30);
   });
   it('every species can be obtained, so the book can reach 100%', () => {
     const got = new Set<string>([STARLING, ...ZONES.flatMap((z) => z.wild.map((w) => w.species))]);
-    for (let i = 0; i < 3; i++) for (const id of [...got]) { const e = SPECIES[id as keyof typeof SPECIES].evolvesTo; if (e) got.add(e.species); }
+    for (let i = 0; i < 3; i++) for (const id of [...got]) { const e = nextForm(id as SpeciesId); if (e) got.add(e); }
     expect([...got].sort()).toEqual(SPECIES_LIST.map((s) => s.id).sort());
   });
   it('every companion at every level has a usable move and no more than four', () => {

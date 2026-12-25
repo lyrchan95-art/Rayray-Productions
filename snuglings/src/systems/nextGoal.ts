@@ -1,10 +1,12 @@
+import { SPECIES, SPECIES_LIST } from '../data/companions';
 import { KEEPSAKE_WINS, ZONES } from '../data/zones';
 import type { ZoneId } from '../types';
 import { isNapping, isWornOut } from './care';
+import { readyPairs } from './combine';
 import { speciesCaught, topLevel, type SaveData } from './save';
 import { canEvolve } from './stats';
 
-export type GoalAction = 'feed' | 'rest' | 'map' | 'explore' | 'evolve' | 'book' | 'journal' | 'train' | 'fight';
+export type GoalAction = 'feed' | 'rest' | 'map' | 'explore' | 'evolve' | 'combine' | 'book' | 'journal' | 'train' | 'fight';
 export interface Goal { text: string; action: GoalAction; uid?: string }
 
 const rivalLeft = (s: SaveData, id: ZoneId): string => { const n = KEEPSAKE_WINS - Math.min(KEEPSAKE_WINS - 1, s.zoneWins[id] ?? 0); return n === 1 ? '1 rival left' : `${n} rivals left`; };
@@ -22,6 +24,9 @@ export function nextGoal(s: SaveData, claimable: number): Goal {
   if (isWornOut(lead)) return { text: `${lead.nickname} is worn out. A free rest fixes that`, action: 'rest' };
   if (s.counters.win === 0) return { text: 'Wren Barley is waiting at the ring', action: 'fight' };
   if (s.counters.train === 0) return { text: `Drill ${lead.nickname} before the next bout`, action: 'train' };
+  // Shown until it has been done once. After that the Party screen keeps count, and keeping both is fine too.
+  const pair = s.counters.combine === 0 ? readyPairs(s.companions)[0] : undefined;
+  if (pair) return { text: `Two ${SPECIES[pair.speciesId].name} can become one bigger one`, action: 'combine', uid: pair.uid };
   const napper = s.party.map((u) => s.companions[u]).find((c) => c !== undefined && isNapping(c));
   if (napper) return { text: `${napper.nickname} is out cold. Rest wakes everyone`, action: 'rest' };
   if (claimable > 0) return { text: claimable === 1 ? 'A present is waiting for you' : `${claimable} presents are waiting for you`, action: 'journal' };
@@ -31,5 +36,5 @@ export function nextGoal(s: SaveData, claimable: number): Goal {
   const hour = ZONES.find((z) => !s.keepsakes.includes(z.id));
   if (hour) return { text: `${rivalLeft(s, hour.id)} at the ring in ${hour.name}`, action: 'fight' };
   const n = speciesCaught(s);
-  return n < 24 ? { text: `${n} of 24 companions found`, action: 'book' } : { text: 'Everyone is home. Well done, Keeper', action: 'book' };
+  return n < SPECIES_LIST.length ? { text: `${n} of ${SPECIES_LIST.length} companions found`, action: 'book' } : { text: 'Everyone is home. Well done, Keeper', action: 'book' };
 }

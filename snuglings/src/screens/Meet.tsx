@@ -14,6 +14,7 @@ import { useUi, type Encounter } from '../store/uiStore';
 import { isCozy } from '../systems/care';
 import { catchChance, catchLabel, throwOrb } from '../systems/catchRate';
 import { ANSWER, approach, PATIENCE, REPLIES, SHINY_PATIENCE, startMeeting, turnedDown, type Approach, type Meeting } from '../systems/meeting';
+import { nextForm } from '../systems/combine';
 import { sound } from '../systems/sound';
 import type { Face, ItemId } from '../types';
 
@@ -102,6 +103,7 @@ export function Meet({ encounter }: { encounter: Encounter }) {
   const orbCount = orbs.reduce((n, o) => n + (game.inventory[o.id] ?? 0), 0);
   const known = (game.book[encounter.speciesId]?.caught ?? 0) > 0;
   const ready = orbs.some((o) => o.effect.kind === 'orb' && (game.inventory[o.id] ?? 0) > 0 && chanceWith(o.effect.multiplier) >= (firstEver ? 2 : 0.8)) || (firstEver && meeting.trust >= 60);
+  const twin = nextForm(sp.id) !== null && Object.values(game.companions).some((c) => c.speciesId === sp.id);
   const words = reply?.text ?? (last ? 'It is about to go. This is the moment to ask.' : meeting.cue);
   // It really does walk closer as it starts to trust you.
   const near = 0.74 + meeting.trust * 0.0036;
@@ -113,7 +115,7 @@ export function Meet({ encounter }: { encounter: Encounter }) {
         <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-[linear-gradient(rgb(35_20_50/0.5),transparent)]" />
         <div className="absolute inset-x-3 top-3 flex h-11 items-center">
           <button type="button" aria-label="Walk on" disabled={busy || result !== null} onClick={() => { sound('tap'); ui.leave('map'); }} className="glass relative z-10 grid size-11 place-items-center rounded-full transition-transform active:scale-95 disabled:opacity-60"><Icon id="back" /></button>
-          <div className="absolute inset-x-12 text-center text-white [text-shadow:0_1px_8px_rgb(35_20_50/0.7)]"><h1 className="text-xl leading-tight">{known ? `A wild ${sp.name}` : `Someone new: ${sp.name}`}</h1><p className="text-[13px] font-bold leading-tight">Lv {encounter.level}, {zone.name}</p></div>
+          <div className="absolute inset-x-12 text-center text-white [text-shadow:0_1px_8px_rgb(35_20_50/0.7)]"><h1 className="text-xl leading-tight">{known ? `A wild ${sp.name}` : `Someone new: ${sp.name}`}</h1><p className="text-[13px] font-bold leading-tight">Lv {encounter.level}, {zone.name}</p>{twin && <p className="mt-0.5 text-[13px] font-bold leading-tight text-gold">You have one. Two can combine.</p>}</div>
         </div>
         <motion.div className="absolute bottom-[6%] left-1/2 w-[min(86cqw,78cqh)] origin-bottom" style={{ x: '-50%' }} initial={{ opacity: 0, scale: near * 0.9 }} animate={{ opacity: 1, scale: near }} transition={{ type: 'spring', stiffness: 90, damping: 18 }}>
           <motion.div animate={orb && orb.phase !== 'open' ? { scale: 0, opacity: 0, y: 40 } : { scale: 1, opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: orb?.phase === 'fly' ? 0.38 : 0 }}>

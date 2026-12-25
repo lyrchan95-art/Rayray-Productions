@@ -38,7 +38,7 @@ const POSES: Record<Act['pose'], { [k: string]: number[] }> = {
   doze: { scaleY: [1, 0.9, 0.93, 0.9, 1] },
 };
 /** The button always does what the line beside it says. */
-const GOAL_WORD: Record<GoalAction, string> = { feed: 'Feed', rest: 'Rest', map: 'Explore', explore: 'Explore', evolve: 'Evolve', book: 'See', journal: 'Open', train: 'Train', fight: 'Fight' };
+const GOAL_WORD: Record<GoalAction, string> = { feed: 'Feed', rest: 'Rest', map: 'Explore', explore: 'Explore', evolve: 'Evolve', combine: 'Combine', book: 'See', journal: 'Open', train: 'Train', fight: 'Fight' };
 type Picker = 'food' | 'toy' | null;
 
 export function Home({ zoneForExplore }: { zoneForExplore: ZoneId }) {
@@ -75,6 +75,7 @@ export function Home({ zoneForExplore }: { zoneForExplore: ZoneId }) {
     if (goal.action === 'feed') setPicker('food');
     else if (goal.action === 'rest') rest();
     else if (goal.action === 'explore') ui.explore(zoneForExplore);
+    else if (goal.action === 'combine') { if (goal.uid) ui.startCombine(goal.uid); }
     else if (goal.action === 'evolve') { if (goal.uid) ui.startEvolution(goal.uid); }
     else if (goal.action === 'journal') ui.open({ kind: 'journal' });
     else ui.setTab(goal.action);

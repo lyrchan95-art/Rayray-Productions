@@ -5,6 +5,7 @@ import time
 import traceback
 from pathlib import Path
 import creatures
+import grand
 from kit import *
 
 args = sys.argv[1:]; out = Path(args.pop(0)); out.mkdir(parents=True, exist_ok=True); draft = '--draft' in args; steps = 0
@@ -19,7 +20,7 @@ def sheet_box(objs, margin):
     x, y = p[:, 0] * S + 256, 462 - p[:, 2] * S; return x.min() - margin, y.min() - margin, x.max() + margin, y.max() + margin
 
 
-for make in creatures.ALL:
+for make in creatures.ALL + grand.ALL:
     name = make.__name__
     if ids and name not in ids:
         continue

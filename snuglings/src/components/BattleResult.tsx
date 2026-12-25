@@ -9,6 +9,7 @@ import { ZONE_BY_ID } from '../data/zones';
 import { rungOf, useGame, type BattleSummary, type BoutReport, type MeetingReport, type XpGain } from '../store/gameStore';
 import { useUi, type Bout } from '../store/uiStore';
 import { EXPLORE_ENERGY, isNapping, isWornOut } from '../systems/care';
+import { nextForm, partnersFor } from '../systems/combine';
 import { sound } from '../systems/sound';
 import { maxHp, statsAt } from '../systems/stats';
 import { xpToNext } from '../systems/xpCurve';
@@ -56,9 +57,13 @@ export function BattleResult({ end }: { end: End }) {
   const heroShiny = met ? met.shiny : active !== undefined && (g.companions[active.uid]?.shiny ?? false);
   const name = met ? SPECIES[met.speciesId].name : '';
   const title = caught ? (summary.isNew ? `${name} is with you` : `Another ${name}`) : parted ? `${name} wandered off` : lost ? 'Beaten, this time' : 'Bout won';
+  const newcomer = summary.caughtUid;
+  // The one you already had keeps its name and place.
+  const twin = newcomer ? partnersFor(g.companions, newcomer).at(-1) : undefined;
+  const bigger = twin ? nextForm(twin.speciesId) : null;
   const beaten = rungOf(g, report.zoneId);
   const rival = RIVALS[report.zoneId][beaten];
-  const note = caught ? (summary.wentToDen ? 'Your party is full, so it is waiting in the den. Swap any time in Party.' : 'It joined your party and can step into the ring.')
+  const note = caught && bigger ? `${summary.wentToDen ? 'It is waiting in the den, since your party is full.' : 'That makes two.'} Combine them and they become ${g.book[bigger] ? SPECIES[bigger].name : 'something bigger and stronger'}.` : caught ? (summary.wentToDen ? 'Your party is full, so it is waiting in the den. Swap any time in Party.' : 'It joined your party and can step into the ring.')
     : parted ? 'No hard feelings. Match its mood three times and it will hear you out.'
     : end.kind === 'bout' && lost ? `${end.bout.name} nods and sweeps the ring. Rest, drill, come back.`
     : end.kind === 'bout' && end.report.rung !== null ? `${end.bout.name} steps aside. ${beaten} of 5 rivals beaten in ${ZONE_BY_ID[report.zoneId].name}.` : 'Good practice, and the coins are real.';
@@ -87,6 +92,7 @@ export function BattleResult({ end }: { end: End }) {
         </ul>
         <div className="sticky -bottom-5 z-10 -mx-2 -mb-5 mt-2 space-y-2.5 rounded-b-sheet bg-cream px-2 pb-5 pt-2">
           {glowing ? <Button tone="gold" big icon="sparkle" className="w-full" onClick={() => { ui.leave('home'); ui.startEvolution(glowing.uid); }}>{glowing.name} is ready to evolve</Button>
+            : twin ? <Button tone="gold" big icon="sparkle" className="w-full" onClick={() => { ui.leave('party'); ui.startCombine(twin.uid); }}>Combine the two</Button>
             : met ? <Button tone="plum" big icon={tired ? 'rest' : 'explore'} className="w-full" onClick={() => (tired ? ui.restThen({ kind: 'explore', zoneId: next }) : ui.explore(next))}>{tired ? 'Rest, then explore' : next === report.zoneId ? 'Explore more' : `Explore ${ZONE_BY_ID[next].name}`}</Button>
             : lost ? <Button tone="plum" big icon="rest" className="w-full" onClick={() => { g.restParty(); ui.leave('fight'); ui.toast('Everyone is rested and ready.', 'good'); }}>Rest and regroup</Button>
             : <Button tone="plum" big icon="bout" className="w-full" onClick={() => ui.restThen({ kind: 'fight', zoneId: report.zoneId, rung: rival ? beaten : null })}>{rival ? `Rest, then face ${rival.name}` : 'Rest, then another bout'}</Button>}

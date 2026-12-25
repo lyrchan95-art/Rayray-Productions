@@ -24,7 +24,7 @@ Each place does one thing. Exploring never costs health, and the ring is never a
 
 | Table | Fields | Where |
 |---|---|---|
-| Species | id, types, base stats, catchRate, rarity, learnset, evolvesTo, habitat | `data/companions.ts` |
+| Species | id, types, base stats, catchRate, rarity, learnset, evolvesTo, combinesTo, habitat | `data/companions.ts` |
 | Companion (owned) | uid, speciesId, nickname, level, xp, hp, hunger, happiness, energy, shiny, moves, training, metZone | save |
 | Move | type, power, accuracy, cooldown, effect | `data/moves.ts` |
 | Zone | era, level band, unlockLevel, wild (species and weight), keepsake | `data/zones.ts` |
@@ -54,6 +54,22 @@ First evolution is at Lv 8, which is 12 on-level wins from the Lv 3 start.
 - Evolving also heals fully and gives 45 energy, so the new form can be tried right away.
 - Companions that never evolve **bloom**: ×1.14 at Lv 12, ×1.3 at Lv 22. Without it the first wild friend becomes useless as soon as the starter evolves.
 - Every companion always keeps one move with no cooldown, so a turn can never be impossible.
+
+## Combining (`combine.ts`)
+
+Two of the same companion become one of the next form. The three starter families step along their line early. The other 15 each have a grown form that combining is the only way to reach.
+
+| Number | Value | Why |
+|---|---|---|
+| Grown form, every stat | ×1.18 | Clearly more than a full style of drills in one stat, close to a starter's step of about ×1.15 |
+| Level, drills | The better of each, within the usual limits | Combining never costs progress |
+| Sparkle | Kept if either has it | The rare one is never lost |
+| Level needed | None | The second one is the cost |
+| Blooms | Still apply | Growing by level and by pair stack |
+
+Power, shown on the profile, is `health ÷ 2 + attack × 2 + defense × 2 + speed`. It is a guide for comparing and is not used in bouts.
+
+Final forms do not combine. From the third age on, the fifth rival brings one grown form. The first try at that made three of them too hard for a party that had not combined (37 to 48%), so their teams were lightened until a plain party wins 59% or more.
 
 ## Damage (`battleEngine.ts`)
 
@@ -221,17 +237,17 @@ Rivals: win % for the average starter. "Alone" is the lead at the top level of t
 | Whisper Woods | Orrin Vell | 12 | 70 | 88 | 99 | ok |
 | Whisper Woods | Nan Hollow | 13 | 17 | 40 | 96 | ok |
 | Whisper Woods | Quill Dusk | 14 | 5 | 30 | 76 | ok |
-| Whisper Woods | The Lamplighter | 14 | 10 | 32 | 75 | ok |
+| Whisper Woods | The Lamplighter | 14 | 1 | 19 | 59 | ok |
 | Dewdrop Shores | Jory Kelp | 16 | 57 | 80 | 100 | ok |
 | Dewdrop Shores | Sable Marsh | 17 | 88 | 97 | 100 | ok |
 | Dewdrop Shores | Piers Brine | 18 | 57 | 78 | 99 | ok |
 | Dewdrop Shores | Old Neap | 19 | 33 | 69 | 99 | ok |
-| Dewdrop Shores | The Captain | 20 | 13 | 46 | 87 | ok |
+| Dewdrop Shores | The Captain | 20 | 12 | 37 | 71 | ok |
 | Starlight Peaks | Hale Rime | 21 | 91 | 98 | 100 | ok |
 | Starlight Peaks | Edda Cairn | 23 | 71 | 92 | 100 | ok |
 | Starlight Peaks | Vigil | 24 | 2 | 25 | 100 | ok |
 | Starlight Peaks | Sister Glass | 26 | 2 | 18 | 96 | ok |
-| Starlight Peaks | The First Keeper | 28 | 0 | 8 | 92 | ok |
+| Starlight Peaks | The First Keeper | 28 | 1 | 5 | 84 | ok |
 
 Battles per level (on-level wins, no care bonus)
 
@@ -253,4 +269,12 @@ All zones and rivals in range.
 
 ## Whole games (`npm run playthrough`)
 
-Nine scripted games through the real store, resting before every bout. All nine bring home all five hours, at level 27, after 67 to 74 bouts and about 20 meetings, losing 3 to 11 bouts on the way. The first age takes about 6 bouts and the last about 33. The last stretch is mostly practice bouts for levels, which is the slowest part of the game.
+Eighteen scripted games through the real store, resting before every bout. All of them bring home all five hours, at level 27.
+
+| Style | Command | Bouts | Lost |
+|---|---|---|---|
+| Combines every pair | `npm run playthrough` | 64 to 70 | 0 to 3 |
+| Never combines | `npm run playthrough -- apart` | 66 to 76 | 5 to 11 |
+
+Combining is worth having and never needed.
+

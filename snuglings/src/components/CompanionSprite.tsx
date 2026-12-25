@@ -8,7 +8,7 @@ import { AssetImage } from './AssetImage';
 export function CompanionSprite({ speciesId, shiny = false, className = '', idle = false, napping = false, flip = false, face = null, name, plain = false }: { plain?: boolean; face?: Face | null; speciesId: SpeciesId; shiny?: boolean; className?: string; idle?: boolean; napping?: boolean; flip?: boolean; name?: string }) {
   const sp = SPECIES[speciesId];
   return (
-    <div className={`relative aspect-square ${className}`} style={flip ? { transform: 'scaleX(-1)' } : undefined}>
+    <div className={`relative aspect-square ${className}`} style={flip || sp.size !== 1 ? { transform: `scale(${flip ? -sp.size : sp.size}, ${sp.size})`, transformOrigin: '50% 92%' } : undefined}>
       <motion.div className="size-full origin-bottom" animate={napping ? { scaleY: [0.93, 0.96, 0.93], rotate: 0 } : idle ? { scaleY: [1, 1.018, 1], scaleX: [1, 0.992, 1] } : { scaleY: 1 }} transition={idle || napping ? { duration: napping ? 4 : 3.2, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.3 }}>
         <AssetImage kind="companions" id={faceId(speciesId, napping ? 'asleep' : face)} alt={name ?? sp.name} shiny={shiny} className="size-full object-contain" eager />
       </motion.div>

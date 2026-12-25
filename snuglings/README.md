@@ -1,6 +1,6 @@
 # Snuglings
 
-A cozy pet-collecting game for the phone. Care for a companion, wander through five patched-together old ages, meet 24 creatures, train, beat 25 rivals at the ring, and bring home the five hours that escaped from your clock.
+A cozy pet-collecting game for the phone. Care for a companion, wander through five patched-together old ages, collect 39 creatures, combine two of a kind into something bigger, train, beat 25 rivals at the ring, and bring home the five hours that escaped from your clock.
 
 ```bash
 npm install
@@ -12,6 +12,7 @@ npm run dev
 | `npm run build` | Checks that every id has art, checks types, builds to `dist/` |
 | `npm run build:single` | The whole game in one HTML file, in `dist-single/` |
 | `npm test` | Unit tests |
+| `npm run playthrough` | Nine whole games by script. Add `-- apart` to never combine |
 | `npm run sim` | Balance simulation. Add a number for battles per cell |
 | `npm run art` | Redraws the line icons and effects. The rendered art is made in [`art3d/`](art3d/README.md) |
 

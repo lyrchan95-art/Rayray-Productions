@@ -1,4 +1,4 @@
-"""The 24 companions. Each function builds a body and returns (face blob, face settings, yaw)."""
+"""The first 24 companions. Each function builds a body and returns (face blob, face settings, yaw)."""
 import kit
 from kit import *
 
@@ -455,7 +455,10 @@ FACE = {'emberkit': dict(iris='#ffb21f', fang=1), 'emberlynx': dict(iris='#ffc21
         'frostnip': dict(iris='#3fc0ff', mouth='smirk'), 'crystalcrab': dict(iris='#5fd0ff'), 'snowowl': dict(iris='#ffb21f'), 'starling': dict(iris='#ffd23a', mouth='smirk')}
 
 
+TINT = {}  # filled in by grand.py: how a grown form repaints the companion it comes from
+
+
 def build(make):
     """a companion ready to shoot: (face blob, face settings, yaw, warp settings)"""
     global WHO
-    WHO = make.__name__; b, f, yaw = make(); return b, {**f, **FACE[WHO]}, yaw, SHAPE.get(WHO)
+    WHO = make.__name__; kit.SHIFT = TINT.get(WHO); b, f, yaw = make(); kit.SHIFT = None; return b, {**f, **FACE[WHO]}, yaw, SHAPE.get(WHO)

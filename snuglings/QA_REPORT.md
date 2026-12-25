@@ -49,20 +49,30 @@ P0 stops play or loses progress. P1 breaks a promise the game makes. P2 is cosme
 | P2 | Studio light left a square on the mushroom cap; the lion's bell floated in side view | Softer gloss, bell moved in |
 | P2 | From behind, Tidequeen was bald and Emberbee had no stripes | Hair and stripes go all the way round |
 
+## Combining pass
+
+| Severity | Found | Fixed |
+|---|---|---|
+| P1 | A second companion of the same kind had no use (reported by a player) | Two combine into a bigger, stronger one |
+| P1 | With grown forms, three of the fifth rivals beat a party that had not combined more than half the time | Lighter teams |
+| P2 | At 320px the buttons covered the card on the Combine screen | They have their own row, the card scrolls |
+| P2 | White words on the gold buttons | Dark words |
+| P2 | Flames floated behind Basalthorn; Sporewarden's top mushroom touched the frame | Moved in |
+
 ## Checks on the final build
 
 | Check | Result |
 |---|---|
-| Unit tests | 61 of 61 pass |
+| Unit tests | 69 of 69 pass |
 | Types | Strict, no errors, no `any` |
-| Art gate | Every id has art, including a turn for all 24 companions |
+| Art gate | Every id has art, including a turn for all 39 companions |
 | Balance, 1,000 bouts per cell | All five ages 62-73%, no lead below 40%, all 25 rivals beatable by a party. Full tables in `BALANCE.md` |
 | Invite odds, 1,000 throws per row | Within 3 points of the formula |
-| Whole games by script | 9 of 9 reach all five lost hours |
+| Whole games by script | 18 of 18 reach all five lost hours, 9 combining and 9 not |
 | Edge cases | 38 of 38: everyone down, tired drills, empty bag, patience running out, full party, loss, forced swap, three-companion rival, leaving and reloading mid-bout, rename, style reset, 30 days away, damaged saves, storage blocked, missing art, reset, mute, night |
 | New game by script | Meet, invite, bout, all three drills, fold the drawer, turn the profile by drag and by key. No console errors |
 | Random tapping | 3 runs of 330 taps, no errors, no impossible states |
-| Turning view | All 24 looked at from four sides |
+| Turning view | All 39 looked at from four sides |
 | Single-file build | Runs in a sandboxed frame with a strict content policy, fonts load |
 
 Some single matchups sit outside 55-75% on purpose, such as the water starter in the kiln zone at 96%. See decision 2.

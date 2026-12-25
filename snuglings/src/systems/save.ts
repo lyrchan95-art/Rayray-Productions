@@ -43,8 +43,8 @@ export interface SaveData {
   lastTick: number;
 }
 
-export const COUNTER_IDS: readonly CounterId[] = ['feed', 'play', 'groom', 'train', 'rest', 'win', 'catch', 'explore', 'evolve', 'shiny', 'spend'];
-export const zeroCounters = (): Counters => ({ feed: 0, play: 0, groom: 0, train: 0, rest: 0, win: 0, catch: 0, explore: 0, evolve: 0, shiny: 0, spend: 0 });
+export const COUNTER_IDS: readonly CounterId[] = ['feed', 'play', 'groom', 'train', 'rest', 'win', 'catch', 'explore', 'evolve', 'combine', 'shiny', 'spend'];
+export const zeroCounters = (): Counters => ({ feed: 0, play: 0, groom: 0, train: 0, rest: 0, win: 0, catch: 0, explore: 0, evolve: 0, combine: 0, shiny: 0, spend: 0 });
 
 export const newSave = (now: number): SaveData => ({
   started: false, nextUid: 1, coins: STARTING_COINS, gems: STARTING_GEMS, companions: {}, party: [], den: [],

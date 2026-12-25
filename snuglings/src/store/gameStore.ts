@@ -12,6 +12,7 @@ import { explore, type ExploreResult } from '../systems/encounter';
 import { coinsForCatch, coinsForWin, NEW_SPECIES_REWARD, rollDrop } from '../systems/rewards';
 import { cleanName, MAX_COINS, MAX_STACK, newSave, PARTY_SIZE, sanitize, SAVE_VERSION, speciesCaught, topLevel, zeroCounters, type SaveData } from '../systems/save';
 import { canEvolve, defaultMoves, ensureUsable, knownMoves, MAX_EQUIPPED_MOVES, maxHp } from '../systems/stats';
+import { combined } from '../systems/combine';
 import { addTraining, noTraining, pointsFor } from '../systems/training';
 import { addXp, careXpBonus, FRIEND_SHARE, LOSS_SHARE, PARTED_SHARE, SIDELINE_SHARE, xpForBattle, xpForTraining } from '../systems/xpCurve';
 import type { Companion, CounterId, DecorId, ItemId, MoveId, Reward, SpeciesId, StatId, ZoneId } from '../types';
@@ -60,6 +61,8 @@ interface Actions {
   /** clears a companion's drills so it can learn another style. Free. */
   retrain: (uid: string) => void;
   evolve: (uid: string) => SpeciesId | null;
+  /** two of the same companion become one of the next form; the first keeps its name and place */
+  combine: (uid: string, withUid: string) => SpeciesId | null;
   rename: (uid: string, name: string) => void;
   setLead: (uid: string) => void;
   moveToParty: (uid: string) => ActionResult;
@@ -380,6 +383,24 @@ export const useGame = create<GameState>()(
           const e = s.book[to];
           set({ ...put(s, next), ...bump(s, 'evolve'), book: { ...s.book, [to]: { seen: true, caught: (e?.caught ?? 0) + 1, shiny: (e?.shiny ?? false) || c.shiny } } });
           return to;
+        },
+
+        combine: (uid, withUid) => {
+          const s = get();
+          const a = companionOf(uid); const b = companionOf(withUid);
+          const next = a && b ? combined(a, b) : null;
+          if (!next) return null;
+          const companions = { ...s.companions, [uid]: next };
+          delete companions[withUid];
+          // If either one travelled with you, the new one does too, in the best place they had.
+          const spot = s.party.findIndex((u) => u === uid || u === withUid);
+          const party = s.party.filter((u) => u !== uid && u !== withUid);
+          if (spot >= 0) party.splice(spot, 0, uid);
+          const den = s.den.filter((u) => u !== withUid && (u !== uid || spot < 0));
+          const e = s.book[next.speciesId];
+          const once = bump(s, 'combine');
+          set({ companions, party, den, ...bump({ ...s, ...once }, 'evolve'), book: { ...s.book, [next.speciesId]: { seen: true, caught: (e?.caught ?? 0) + 1, shiny: (e?.shiny ?? false) || next.shiny } } });
+          return next.speciesId;
         },
 
         rename: (uid, name) => { const s = get(); const c = companionOf(uid); if (c) set(put(s, { ...c, nickname: cleanName(name, SPECIES[c.speciesId].name) })); },
