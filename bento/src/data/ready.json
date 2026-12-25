@@ -1,0 +1,579 @@
+[
+ {
+  "id": "r1",
+  "name": "Tempura Afternoon",
+  "note": "Crisp, cold and done in one pan.",
+  "createdAt": 0,
+  "items": [
+   {
+    "uid": "r10",
+    "sid": "shrimp",
+    "x": -2.5,
+    "y": -1.616,
+    "rot": 0,
+    "scale": 0.884,
+    "well": 0
+   },
+   {
+    "uid": "r11",
+    "sid": "lemon",
+    "x": -0.4,
+    "y": -0.7,
+    "rot": 350,
+    "scale": 0.7,
+    "well": 0
+   },
+   {
+    "uid": "r12",
+    "sid": "onigiri",
+    "x": 2.1,
+    "y": -1.5,
+    "rot": 355,
+    "scale": 0.95,
+    "well": 1
+   },
+   {
+    "uid": "r13",
+    "sid": "onigiri",
+    "x": 3.788,
+    "y": -1.45,
+    "rot": 6,
+    "scale": 0.95,
+    "well": 1
+   },
+   {
+    "uid": "r14",
+    "sid": "snappeas",
+    "x": -3.35,
+    "y": 1.7,
+    "rot": 0,
+    "scale": 1,
+    "well": 2
+   },
+   {
+    "uid": "r15",
+    "sid": "mushroom",
+    "x": 0.05,
+    "y": 1.7,
+    "rot": 0,
+    "scale": 1,
+    "well": 3
+   },
+   {
+    "uid": "r16",
+    "sid": "watermelon",
+    "x": 3.4,
+    "y": 1.6,
+    "rot": 0,
+    "scale": 1,
+    "well": 4
+   }
+  ]
+ },
+ {
+  "id": "r2",
+  "name": "Hongdae After Dark",
+  "note": "Sticky chicken, glass noodles, no regrets.",
+  "createdAt": 0,
+  "items": [
+   {
+    "uid": "r20",
+    "sid": "friedchicken",
+    "x": -3,
+    "y": -1.5,
+    "rot": 0,
+    "scale": 1,
+    "well": 0
+   },
+   {
+    "uid": "r21",
+    "sid": "danmuji",
+    "x": -0.6,
+    "y": -1.4,
+    "rot": 0,
+    "scale": 0.72,
+    "well": 0
+   },
+   {
+    "uid": "r22",
+    "sid": "japchae",
+    "x": 2.95,
+    "y": -1.5,
+    "rot": 0,
+    "scale": 1.1,
+    "well": 1
+   },
+   {
+    "uid": "r23",
+    "sid": "mandu",
+    "x": -3.35,
+    "y": 1.7,
+    "rot": 0,
+    "scale": 0.912,
+    "well": 2
+   },
+   {
+    "uid": "r24",
+    "sid": "kimchi",
+    "x": 0.05,
+    "y": 1.7,
+    "rot": 0,
+    "scale": 0.9,
+    "well": 3
+   },
+   {
+    "uid": "r25",
+    "sid": "pineapple",
+    "x": 3.2,
+    "y": 1.5,
+    "rot": 0,
+    "scale": 0.9,
+    "well": 4
+   },
+   {
+    "uid": "r26",
+    "sid": "ssamjang",
+    "x": 4.2,
+    "y": 2.3,
+    "rot": 0,
+    "scale": 0.62,
+    "well": 4
+   }
+  ]
+ },
+ {
+  "id": "r3",
+  "name": "Panda Goes to Work",
+  "note": "For days that need a small face looking back.",
+  "createdAt": 0,
+  "items": [
+   {
+    "uid": "r30",
+    "sid": "octopus",
+    "x": -3.611,
+    "y": -1.5,
+    "rot": 0,
+    "scale": 0.95,
+    "well": 0
+   },
+   {
+    "uid": "r31",
+    "sid": "tamagoyaki",
+    "x": -1,
+    "y": -1.5,
+    "rot": 0,
+    "scale": 0.9,
+    "well": 0
+   },
+   {
+    "uid": "r32",
+    "sid": "panda",
+    "x": 2.4,
+    "y": -1.5,
+    "rot": 0,
+    "scale": 1.1,
+    "well": 1
+   },
+   {
+    "uid": "r33",
+    "sid": "star",
+    "x": 4.096,
+    "y": -1,
+    "rot": 10,
+    "scale": 0.6,
+    "well": 1
+   },
+   {
+    "uid": "r34",
+    "sid": "floweregg",
+    "x": -3.35,
+    "y": 1.7,
+    "rot": 0,
+    "scale": 1,
+    "well": 2
+   },
+   {
+    "uid": "r35",
+    "sid": "broccoli",
+    "x": 0.05,
+    "y": 1.7,
+    "rot": 0,
+    "scale": 0.88,
+    "well": 3
+   },
+   {
+    "uid": "r36",
+    "sid": "dango",
+    "x": 3.4,
+    "y": 1.3,
+    "rot": 0,
+    "scale": 0.8,
+    "well": 4
+   },
+   {
+    "uid": "r37",
+    "sid": "strawberry",
+    "x": 3.5,
+    "y": 2.4,
+    "rot": 0,
+    "scale": 0.6,
+    "well": 4
+   }
+  ]
+ },
+ {
+  "id": "r4",
+  "name": "Heavy Day",
+  "note": "Steak first, spreadsheet later.",
+  "createdAt": 0,
+  "items": [
+   {
+    "uid": "r40",
+    "sid": "steak",
+    "x": -3,
+    "y": -1.5,
+    "rot": 0,
+    "scale": 1,
+    "well": 0
+   },
+   {
+    "uid": "r41",
+    "sid": "asparagus",
+    "x": -0.75,
+    "y": -1.5,
+    "rot": 90,
+    "scale": 0.72,
+    "well": 0
+   },
+   {
+    "uid": "r42",
+    "sid": "quinoa",
+    "x": 2.95,
+    "y": -1.5,
+    "rot": 0,
+    "scale": 1.05,
+    "well": 1
+   },
+   {
+    "uid": "r43",
+    "sid": "egg",
+    "x": -3.35,
+    "y": 1.7,
+    "rot": 0,
+    "scale": 1,
+    "well": 2
+   },
+   {
+    "uid": "r44",
+    "sid": "avocado",
+    "x": 0.05,
+    "y": 1.7,
+    "rot": 0,
+    "scale": 0.889,
+    "well": 3
+   },
+   {
+    "uid": "r45",
+    "sid": "almonds",
+    "x": 2.9,
+    "y": 1.5,
+    "rot": 0,
+    "scale": 0.8,
+    "well": 4
+   },
+   {
+    "uid": "r46",
+    "sid": "blueberry",
+    "x": 4.1,
+    "y": 2.2,
+    "rot": 0,
+    "scale": 0.62,
+    "well": 4
+   }
+  ]
+ },
+ {
+  "id": "r5",
+  "name": "Broke Till Friday",
+  "note": "Big carbs, small receipt.",
+  "createdAt": 0,
+  "items": [
+   {
+    "uid": "r50",
+    "sid": "pasta",
+    "x": -3,
+    "y": -1.5,
+    "rot": 0,
+    "scale": 1.1,
+    "well": 0
+   },
+   {
+    "uid": "r51",
+    "sid": "tomato",
+    "x": -0.6,
+    "y": -1.4,
+    "rot": 0,
+    "scale": 0.75,
+    "well": 0
+   },
+   {
+    "uid": "r52",
+    "sid": "wedges",
+    "x": 2.95,
+    "y": -1.5,
+    "rot": 0,
+    "scale": 1.05,
+    "well": 1
+   },
+   {
+    "uid": "r53",
+    "sid": "beans",
+    "x": -3.35,
+    "y": 1.7,
+    "rot": 0,
+    "scale": 1,
+    "well": 2
+   },
+   {
+    "uid": "r54",
+    "sid": "corn",
+    "x": 0.05,
+    "y": 1.7,
+    "rot": 0,
+    "scale": 0.95,
+    "well": 3
+   },
+   {
+    "uid": "r55",
+    "sid": "banana",
+    "x": 3.4,
+    "y": 1.7,
+    "rot": 0,
+    "scale": 1,
+    "well": 4
+   }
+  ]
+ },
+ {
+  "id": "r6",
+  "name": "Slow Morning",
+  "note": "A cafe order that fits in your bag.",
+  "createdAt": 0,
+  "items": [
+   {
+    "uid": "r60",
+    "sid": "croissant",
+    "x": -2.9,
+    "y": -1.5,
+    "rot": 0,
+    "scale": 1.1,
+    "well": 0
+   },
+   {
+    "uid": "r61",
+    "sid": "raspberry",
+    "x": -0.51,
+    "y": -1.3,
+    "rot": 0,
+    "scale": 0.72,
+    "well": 0
+   },
+   {
+    "uid": "r62",
+    "sid": "waffle",
+    "x": 2.6,
+    "y": -1.5,
+    "rot": 0,
+    "scale": 1,
+    "well": 1
+   },
+   {
+    "uid": "r63",
+    "sid": "maple",
+    "x": 4.2,
+    "y": -0.9,
+    "rot": 0,
+    "scale": 0.62,
+    "well": 1
+   },
+   {
+    "uid": "r64",
+    "sid": "egg",
+    "x": -3.35,
+    "y": 1.7,
+    "rot": 0,
+    "scale": 1,
+    "well": 2
+   },
+   {
+    "uid": "r65",
+    "sid": "mango",
+    "x": 0.05,
+    "y": 1.7,
+    "rot": 0,
+    "scale": 0.9,
+    "well": 3
+   },
+   {
+    "uid": "r66",
+    "sid": "kiwi",
+    "x": 3.4,
+    "y": 1.7,
+    "rot": 0,
+    "scale": 0.95,
+    "well": 4
+   }
+  ]
+ },
+ {
+  "id": "r7",
+  "name": "Plants Only Club",
+  "note": "Vegan, filling, and not one sad salad leaf.",
+  "createdAt": 0,
+  "items": [
+   {
+    "uid": "r70",
+    "sid": "soba",
+    "x": -3,
+    "y": -1.5,
+    "rot": 0,
+    "scale": 1,
+    "well": 0
+   },
+   {
+    "uid": "r71",
+    "sid": "tofu",
+    "x": -0.6,
+    "y": -1.5,
+    "rot": 0,
+    "scale": 0.75,
+    "well": 0
+   },
+   {
+    "uid": "r72",
+    "sid": "sweetpotato",
+    "x": 2.95,
+    "y": -1.5,
+    "rot": 0,
+    "scale": 1,
+    "well": 1
+   },
+   {
+    "uid": "r73",
+    "sid": "edamame",
+    "x": -3.35,
+    "y": 1.7,
+    "rot": 0,
+    "scale": 1,
+    "well": 2
+   },
+   {
+    "uid": "r74",
+    "sid": "snappeas",
+    "x": 0.05,
+    "y": 1.2,
+    "rot": 0,
+    "scale": 0.8,
+    "well": 3
+   },
+   {
+    "uid": "r75",
+    "sid": "carrot",
+    "x": 0.05,
+    "y": 2.3,
+    "rot": 0,
+    "scale": 0.6,
+    "well": 3
+   },
+   {
+    "uid": "r76",
+    "sid": "watermelon",
+    "x": 3.14,
+    "y": 1.4,
+    "rot": 0,
+    "scale": 0.85,
+    "well": 4
+   },
+   {
+    "uid": "r77",
+    "sid": "hummus",
+    "x": 4.2,
+    "y": 2.3,
+    "rot": 0,
+    "scale": 0.68,
+    "well": 4
+   }
+  ]
+ },
+ {
+  "id": "r8",
+  "name": "Zero Stove",
+  "note": "Nothing here needs heat. Assemble and leave.",
+  "createdAt": 0,
+  "items": [
+   {
+    "uid": "r80",
+    "sid": "sandwich",
+    "x": -3,
+    "y": -1.5,
+    "rot": 0,
+    "scale": 1,
+    "well": 0
+   },
+   {
+    "uid": "r81",
+    "sid": "cucumber",
+    "x": -0.5,
+    "y": -1.4,
+    "rot": 0,
+    "scale": 0.7,
+    "well": 0
+   },
+   {
+    "uid": "r82",
+    "sid": "bagel",
+    "x": 2.5,
+    "y": -1.5,
+    "rot": 0,
+    "scale": 1,
+    "well": 1
+   },
+   {
+    "uid": "r83",
+    "sid": "grapes",
+    "x": 4.079,
+    "y": -1.3,
+    "rot": 0,
+    "scale": 0.65,
+    "well": 1
+   },
+   {
+    "uid": "r84",
+    "sid": "tomato",
+    "x": -3.35,
+    "y": 1.7,
+    "rot": 0,
+    "scale": 0.95,
+    "well": 2
+   },
+   {
+    "uid": "r85",
+    "sid": "avocado",
+    "x": 0.05,
+    "y": 1.7,
+    "rot": 0,
+    "scale": 0.889,
+    "well": 3
+   },
+   {
+    "uid": "r86",
+    "sid": "pineapple",
+    "x": 3.4,
+    "y": 1.7,
+    "rot": 0,
+    "scale": 1,
+    "well": 4
+   }
+  ]
+ }
+]

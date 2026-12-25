@@ -3,9 +3,10 @@ import { MAX_SCALE, autoPlace, extents, snap, wellAt } from '../src/core/geometr
 import { allowed, prepMinutes, tips, totals, verdict } from '../src/core/nutrition'
 import { PACKS, daysToFriday, dropFriday, liveStreak, nextStreak, peel, weeksSince } from '../src/core/packs'
 import { autoName, groceries, qtyLabel, recipe } from '../src/core/recipe'
+import { adapt } from '../src/core/ready'
 import { colorGap, swaps } from '../src/core/swaps'
 import type { Placement, Prefs } from '../src/core/types'
-import { BY_ID, FEED, LAYOUT, STARTER_BOX, STICKERS, baseSize } from '../src/data'
+import { BY_ID, FEED, LAYOUT, READY, STARTER_BOX, STICKERS, baseSize } from '../src/data'
 
 const get = (id: string) => BY_ID.get(id)
 const put = (...ids: string[]): Placement[] => ids.map((sid, i) => ({ uid: `u${i}`, sid, x: 0, y: 0, rot: 0, scale: 1, well: 0 }))
@@ -130,4 +131,29 @@ describe('drops', () => {
     s = nextStreak(s, fri); expect(s.count).toBe(2); expect(liveStreak(s, sat)).toBe(2)
     expect(liveStreak(s, new Date(2026, 11, 28))).toBe(0)
   })
+})
+
+describe('ready-made boxes', () => {
+  const fit = (diet: Prefs['diet'], allergies: string[] = []) => READY.map(b => adapt(b.items, get, STICKERS, [], { diet, allergies }, baseSize, LAYOUT))
+  it('sit inside their compartments and stay under 1000 kcal', () => {
+    for (const b of READY) {
+      for (const i of b.items) { expect(get(i.sid), i.sid).toBeTruthy(); expect(wellAt(i.x, i.y, LAYOUT, 0), `${b.id} ${i.sid}`).toBe(i.well) }
+      const k = totals(b.items, get).kcal
+      expect(k, b.name).toBeLessThan(1000); expect(k, b.name).toBeGreaterThan(350)
+    }
+  })
+  it('keep the promises in their notes', () => {
+    const by = (id: string) => READY.find(b => b.id === id)!.items.map(i => get(i.sid)!)
+    expect(by('r7').every(s => s.diet === 'vegan')).toBe(true)
+    expect(by('r5').reduce((n, s) => n + s.cost, 0)).toBeLessThan(4)
+    expect(by('r8').every(s => s.method === 'raw')).toBe(true)
+    expect(by('r1').filter(s => s.method === 'pan').length).toBeLessThanOrEqual(2)
+  })
+  it('fit any diet and allergy without emptying the box', () => {
+    for (const [d, a] of [['vegan', []], ['veg', ['egg']], ['pesc', ['gluten']], ['any', ['soy', 'sesame']]] as const) for (const { items } of fit(d, [...a])) {
+      expect(items.length).toBeGreaterThanOrEqual(5)
+      for (const i of items) expect(allowed(get(i.sid)!, { diet: d, allergies: [...a] }), `${d} ${i.sid}`).toBe(true)
+    }
+  })
+  it('leave a box alone when it already fits', () => expect(fit('any').every(f => f.changed === 0)).toBe(true))
 })

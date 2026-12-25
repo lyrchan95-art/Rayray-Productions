@@ -3,6 +3,7 @@ import type { Layout } from '../core/geometry'
 import raw from './stickers.json'
 import geo from './geometry.json'
 import community from './community.json'
+import ready from './ready.json'
 
 export const STICKERS = raw as Sticker[]
 export const BY_ID = new Map(STICKERS.map(s => [s.id, s]))
@@ -16,6 +17,8 @@ export const baseSize = (sid: string): [number, number] => SIZES[sid] ?? CUSTOM_
 export interface Post extends SavedBox { by: string; note: string; likes: number }
 const [starter, ...posts] = community as unknown as Post[]
 export const FEED = posts
+export interface ReadyBox extends SavedBox { note: string }
+export const READY = ready as ReadyBox[]
 export const STARTER_BOX: Placement[] = starter.items
 export const KITCHENS = [
   { id: 'soho', name: 'Soho Kitchen', eta: '11:30 AM', far: '4 min walk' },

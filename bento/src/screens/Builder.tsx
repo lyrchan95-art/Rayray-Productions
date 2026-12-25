@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowRight, Clock3, Copy, Eraser, Flame, Heart, Lock, Redo2, Refrigerator, RotateCw, ShoppingCart, Sparkles, Trash2, Undo2, WandSparkles } from 'lucide-react'
+import { ArrowRight, Clock3, Copy, Eraser, Flame, Heart, LayoutTemplate, Lock, Redo2, Refrigerator, RotateCw, ShoppingCart, Sparkles, Trash2, Undo2, WandSparkles } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { Category } from '../core/types'
@@ -80,7 +80,8 @@ export default function Builder() {
         <div ref={box} className="relative" style={{ width }}>
           <BoxView items={[]} />
           {items.map(i => <BoxItem key={i.uid} item={i} selected={sel === i.uid} box={box} onSelect={setSel} onDragging={setDrag} />)}
-          {!items.length && <p className="pointer-events-none absolute left-[24%] top-[24%] w-[24%] -rotate-3 text-center font-hand text-[22px] leading-6 text-soft">Drag a sticker up here</p>}
+          {!items.length && <><p className="pointer-events-none absolute left-[24%] top-[24%] w-[24%] -rotate-3 text-center font-hand text-[22px] leading-6 text-soft">Drag a sticker up here</p>
+            <button onClick={() => nav('/ideas')} className="press absolute left-1/2 top-[68%] flex h-11 -translate-x-1/2 -translate-y-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-paper px-4 text-[15px] font-bold shadow-lift"><LayoutTemplate size={18} />Start from a ready-made box</button></>}
           <AnimatePresence>
             {chosen && !drag && (() => {
               const pos = place(chosen, 'box'), up = parseFloat(pos.top) - parseFloat(pos.height) / 2

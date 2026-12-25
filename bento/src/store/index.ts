@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import type { CustomSticker, Placement, Prefs, SavedBox, Sticker } from '../core/types'
+import { adapt } from '../core/ready'
 import { autoPlace, snap } from '../core/geometry'
 import { autoName } from '../core/recipe'
 import { dayKey, nextStreak, peel, weeksSince, type Pack } from '../core/packs'
@@ -9,10 +10,13 @@ import { storage } from '../services'
 
 const uid = () => Math.random().toString(36).slice(2, 10)
 const DAY7 = 7 * 864e5
+/** What undo restores. It carries the box's identity, so stepping back never leaves old food filed under another saved box. */
+type Draft = Pick<State, 'items' | 'boxId' | 'name' | 'remixOf'>
+const draft = ({ items, boxId, name, remixOf }: State): Draft => ({ items, boxId, name, remixOf })
 
 interface State {
   items: Placement[]; boxId: string | null; remixOf?: string; name: string
-  past: Placement[][]; future: Placement[][]
+  past: Draft[]; future: Draft[]
   saved: SavedBox[]; plan: Record<string, string>; basket: string[]; checked: Record<string, boolean>
   custom: CustomSticker[]; fridge: string[]; owned: string[]
   peels: number; installed: number; skipWeeks: number
@@ -24,7 +28,7 @@ interface Actions {
   change(id: string, patch: Partial<Placement>, top?: boolean): boolean
   remove(id: string): void; duplicate(id: string): string | null; swap(id: string, sid: string): void
   undo(): void; redo(): void; clear(): void; rename(n: string): void
-  load(b: SavedBox, remix?: boolean): void; save(): SavedBox | null; removeBox(id: string): void
+  fill(sids: string[]): void; load(b: SavedBox, remix?: boolean): number; save(): SavedBox | null; removeBox(id: string): void
   openPack(p: Pack): Sticker | null; pack(): void; vote(id: string): void
   set(p: Partial<State>): void; pref(p: Partial<Prefs>): void; addCustom(c: Omit<CustomSticker, 'id'>): void
 }
@@ -38,7 +42,8 @@ const initial = (): State => ({
 })
 
 export const useStore = create<State & Actions>()(persist((set, get) => {
-  const commit = (items: Placement[]) => set(s => ({ items, past: [...s.past.slice(-39), s.items], future: [] }))
+  const commit = (items: Placement[], id?: Omit<Draft, 'items'>) => set(s => ({ ...id, items, past: [...s.past.slice(-39), draft(s)], future: [] }))
+  const blank = { boxId: null, name: '', remixOf: undefined }
   return {
     ...initial(),
     add(sid, at) {
@@ -69,13 +74,20 @@ export const useStore = create<State & Actions>()(persist((set, get) => {
     swap(id, sid) {
       commit(get().items.map(i => (i.uid === id ? { ...(snap({ ...i, sid, scale: 1 }, sizeOf(sid), LAYOUT) ?? i), sid } : i)))
     },
-    undo: () => set(s => (s.past.length ? { items: s.past.at(-1)!, past: s.past.slice(0, -1), future: [s.items, ...s.future] } : s)),
-    redo: () => set(s => (s.future.length ? { items: s.future[0], future: s.future.slice(1), past: [...s.past, s.items] } : s)),
-    clear() { commit([]); set({ boxId: null, name: '', remixOf: undefined }) },
+    undo: () => set(s => (s.past.length ? { ...s.past.at(-1)!, past: s.past.slice(0, -1), future: [draft(s), ...s.future] } : s)),
+    redo: () => set(s => (s.future.length ? { ...s.future[0], future: s.future.slice(1), past: [...s.past, draft(s)] } : s)),
+    clear: () => commit([], blank),
+    fill(sids) {
+      const items: Placement[] = []
+      for (const sid of sids) { const s = sticker(sid); if (s) items.push({ ...autoPlace(sid, s.cat, items, LAYOUT, sizeOf), uid: uid() }) }
+      commit(items, blank)
+    },
     rename: name => set({ name }),
     load(b, remix) {
-      commit(b.items.map(i => ({ ...i, uid: uid() })))
-      set({ boxId: remix ? null : b.id, name: remix ? '' : b.name, remixOf: remix ? b.id : b.remixOf })
+      // your own saved box opens as you left it; anything borrowed is fitted to how you eat
+      const { owned, prefs } = get(), fit = remix && !get().saved.some(x => x.id === b.id) ? adapt(b.items, sticker, STICKERS, owned, prefs, sizeOf, LAYOUT) : { items: b.items, changed: 0 }
+      commit(fit.items.map(i => ({ ...i, uid: uid() })), { boxId: remix ? null : b.id, name: remix ? '' : b.name, remixOf: remix ? b.id : b.remixOf })
+      return fit.changed
     },
     save() {
       const s = get()

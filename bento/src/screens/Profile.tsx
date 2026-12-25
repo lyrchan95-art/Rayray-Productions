@@ -29,7 +29,7 @@ export default function Profile() {
 
 function Feed() {
   const nav = useNavigate(), { likes, set, load, saved } = useStore()
-  const remix = (p: Post) => { load(p, true); nav('/'); toast(`Remixing ${p.name}`) }
+  const remix = (p: Post) => { const n = load(p, true); nav('/'); toast(n ? `Remixing ${p.name}, fitted to how you eat` : `Remixing ${p.name}`) }
   return (
     <>
       {saved.length > 0 && <><h2 className="pb-2 font-bold">Made by you</h2><div className="no-bar -mx-4 mb-5 flex gap-3 overflow-x-auto px-4">{saved.map(b => <button key={b.id} onClick={() => nav(`/real/${b.id}`)} className="press w-44 shrink-0 overflow-hidden rounded-2xl bg-paper pb-2 text-left"><BoxView items={b.items} scene="table" /><b className="block truncate px-3 pt-2 text-[15px]">{b.name}</b></button>)}</div></>}
