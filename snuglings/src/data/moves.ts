@@ -5,7 +5,7 @@ const m = (id: MoveId, name: string, type: Move['type'], power: number, accuracy
 
 const list: Move[] = [
   // Neutral
-  m('nuzzle-bump', 'Nuzzle Bump', null, 42, 1, 0, 'A friendly forehead bonk.'),
+  m('nuzzle-bump', 'Nuzzle Bump', null, 38, 1, 0, 'A friendly forehead bonk. Heals a quarter of the damage dealt.', { kind: 'drain', pct: 0.25 }),
   m('tail-twirl', 'Tail Twirl', null, 34, 1, 0, 'A dizzy spin that lowers defense.', { kind: 'lower', stat: 'def', stages: 1 }),
   m('pillow-toss', 'Pillow Toss', null, 64, 0.95, 1, 'Fluffy, but surprisingly heavy.'),
   m('warm-hug', 'Warm Hug', null, 0, 1, 3, 'Hugs itself better. Restores 35% health.', { kind: 'heal', pct: 0.35 }),

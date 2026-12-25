@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AssetImage, Icon } from '../components/AssetImage';
 import { CompanionSprite, Effect } from '../components/CompanionSprite';
 import { TrainingGame } from '../components/TrainingGame';
-import { Button, IconButton, Meter, Presence, Sheet } from '../components/ui';
+import { Button, hpTone, IconButton, Meter, Presence, Sheet } from '../components/ui';
 import { DECOR } from '../data/decor';
 import { ITEM_LIST, ITEMS } from '../data/items';
 import { HOME_ART, type EffectId, type UiIconId } from '../data/ui';
@@ -13,6 +13,7 @@ import { useUi } from '../store/uiStore';
 import { isCozy, moodOf, type Mood } from '../systems/care';
 import { nextGoal } from '../systems/nextGoal';
 import { sound } from '../systems/sound';
+import { maxHp } from '../systems/stats';
 import { xpToNext } from '../systems/xpCurve';
 import type { Face, ItemId, ZoneId } from '../types';
 
@@ -65,7 +66,7 @@ export function Home({ zoneForExplore }: { zoneForExplore: ZoneId }) {
   };
   const toys = ITEM_LIST.filter((i) => i.effect.kind === 'toy' && (s.inventory[i.id] ?? 0) > 0);
   const playWith = (toy: ItemId) => { setPicker(null); run(s.play(lead.uid, toy), 'heartBurst', 'hop', toy); };
-  const rest = () => { s.restParty(); run({ ok: true }, 'zzz', 'doze', null); };
+  const rest = () => { s.restParty(); run({ ok: true }, 'zzz', 'doze', null); ui.toast('All health is back, and energy is up by 45.', 'good'); };
   const doGoal = () => {
     if (goal.action === 'feed') setPicker('food');
     else if (goal.action === 'rest') rest();
@@ -94,7 +95,7 @@ export function Home({ zoneForExplore }: { zoneForExplore: ZoneId }) {
           <div className="absolute bottom-[14.5%] left-1/2 w-[48%] -translate-x-1/2 short:w-[37%]">
             <motion.button type="button" key={act?.n ?? 0} aria-label={`Pet ${lead.nickname}`} className="block w-full rounded-full" animate={act ? POSES[act.pose] : { y: 0 }} transition={{ duration: act?.pose === 'doze' ? 1.6 : 0.75 }}
               onClick={() => { n.current += 1; setAct({ n: n.current, effect: 'heartBurst', pose: 'munch', prop: null }); feel('happy', 1100); sound('tap'); }}>
-              <CompanionSprite speciesId={lead.speciesId} shiny={lead.shiny} idle napping={mood === 'napping'} face={face} name={lead.nickname} />
+              <CompanionSprite speciesId={lead.speciesId} shiny={lead.shiny} idle napping={mood === 'napping'} face={face ?? (mood === 'sleepy' ? 'asleep' : null)} name={lead.nickname} />
             </motion.button>
             {act && <Effect key={`e${act.n}`} id={act.effect} className="inset-x-[10%] -top-[34%] aspect-square" />}
             {act?.prop && <motion.div key={`p${act.n}`} className={`pointer-events-none absolute z-10 ${PROPS[act.pose].at}`} initial={{ opacity: 0 }} animate={PROPS[act.pose].move} transition={{ duration: 1.15 }}><AssetImage kind="items" id={ITEMS[act.prop].assetId} className="w-full" eager /></motion.div>}
@@ -129,9 +130,9 @@ export function Home({ zoneForExplore }: { zoneForExplore: ZoneId }) {
           {cozy && <span className="flex shrink-0 items-center gap-1 rounded-full bg-gold-soft px-2 py-0.5 text-[13px] font-extrabold"><Icon id="sparkle" className="size-4" />+10% attack</span>}
           <Meter slim value={lead.xp} max={xpToNext(lead.level)} tone="var(--color-lavender)" label="Experience to next level" />
         </div>
-        <div className="mt-2.5 grid grid-cols-3 gap-3">
-          {([['Tummy', 'carrot', lead.hunger, '#ffb067'], ['Happy', 'heart', lead.happiness, 'var(--color-coral)'], ['Energy', 'moon', lead.energy, 'var(--color-lavender)']] as const).map(([label, icon, v, tone]) => (
-            <div key={label}><div className="mb-0.5 flex items-center gap-1 text-sm font-bold"><Icon id={icon} className="size-5" />{label}</div><Meter value={v} tone={tone} label={label} /></div>
+        <div className="mt-2.5 grid grid-cols-4 gap-2.5">
+          {([['Health', 'plus', (lead.hp / maxHp(lead)) * 100, hpTone(lead.hp, maxHp(lead))], ['Tummy', 'carrot', lead.hunger, '#ffb067'], ['Happy', 'heart', lead.happiness, 'var(--color-coral)'], ['Energy', 'moon', lead.energy, 'var(--color-lavender)']] as const).map(([label, icon, v, tone]) => (
+            <div key={label}><div className="mb-0.5 flex items-center gap-1 text-sm font-bold max-[359px]:text-[13px]"><Icon id={icon} className="size-5 max-[359px]:hidden" />{label}</div><Meter value={v} tone={tone} label={label} /></div>
           ))}
         </div>
         <div className="mt-3 grid grid-cols-5 gap-2">

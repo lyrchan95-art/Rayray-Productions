@@ -3,6 +3,9 @@ import { STARTERS, SPECIES } from '../src/data/companions';
 import { ZONE_BY_ID } from '../src/data/zones';
 import { useGame } from '../src/store/gameStore';
 import { createBattle, expectedDamage, makeFighter, makeWild, MAX_RHYTHM, rhythmAfter, takeTurn } from '../src/systems/battleEngine';
+import { isNapping, moodOf, passTime } from '../src/systems/care';
+import { nextGoal } from '../src/systems/nextGoal';
+import { maxHp } from '../src/systems/stats';
 import { explore } from '../src/systems/encounter';
 import { seededRng } from '../src/systems/rng';
 import { newSave, sanitize } from '../src/systems/save';
@@ -30,7 +33,7 @@ describe('rhythm', () => {
 describe('first trip', () => {
   it('never opens with a wild friend that shrugs off the starter', () => {
     for (const id of STARTERS) {
-      const r = explore({ zone: ZONE_BY_ID['sunpetal-meadow'], leadLevel: 3, leadTypes: SPECIES[id].types, sinceStarling: 0, totalExplores: 0, breeze: null }, seededRng(2));
+      const r = explore({ zone: ZONE_BY_ID['sunpetal-meadow'], leadLevel: 3, leadTypes: SPECIES[id].types, met: [], sinceStarling: 0, totalExplores: 0, breeze: null }, seededRng(2));
       if (r.kind !== 'encounter') throw new Error('expected an encounter');
       for (const t of SPECIES[id].types) expect(typeMultiplier(t, SPECIES[r.speciesId].types)).toBeGreaterThanOrEqual(1);
     }
@@ -51,5 +54,40 @@ describe('room keepsakes', () => {
     const { decor, companions, party, started } = useGame.getState();
     expect(sanitize({ started, companions, party, decor: [...decor, 'sunflower-jug', 'bogus'] }, Date.now()).decor).toEqual(['sunflower-jug']);
     expect(sanitize({ started, companions, party }, Date.now()).decor).toEqual([]);
+  });
+});
+
+describe('naps and health', () => {
+  it('nobody wakes from a nap at 1 health: minutes of 20-second ticks keep them asleep, an hour heals them', () => {
+    let c = companion('sproutle', 6, { hp: 0 });
+    for (let i = 0; i < 90; i++) c = passTime(c, 20_000);
+    expect(isNapping(c)).toBe(true);
+    for (let i = 0; i < 95; i++) c = passTime(c, 20_000);
+    expect(c.hp).toBe(maxHp(c));
+  });
+  it('a worn-out lead looks sleepy and Home suggests a rest', () => {
+    const c = companion('sproutle', 6, { hp: 3 });
+    expect(moodOf(c)).toBe('sleepy');
+    const s = { ...newSave(0), started: true, companions: { [c.uid]: c }, party: [c.uid] };
+    s.counters = { ...s.counters, feed: 1, explore: 3, catch: 1 };
+    expect(nextGoal(s, 3).action).toBe('rest');
+  });
+});
+
+describe('sparkling friends', () => {
+  it('hang on at 1 health once, then can be tuckered out', () => {
+    let s = createBattle(makeFighter(companion('emberlord', 30)), makeWild('petalit', 3, true)); const rng = seededRng(4);
+    const first = takeTurn(s, { kind: 'move', move: 'nuzzle-bump' }, rng); s = first.state;
+    expect(s.over).toBeNull(); expect(s.wild.hp).toBeGreaterThan(0); expect(first.events.some((e) => e.t === 'hangOn')).toBe(true);
+    expect(takeTurn(s, { kind: 'move', move: 'nuzzle-bump' }, rng).state.over).toBe('won');
+  });
+});
+
+describe('the first five trips', () => {
+  it('bring new faces and nobody who is strong against the starter', () => {
+    for (const id of STARTERS) for (let seed = 0; seed < 60; seed++) for (let trip = 1; trip < 5; trip++) {
+      const r = explore({ zone: ZONE_BY_ID['sunpetal-meadow'], leadLevel: 4, leadTypes: SPECIES[id].types, met: ['petalit'], sinceStarling: 0, totalExplores: trip, breeze: 'emberbee' }, seededRng(seed * 7 + trip));
+      if (r.kind === 'encounter' && r.speciesId !== 'starling') { expect(r.speciesId).not.toBe('petalit'); for (const t of SPECIES[r.speciesId].types) expect(typeMultiplier(t, SPECIES[id].types)).toBeLessThanOrEqual(1); }
+    }
   });
 });

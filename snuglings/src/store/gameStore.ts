@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
-import { SPECIES } from '../data/companions';
+import { SPECIES, SPECIES_LIST } from '../data/companions';
 import { DECOR_BY_ID } from '../data/decor';
 import { ACHIEVEMENTS, DAILY_GIFTS, QUEST_BONUS, QUEST_LIST, type AchievementDef } from '../data/goals';
 import { ITEMS } from '../data/items';
@@ -255,7 +255,7 @@ export const useGame = create<GameState>()(
           if (!lead) return { ok: false, reason: 'Everyone is napping.' };
           if (lead.energy < care.EXPLORE_ENERGY) return { ok: false, reason: `${lead.nickname} is too sleepy to explore.` };
           const breeze = breezeFor(dayKey(Date.now()), topLevel(s));
-          const result = explore({ zone, leadLevel: lead.level, sinceStarling: s.sinceStarling, totalExplores: s.counters.explore, leadTypes: SPECIES[lead.speciesId].types, breeze: breeze.zoneId === zoneId ? breeze.speciesId : null }, Math.random);
+          const result = explore({ zone, leadLevel: lead.level, sinceStarling: s.sinceStarling, totalExplores: s.counters.explore, leadTypes: SPECIES[lead.speciesId].types, met: SPECIES_LIST.filter((x) => s.book[x.id]).map((x) => x.id), breeze: breeze.zoneId === zoneId ? breeze.speciesId : null }, Math.random);
           set({
             ...put(s, { ...lead, energy: lead.energy - care.EXPLORE_ENERGY, hunger: Math.max(0, lead.hunger - 3) }),
             ...bump(s, 'explore'),

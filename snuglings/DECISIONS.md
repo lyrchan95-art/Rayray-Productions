@@ -1,0 +1,18 @@
+# Decisions
+
+Where the roles disagreed, and who won. Game Designer decides fun and balance, Designer decides clarity and looks, QA decides correctness.
+
+| # | Question | Sides | Decision |
+|---|---|---|---|
+| 1 | How strong should types be? | Game Designer wanted ×1.5. QA's simulation had one starter winning 16% of battles in the first zone. | ×1.2 and ×0.85, capped at ×1.3. Types tilt a battle, they do not decide it. |
+| 2 | Should the 55-75% win rate apply to every lead or to the zone? | QA wanted every pairing inside it. Game Designer wanted some matchups to feel great. | Zone average must be 55-75%. No lead may fall below 40%. No ceiling: water in the kiln zone is allowed to feel wonderful. |
+| 3 | Show catch chance as a percentage? | QA wanted the exact number. Designer said it reads like a spreadsheet. | Words: Shy, Maybe, Good chance, Nearly certain. The formula is in `BALANCE.md`. |
+| 4 | Can the first throw fail? | Game Designer wanted a guaranteed first friend. QA noted it breaks the formula. | Guaranteed, once per save, with a test for it. |
+| 5 | Should needs reach zero? | An empty bar is a clearer signal. It is also guilt. | They stop at 20, and time away counts for 8 hours at most. |
+| 6 | What do the orbs look like? | The first drawing was too close to a capture ball players already know. | Redrawn as a pillow under a scalloped blanket with a bow. Two items keep their asset file names but show our own names: Plush Orb and Starlit Orb. |
+| 7 | Tutorial? | QA wanted one screen of instructions. Designer wanted none. | One line on Home that always suggests the next thing. |
+| 8 | Different faces need 72 more pictures. | Engineer warned about size. Playtester said every pet kept the same smile. | Drawn from the same source as the originals, 0.4 MB in all. A species repainted as PNG falls back to its everyday face until its other faces are repainted. |
+| 9 | How do battles stop being one button? | Game Designer proposed Rhythm for both sides. QA said a hidden enemy bonus looks unfair. | Only your side has Rhythm. Wild companions are 15% stronger instead, and all damage is lower so fights last long enough to use it. |
+| 10 | Should room keepsakes give bonuses? | Game Designer considered small XP bonuses. | No. If they helped, buying them would be a duty. They are there to be liked. |
+| 11 | How good is training? | The playtester earned nearly a battle's XP in five seconds. | Cut by about a third. A perfect session is always under half a battle, checked for every level. |
+| 12 | Milestones on the reward card or on their own? | Engineer liked one card. Playtester missed both events. | Their own full screen, one tap each, before the card. |

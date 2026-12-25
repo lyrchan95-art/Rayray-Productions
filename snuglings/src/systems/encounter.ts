@@ -14,6 +14,8 @@ export interface EncounterContext {
   sinceStarling: number;
   totalExplores: number;
   leadTypes: readonly TypeId[];
+  /** species already in the book */
+  met: readonly SpeciesId[];
   /** today's featured species, if it lives here */
   breeze: SpeciesId | null;
 }
@@ -28,6 +30,14 @@ export function wildLevel(zone: Zone, leadLevel: number, rng: Rng): number {
   return clamp(leadLevel + randInt(rng, -2, 0), zone.minLevel, zone.maxLevel);
 }
 
+/** For the first five trips: nobody your starter is weak against, and new faces before repeats. */
+export const GENTLE_TRIPS = 5;
+function wildFor(ctx: EncounterContext): Zone['wild'] {
+  if (ctx.totalExplores >= GENTLE_TRIPS) return ctx.zone.wild;
+  const fair = ctx.zone.wild.filter((w) => SPECIES[w.species].types.every((t) => typeMultiplier(t, ctx.leadTypes) <= 1));
+  const fresh = fair.filter((w) => !ctx.met.includes(w.species));
+  return fresh.length > 0 ? fresh : fair.length > 0 ? fair : ctx.zone.wild;
+}
 /** The first wild friend never shrugs off your starter's own moves. */
 const easyFirst = (ctx: EncounterContext): SpeciesId =>
   (ctx.zone.wild.find((w) => ctx.leadTypes.every((t) => typeMultiplier(t, SPECIES[w.species].types) >= 1)) ?? ctx.zone.wild[0])?.species ?? 'petalit';
@@ -45,6 +55,6 @@ export function explore(ctx: EncounterContext, rng: Rng): ExploreResult {
   const shiny = rng() < SHINY_CHANCE;
   const level = wildLevel(ctx.zone, ctx.leadLevel, rng);
   if (rng() < starlingChance(ctx.sinceStarling)) return { kind: 'encounter', speciesId: STARLING, level, shiny };
-  const speciesId = pickWeighted(rng, ctx.zone.wild.map((w) => ({ value: w.species, weight: w.weight * (w.species === ctx.breeze ? BREEZE_MULT : 1) })));
+  const speciesId = pickWeighted(rng, wildFor(ctx).map((w) => ({ value: w.species, weight: w.weight * (w.species === ctx.breeze ? BREEZE_MULT : 1) })));
   return { kind: 'encounter', speciesId, level, shiny };
 }

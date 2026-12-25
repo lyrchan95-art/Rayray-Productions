@@ -29,6 +29,8 @@ export interface Fighter {
   /** different moves in a row. Only your side keeps rhythm, so its bonus is always yours. */
   rhythm: number;
   keepsRhythm: boolean;
+  /** a sparkling wild friend stays on its feet once, so it cannot be tuckered out by accident */
+  hangsOn: boolean;
 }
 
 export interface BattleState { player: Fighter; wild: Fighter; turn: number; over: 'won' | 'lost' | null }
@@ -44,7 +46,7 @@ export type BattleAction =
 export type BattleEvent =
   | { t: 'move'; side: Side; move: MoveId; rhythm: number }
   | { t: 'miss'; side: Side }
-  | { t: 'hit'; side: Side; amount: number; multiplier: number; crit: boolean; hp: number }
+  | { t: 'hit'; side: Side; amount: number; multiplier: number; crit: boolean; hp: number; type: TypeId | null }
   | { t: 'heal'; side: Side; amount: number; hp: number }
   | { t: 'stage'; side: Side; stat: StatId; delta: number }
   | { t: 'status'; side: Side; status: StatusId }
@@ -52,6 +54,7 @@ export type BattleEvent =
   | { t: 'toast'; side: Side; amount: number; hp: number }
   | { t: 'cured'; side: Side; status: StatusId }
   | { t: 'switch'; to: Fighter }
+  | { t: 'hangOn'; side: Side }
   | { t: 'faint'; side: Side };
 
 export const SAME_TYPE_BONUS = 1.15;
@@ -67,7 +70,7 @@ export const TIRED_TURN = 12;
 export const RHYTHM_STEP = 0.2;
 export const MAX_RHYTHM = 3;
 export const WILD_SMART_CHANCE = 0.5;
-export const WILD_ATTACK = 1.15;
+export const WILD_ATTACK = 1.16;
 
 export function makeFighter(c: Pick<Companion, 'uid' | 'speciesId' | 'nickname' | 'level' | 'hp' | 'moves' | 'shiny' | 'hunger' | 'happiness' | 'energy'>): Fighter {
   const st = statsAt(c.speciesId, c.level);
@@ -75,7 +78,7 @@ export function makeFighter(c: Pick<Companion, 'uid' | 'speciesId' | 'nickname' 
     uid: c.uid, speciesId: c.speciesId, name: c.nickname, level: c.level, types: SPECIES[c.speciesId].types,
     hp: clamp(Math.round(c.hp), 0, st.hp), maxHp: st.hp, atk: st.atk, def: st.def, spd: st.spd,
     moves: [...c.moves], shiny: c.shiny, cozy: c.hunger >= 70 && c.happiness >= 70 && c.energy >= 40,
-    stages: { atk: 0, def: 0, spd: 0 }, status: null, cooldowns: {}, lastMove: null, rhythm: 0, keepsRhythm: true,
+    stages: { atk: 0, def: 0, spd: 0 }, status: null, cooldowns: {}, lastMove: null, rhythm: 0, keepsRhythm: true, hangsOn: false,
   };
 }
 
@@ -85,7 +88,7 @@ export function makeWild(speciesId: SpeciesId, level: number, shiny: boolean): F
     uid: 'wild', speciesId, name: SPECIES[speciesId].name, level, types: SPECIES[speciesId].types,
     hp: st.hp, maxHp: st.hp, atk: Math.round(st.atk * WILD_ATTACK * 10) / 10, def: st.def, spd: st.spd,
     moves: defaultMoves(speciesId, level), shiny, cozy: false,
-    stages: { atk: 0, def: 0, spd: 0 }, status: null, cooldowns: {}, lastMove: null, rhythm: 0, keepsRhythm: false,
+    stages: { atk: 0, def: 0, spd: 0 }, status: null, cooldowns: {}, lastMove: null, rhythm: 0, keepsRhythm: false, hangsOn: shiny,
   };
 }
 
@@ -164,8 +167,11 @@ function performMove(a: Fighter, aSide: Side, d: Fighter, dSide: Side, id: MoveI
     const crit = rng() < CRIT_CHANCE;
     const raw = expectedDamage(a, d, mv, turn) * (crit ? CRIT_MULT : 1) * (0.7 + rng() * 0.6);
     dealt = Math.min(d.hp, Math.max(1, Math.round(raw)));
+    const held = d.hangsOn && dealt >= d.hp;
+    if (held) { dealt = Math.max(0, d.hp - 1); d.hangsOn = false; }
     d.hp -= dealt;
-    events.push({ t: 'hit', side: dSide, amount: dealt, multiplier: typeMultiplier(mv.type, d.types), crit, hp: d.hp });
+    events.push({ t: 'hit', side: dSide, amount: dealt, multiplier: typeMultiplier(mv.type, d.types), crit, hp: d.hp, type: mv.type });
+    if (held) events.push({ t: 'hangOn', side: dSide });
   }
   a.rhythm = rhythm;
   a.lastMove = id;
@@ -192,7 +198,7 @@ function endOfTurn(f: Fighter, side: Side, events: BattleEvent[]): void {
     if (left !== undefined && left > 0) f.cooldowns[m] = left - 1;
   }
   if (f.hp > 0 && f.status?.id === 'toasty') {
-    const amount = Math.min(f.hp, Math.max(1, Math.round(f.maxHp * 0.06)));
+    const amount = Math.min(f.hangsOn ? f.hp - 1 : f.hp, Math.max(1, Math.round(f.maxHp * 0.06)));
     f.hp -= amount;
     f.status.turns -= 1;
     events.push({ t: 'toast', side, amount, hp: f.hp });

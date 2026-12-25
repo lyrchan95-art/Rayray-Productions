@@ -17,7 +17,7 @@ export function AssetImage({ kind, id, alt = '', className = '', style, shiny = 
       </span>
     );
   }
-  return <img src={url} alt={alt} draggable={false} loading={eager ? 'eager' : 'lazy'} onError={() => setBroken(url)} className={className} style={shiny ? { ...style, filter: 'hue-rotate(45deg) saturate(1.15)' } : style} />;
+  return <img src={url} alt={alt} draggable={false} loading={eager ? 'eager' : 'lazy'} onError={() => setBroken(url)} className={className} style={shiny ? { ...style, filter: 'hue-rotate(45deg) saturate(1.4)' } : style} />;
 }
 
 export const Icon = ({ id, className = '', alt = '' }: { id: UiIconId; className?: string; alt?: string }) => <AssetImage kind="ui" id={id} alt={alt} className={`shrink-0 ${/(^|\s)size-/.test(className) ? '' : 'size-6'} ${className}`} eager />;

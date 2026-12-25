@@ -3,15 +3,23 @@ import { useEffect, useRef, useState } from 'react';
 import { SPECIES } from '../data/companions';
 import { ITEM_LIST, ITEMS } from '../data/items';
 import { MOVES } from '../data/moves';
-import { useGame, type BattleReport, type BattleSummary } from '../store/gameStore';
+import { TYPE_INFO } from '../data/ui';
+import { useGame, type BattleReport, type BattleSummary, type XpGain } from '../store/gameStore';
 import { useUi } from '../store/uiStore';
-import { EXPLORE_ENERGY, isNapping } from '../systems/care';
+import { EXPLORE_ENERGY, isNapping, isWornOut } from '../systems/care';
 import { sound } from '../systems/sound';
+import { maxHp, statsAt } from '../systems/stats';
 import { xpToNext } from '../systems/xpCurve';
 import { AssetImage, Icon } from './AssetImage';
 import { CompanionSprite, Effect } from './CompanionSprite';
 import { Milestone, type Beat } from './Milestone';
-import { Button, Meter } from './ui';
+import { Button, hpTone, Meter } from './ui';
+
+/** What growing actually gave, in words. */
+function gains(x: XpGain): string {
+  const a = statsAt(x.speciesId, x.fromLevel); const b = statsAt(x.speciesId, x.toLevel);
+  return `+${b.hp - a.hp} health, +${Math.max(1, Math.round(b.atk - a.atk))} attack, +${Math.max(1, Math.round(b.def - a.def))} defense`;
+}
 
 export function BattleResult({ report, summary }: { report: BattleReport; summary: BattleSummary }) {
   const g = useGame();
@@ -35,7 +43,7 @@ export function BattleResult({ report, summary }: { report: BattleReport; summar
   useEffect(() => { panel.current?.focus({ preventScroll: true }); }, [waiting]);
   const lead = g.party.map((u) => g.companions[u]).find((c) => c !== undefined && !isNapping(c));
   const napping = g.party.some((u) => { const c = g.companions[u]; return c !== undefined && isNapping(c); });
-  const tired = !lead || napping || lead.energy < EXPLORE_ENERGY;
+  const tired = !lead || napping || lead.energy < EXPLORE_ENERGY || isWornOut(lead);
   const orbs = ITEM_LIST.filter((i) => i.type === 'orb').reduce((n, i) => n + (g.inventory[i.id] ?? 0), 0);
   const heroId = caught ? report.speciesId : active?.speciesId ?? report.speciesId;
   const title = caught ? (summary.isNew ? `${SPECIES[report.speciesId].name} is your friend!` : `Another ${SPECIES[report.speciesId].name}!`) : lost ? 'Time for a cuddle' : 'You won!';
@@ -56,9 +64,10 @@ export function BattleResult({ report, summary }: { report: BattleReport; summar
         <ul className="mt-3 space-y-2 text-left">
           {summary.xp.map((x) => { const c = g.companions[x.uid]; if (!c) return null; const up = x.toLevel > x.fromLevel; return (
             <li key={x.uid} className="flex items-center gap-2.5 rounded-pill bg-white p-2 pr-3.5"><CompanionSprite speciesId={x.speciesId} shiny={c.shiny} className="w-11 shrink-0" />
-              <div className="min-w-0 flex-1"><div className="flex items-baseline justify-between gap-2 text-[15px] font-extrabold"><span className="truncate">{x.name}</span><span className={`shrink-0 ${up ? 'rounded-full bg-gold px-2' : ''}`}>{up ? `Lv ${x.toLevel}!` : `+${x.gained} XP`}</span></div>
-                <div className="flex"><Meter slim value={c.xp} max={xpToNext(c.level)} tone="var(--color-lavender)" label="Experience" /></div>
-                {x.learned.map((m) => <p key={m} className="mt-1 text-[13px] font-bold">Learned {MOVES[m].name}{c.moves.includes(m) ? '!' : '. Choose moves in Party.'}</p>)}</div></li>); })}
+              <div className="min-w-0 flex-1"><div className="flex items-baseline justify-between gap-2 text-[15px] font-extrabold"><span className="truncate">{x.name}</span><motion.span animate={up ? { scale: [1, 1.45, 1] } : { scale: 1 }} transition={{ delay: 0.45, duration: 0.5 }} className={`shrink-0 ${up ? 'rounded-full bg-gold px-2.5 text-lg' : ''}`}>{up ? `Lv ${x.toLevel}!` : `+${x.gained} XP`}</motion.span></div>
+                <div className="flex items-center gap-3"><Meter slim icon="plus" value={c.hp} max={maxHp(c)} tone={hpTone(c.hp, maxHp(c))} label="Health" /><Meter slim icon="star" value={c.xp} max={xpToNext(c.level)} tone="var(--color-lavender)" label="Experience" /></div>
+                {up && <motion.p className="text-[13px] font-extrabold" initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.5, type: 'spring', bounce: 0.6 }}>{gains(x)}</motion.p>}
+                {x.learned.map((m) => <motion.p key={m} initial={{ x: -14, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.75 }} className="mt-1 flex items-center gap-1.5 rounded-xl bg-gold-soft px-2 py-1 text-[15px] font-bold leading-tight"><Icon id={MOVES[m].type ? TYPE_INFO[MOVES[m].type].assetId : 'heart'} className="size-5" /><span>New move: {MOVES[m].name}{c.moves.includes(m) ? '' : '. Pick moves in Party'}</span></motion.p>)}</div></li>); })}
         </ul>
         {!lost && orbs <= 1 && <div className="mt-3 flex items-center gap-2.5 rounded-pill bg-lavender-soft p-2 pl-3 text-left"><AssetImage kind="items" id="cozy-orb" className="size-9 shrink-0" eager /><p className="flex-1 text-[15px] font-bold leading-tight">{orbs === 0 ? 'No orbs left' : 'Only 1 orb left'}</p>{g.coins >= 75 && <Button tone="gold" icon="coin" quiet onClick={() => { if (g.buy('cozy-orb', 'coins', 5).ok) sound('coin'); }}>5 for 75</Button>}</div>}
         <div className="mt-4 space-y-2.5">

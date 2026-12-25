@@ -17,16 +17,19 @@ export function TrainingGame({ companion, onClose }: { companion: Companion; onC
   const [scores, setScores] = useState<number[]>([]);
   const [result, setResult] = useState<XpGain | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [held, setHeld] = useState(false);
+  const hold = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (hold.current) clearTimeout(hold.current); }, []);
   const marker = useRef<HTMLDivElement>(null);
   const pos = useRef(0);
   const live = useGame((s) => s.companions[companion.uid]) ?? companion;
   const tired = result === null && (isNapping(live) || live.energy < TRAIN_ENERGY);
 
   useEffect(() => {
-    if (result || tired) return;
+    if (result || tired || held) return;
     let frame = 0;
     const started = performance.now();
-    const speed = 1500 - scores.length * 260;
+    const speed = 2300 - scores.length * 300;
     const loop = (t: number) => {
       const p = ((t - started) % speed) / speed;
       pos.current = p < 0.5 ? p * 2 : 2 - p * 2;
@@ -35,14 +38,19 @@ export function TrainingGame({ companion, onClose }: { companion: Companion; onC
     };
     frame = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(frame);
-  }, [scores.length, result, tired]);
+  }, [scores.length, result, tired, held]);
 
   const tap = () => {
+    if (held) return;
     const score = Math.max(0, 1 - Math.abs(pos.current - 0.5) * 2.6);
     sound(score > 0.7 ? 'success' : 'thud');
     const next = [...scores, score];
     setScores(next);
-    if (next.length < ROUNDS) return;
+    // The star stops where you tapped, so the word under it is easy to believe.
+    setHeld(true);
+    hold.current = setTimeout(() => { setHeld(false); if (next.length === ROUNDS) finish(next); }, 650);
+  };
+  const finish = (next: number[]) => {
     const r = train(companion.uid, next.reduce((a, b) => a + b, 0) / ROUNDS);
     if (r.ok) { setResult(r.gain); if (r.gain.toLevel > r.gain.fromLevel) sound('levelup'); } else setError(r.reason);
   };

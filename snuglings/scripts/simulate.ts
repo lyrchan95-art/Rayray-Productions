@@ -10,7 +10,7 @@ import { addXp, xpForBattle, xpToNext } from '../src/systems/xpCurve';
 import type { Companion, SpeciesId, Zone } from '../src/types';
 import { companion } from '../tests/helpers';
 
-const N = Number(process.argv[2] ?? 100);
+const N = Number(process.argv[2] ?? 1000);
 /** a casual player: picks a sensible move most of the time, taps anything otherwise */
 const SENSIBLE = 0.7;
 const LINES: Record<string, SpeciesId[]> = { Emberkit: ['emberkit', 'emberlynx', 'emberlord'], Sproutle: ['sproutle', 'mossback', 'elderoot'], Bubblit: ['bubblit', 'puddlefin', 'tidequeen'] };
