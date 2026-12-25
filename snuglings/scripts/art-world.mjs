@@ -95,7 +95,7 @@ const room = (t) => {
   o += soft('M640 570 C610 760 640 900 584 1010 C566 900 560 700 590 570 Z', C.coral, 8) + soft('M990 570 C1020 760 990 900 1046 1010 C1066 900 1070 700 1040 570 Z', C.coral, 8) + L('M560 566 H1070', C.ink, 18, 'opacity=".7"');
   o += G(soft('M-34 0 L-26 -56 H26 L34 0 Z', C.lav, 7) + leaf(-4, -56, 0.7, -34, '#7FD9A8', false) + leaf(6, -56, 0.9, 6, '#7FD9A8', false) + leaf(8, -56, 0.64, 46, '#7FD9A8', false), 'translate(700 1120)');
   // the old clock, missing its hours
-  o += G(soft('M-86 0 V-560 C-86 -640 86 -640 86 -560 V0 Z', wood, 10) + soft('M-104 0 H104 V30 H-104 Z', wood, 9) + e(0, -520, 66, 66, '#FFF9F0', `stroke="${C.ink}" stroke-opacity=".6" stroke-width="9"`) + [0, 60, 120, 180, 240, 300].map((a) => `<circle cx="0" cy="-568" r="5" fill="${C.ink}" opacity=".5" transform="rotate(${a} 0 -520)"/>`).join('') + L('M0 -520 V-556 M0 -520 L24 -504', C.ink, 8) + soft('M-50 -420 H50 V-60 Q0 -36 -50 -60 Z', night ? '#5F5790' : '#F9DCC0', 8) + L('M0 -420 V-210', C.gold, 8) + e(0, -190, 30, 30, C.gold, `stroke="${C.ink}" stroke-opacity=".6" stroke-width="8"`) + star5(0, -190, 13, '#fff', false), 'translate(150 1320)');
+  o += e(150, 1532, 120, 20, C.ink, 'opacity=".14"') + G(soft('M-86 0 V-400 C-86 -482 86 -482 86 -400 V0 Z', wood, 10) + soft('M-104 0 H104 V30 H-104 Z', wood, 9) + e(0, -372, 68, 68, '#FFF9F0', `stroke="${C.ink}" stroke-opacity=".6" stroke-width="9"`) + L('M0 -372 V-408 M0 -372 L24 -356', C.ink, 8) + soft('M-50 -276 H50 V-50 Q0 -26 -50 -50 Z', night ? '#5F5790' : '#F9DCC0', 8) + L('M0 -276 V-150', C.gold, 8) + e(0, -130, 30, 30, C.gold, `stroke="${C.ink}" stroke-opacity=".6" stroke-width="8"`) + star5(0, -130, 13, '#fff', false), 'translate(150 1500)');
   // shelf
   o += soft('M300 900 H520 V926 H300 Z', wood, 8) + soft('M326 900 V826 H352 V900 Z', C.sky, 6) + soft('M352 900 V812 H380 V900 Z', C.pink, 6) + soft('M380 900 V836 H404 V900 Z', C.gold, 6) + soft('M438 900 C420 890 420 850 446 846 H480 C506 850 506 890 488 900 Z', '#FFF1DC', 7) + L('M504 860 q26 4 4 28', C.ink, 7, 'opacity=".55"');
   // fairy lights
@@ -192,6 +192,19 @@ const ui = {
   'sound-on': () => I('M14 38 H28 L48 20 V76 L28 58 H14 Z', C.sky) + I('M60 36 Q68 48 60 60 M70 26 Q86 48 70 70'),
   'sound-off': () => I('M14 38 H28 L48 20 V76 L28 58 H14 Z', '#E7DDF0') + I('M62 38 L82 58 M82 38 L62 58', 'none', 7),
 };
+/** Room keepsakes, one from each age. Each stands on the bottom edge of its square. */
+const floorShade = e(256, 486, 150, 18, C.ink, 'opacity=".14"');
+const decor = {
+  'sunflower-jug': () => floorShade + L('M236 300 C226 220 190 190 172 160 M262 300 C262 210 268 170 270 110 M284 300 C300 230 340 216 356 190', '#5DB487', 16) + leaf(212, 236, 0.62, -70) + leaf(296, 250, 0.6, 70)
+    + [[166, 150, 44], [270, 92, 52], [362, 180, 42]].map(([x, y, s]) => flower(x, y, s, '#FFD15C', '#8A5A4A', 9)).join('')
+    + P('M176 290 H336 C330 330 380 360 372 420 C366 470 330 482 256 482 C182 482 146 470 140 420 C132 360 182 330 176 290 Z', C.sky) + L('M150 396 q18 -22 36 0 q18 22 36 0 q18 -22 36 0 q18 22 36 0 q18 -22 36 0 q16 20 32 0', '#fff', 11) + shine(188, 372, 12, 26, 20),
+  'warm-kiln': () => floorShade + P('M196 120 H316 V60 C316 44 196 44 196 60 Z', '#C98A74') + P('M80 482 V300 C80 180 160 110 256 110 C352 110 432 180 432 300 V482 Z', '#F0A080') + L('M100 260 H180 M332 260 H412 M90 360 H138 M374 360 H424 M196 176 H316', C.ink, 7, 'opacity=".28"')
+    + P('M156 482 V360 C156 270 356 270 356 360 V482 Z', '#5b3a4c') + flame(230, 478, 1.05, -6) + flame(292, 480, 0.8, 8) + shine(146, 208, 30, 14, -48),
+  'lamplighter-lantern': () => floorShade + P('M196 470 C196 452 236 446 240 430 V210 H272 V430 C276 446 316 452 316 470 Z', '#7C6BB0') + `<circle cx="256" cy="150" r="150" fill="${rg([[0, '#FFE9A8', 0.95], [1, '#FFE9A8', 0]])}"/>` + P('M196 92 H316 L340 214 H172 Z', '#FFF3C4') + flame(256, 200, 0.62) + L('M226 92 L216 214 M286 92 L296 214', C.ink, 7) + P('M176 92 C196 44 316 44 336 92 Z', '#7C6BB0') + E(256, 40, 15, 15, C.gold) + R(160, 208, 192, 26, 12, '#7C6BB0'),
+  'bottle-ship': () => floorShade + R(120, 440, 272, 40, 14, '#C99070') + P('M70 316 C70 236 130 206 220 206 H350 C376 206 380 260 432 260 H462 V350 H432 C380 350 376 424 350 424 H220 C130 424 70 396 70 316 Z', '#EAF8FF') + p('M84 344 C130 326 170 360 220 344 C270 328 310 360 372 342 C370 396 356 414 344 414 H220 C140 414 92 394 84 344 Z', '#8ECDF0')
+    + P('M150 334 H312 C304 372 284 378 230 378 C178 378 160 368 150 334 Z', '#D9A078') + L('M230 334 V228', C.ink, 9) + P('M238 232 C292 246 296 306 290 322 H238 Z', '#FFFFFF') + P('M222 244 C184 262 176 306 178 322 H222 Z', C.pink) + R(446, 252, 40, 106, 12, '#C99070') + shine(140, 246, 36, 11, -18),
+  'first-snow-globe': () => floorShade + `<circle cx="256" cy="230" r="176" fill="#DDF1FC" stroke="${C.ink}" stroke-width="11"/>` + `<clipPath id="gl"><circle cx="256" cy="230" r="170"/></clipPath><g clip-path="url(#gl)">${p('M60 320 C150 270 220 330 300 296 C370 270 420 300 460 320 V430 H60 Z', '#fff')}${G(P('M0 0 L-58 0 L-34 -44 H-48 L-20 -86 H-32 L0 -134 L32 -86 H20 L48 -44 H34 L58 0 Z', '#7CCFB0'), 'translate(196 330)')}${R(270, 262, 90, 70, 8, '#FFD9B0')}${P('M254 268 L315 208 L376 268 Z', C.coral)}${r(302, 290, 28, 42, 6, '#8A5A6A')}</g>` + [[150, 160], [220, 110], [300, 140], [360, 190], [262, 186], [330, 96], [130, 236]].map(([x, y]) => e(x, y, 9, 9, '#fff')).join('') + shine(168, 128, 38, 15, -42) + P('M130 392 H382 L410 482 H102 Z', '#B8A9E8') + star5(256, 438, 24, C.gold, true, 0, 7),
+};
 const smallHeart = (x, y, s, rot) => G(p(cookieHeart, C.coral, `stroke="${C.ink}" stroke-width="7" stroke-linejoin="round"`) + e(-12, -10, 5, 4, '#fff'), `translate(${x} ${y}) rotate(${rot}) scale(${s})`);
 const effects = {
   'heart-burst': () => smallHeart(256, 150, 2.1, 0) + smallHeart(120, 230, 1.4, -16) + smallHeart(398, 220, 1.5, 14) + smallHeart(180, 360, 1.1, -8) + smallHeart(336, 370, 1.2, 10),
@@ -208,6 +221,7 @@ export function drawAll(draw) {
   for (const [id, fn] of Object.entries(zones)) draw('zones', id, W, H, fn);
   for (const id of Object.keys(badges)) draw('zones', `${id}-badge`, 512, 512, () => badge(id));
   for (const t of ['day', 'evening', 'night']) draw('home', `cozy-room-${t}`, W, H, () => room(t));
+  for (const [id, fn] of Object.entries(decor)) draw('home', id, 512, 512, fn);
   for (const [id, fn] of Object.entries(items)) draw('items', id, 512, 512, fn);
   for (const [id, fn] of Object.entries(ui)) draw('ui', id, 96, 96, fn, 6);
   for (const [id, fn] of Object.entries(effects)) draw('effects', id, 512, 512, fn);

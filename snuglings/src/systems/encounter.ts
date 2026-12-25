@@ -1,6 +1,8 @@
+import { SPECIES } from '../data/companions';
 import { STARLING, STARLING_BASE, STARLING_STEP } from '../data/zones';
-import type { ItemId, SpeciesId, Zone } from '../types';
+import type { ItemId, SpeciesId, TypeId, Zone } from '../types';
 import { clamp, pickWeighted, randInt, type Rng } from './rng';
+import { typeMultiplier } from './typeChart';
 
 export const SHINY_CHANCE = 1 / 48;
 export const FIND_CHANCE = 0.14;
@@ -11,6 +13,7 @@ export interface EncounterContext {
   leadLevel: number;
   sinceStarling: number;
   totalExplores: number;
+  leadTypes: readonly TypeId[];
   /** today's featured species, if it lives here */
   breeze: SpeciesId | null;
 }
@@ -25,6 +28,10 @@ export function wildLevel(zone: Zone, leadLevel: number, rng: Rng): number {
   return clamp(leadLevel + randInt(rng, -2, 0), zone.minLevel, zone.maxLevel);
 }
 
+/** The first wild friend never shrugs off your starter's own moves. */
+const easyFirst = (ctx: EncounterContext): SpeciesId =>
+  (ctx.zone.wild.find((w) => ctx.leadTypes.every((t) => typeMultiplier(t, SPECIES[w.species].types) >= 1)) ?? ctx.zone.wild[0])?.species ?? 'petalit';
+
 export function explore(ctx: EncounterContext, rng: Rng): ExploreResult {
   // The first two trips are always friendly faces, and the very first one is an easy one.
   if (ctx.totalExplores >= 2 && rng() < FIND_CHANCE) {
@@ -34,7 +41,7 @@ export function explore(ctx: EncounterContext, rng: Rng): ExploreResult {
     ]);
     return { kind: 'find', item, count: item === 'cozy-orb' || item === 'berry-snack' ? 2 : 1 };
   }
-  if (ctx.totalExplores === 0) return { kind: 'encounter', speciesId: ctx.zone.wild[0]?.species ?? 'petalit', level: ctx.zone.minLevel, shiny: false };
+  if (ctx.totalExplores === 0) return { kind: 'encounter', speciesId: easyFirst(ctx), level: ctx.zone.minLevel, shiny: false };
   const shiny = rng() < SHINY_CHANCE;
   const level = wildLevel(ctx.zone, ctx.leadLevel, rng);
   if (rng() < starlingChance(ctx.sinceStarling)) return { kind: 'encounter', speciesId: STARLING, level, shiny };

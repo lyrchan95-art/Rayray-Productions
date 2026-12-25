@@ -23,12 +23,17 @@ export const L = (d, c = C.ink, w = SW, o = '') => `<path d="${d}" fill="none" s
 export const G = (inner, t) => `<g transform="${t}">${inner}</g>`;
 export const flip = (inner, cx) => G(inner, `translate(${cx * 2} 0) scale(-1 1)`);
 
+/** Draws the same companion with another expression: 'happy', 'asleep' or 'hurt'. null is the everyday face. */
+let FACE = null;
+export const setFace = (f) => { FACE = f; };
 /** The house eyes: tall, dark, two catch-lights and a warm lower glow. Faces look slightly to the right. */
 export function eyes(cx, cy, gap, s = 1, { style = 'open', iris = '#8a6bb0', lash = false } = {}) {
+  if (FACE === 'happy') { style = 'happy'; } else if (FACE === 'asleep') { style = 'sleepy'; } else if (FACE === 'hurt') { style = 'hurt'; }
   const one = (x, far) => {
     const k = far ? 0.94 : 1; const rx = 21 * s * k; const ry = 27 * s * k;
     if (style === 'sleepy') return L(`M${x - rx} ${cy} Q${x} ${cy + ry * 0.8} ${x + rx} ${cy}`, C.ink, 10 * s);
     if (style === 'happy') return L(`M${x - rx} ${cy + 6} Q${x} ${cy - ry * 0.9} ${x + rx} ${cy + 6}`, C.ink, 10 * s);
+    if (style === 'hurt') { const d = far ? -1 : 1; return L(`M${x - d * rx * 0.8} ${cy - ry * 0.55} L${x + d * rx * 0.7} ${cy} L${x - d * rx * 0.8} ${cy + ry * 0.55}`, C.ink, 10 * s); }
     let o = e(x, cy, rx, ry, C.ink) + e(x + 1, cy + ry * 0.42, rx * 0.68, ry * 0.42, iris) + e(x + rx * 0.3, cy - ry * 0.36, rx * 0.4, ry * 0.36, '#fff') + e(x - rx * 0.36, cy + ry * 0.34, rx * 0.19, ry * 0.17, '#fff');
     if (style === 'half') o += p(`M${x - rx - 5} ${cy - ry - 5} H${x + rx + 5} V${cy - ry * 0.18} Q${x} ${cy - ry * 0.02} ${x - rx - 5} ${cy - ry * 0.18} Z`, 'LID') + L(`M${x - rx - 2} ${cy - ry * 0.16} Q${x} ${cy} ${x + rx + 2} ${cy - ry * 0.16}`, C.ink, 9 * s);
     if (lash) o += L(`M${x + (far ? rx : -rx)} ${cy - ry * 0.45} q${far ? 9 : -9} -4 ${far ? 14 : -14} -13`, C.ink, 7 * s);
@@ -38,6 +43,8 @@ export function eyes(cx, cy, gap, s = 1, { style = 'open', iris = '#8a6bb0', las
 }
 export const blush = (cx, cy, gap, s = 1, c = '#FF8FA0') => e(cx - gap, cy, 20 * s, 12 * s, c, 'opacity=".55"') + e(cx + gap * 0.84, cy, 17 * s, 12 * s, c, 'opacity=".55"');
 export function mouth(x, y, s = 1, style = 'cat') {
+  if (FACE === 'happy') style = 'open'; else if (FACE === 'asleep') style = 'smile'; else if (FACE === 'hurt') style = 'wavy';
+  if (style === 'wavy') return L(`M${x - 18 * s} ${y + 8 * s} q${6 * s} ${-11 * s} ${12 * s} 0 q${6 * s} ${11 * s} ${12 * s} 0 q${6 * s} ${-11 * s} ${12 * s} 0`, C.ink, 7 * s);
   if (style === 'cat') return L(`M${x - 17 * s} ${y} q${8 * s} ${12 * s} ${17 * s} 0 q${9 * s} ${12 * s} ${17 * s} 0`, C.ink, 7 * s);
   if (style === 'open') return `<path d="M${x - 17 * s} ${y} Q${x} ${y + 34 * s} ${x + 17 * s} ${y} Z" fill="#c4506a" stroke="${C.ink}" stroke-width="${7 * s}" stroke-linejoin="round"/>` + e(x, y + 12 * s, 7 * s, 4 * s, '#ff9db0');
   if (style === 'grin') return L(`M${x - 24 * s} ${y - 2} Q${x} ${y + 24 * s} ${x + 28 * s} ${y - 8}`, C.ink, 7 * s) + p(`M${x + 6 * s} ${y + 10 * s} l${6 * s} ${12 * s} l${7 * s} ${-14 * s} Z`, '#fff', `stroke="${C.ink}" stroke-width="${4 * s}" stroke-linejoin="round"`);

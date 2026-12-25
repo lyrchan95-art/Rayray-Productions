@@ -13,7 +13,7 @@ export const SIDELINE_SHARE = 0.5;
 /** Losing still teaches something. */
 export const LOSS_SHARE = 0.3;
 
-export const xpForTraining = (level: number, score: number): number => Math.round((4 + 2 * level) * (0.6 + 0.6 * score));
+export const xpForTraining = (level: number, score: number): number => Math.max(1, Math.round((3 + 1.3 * level) * (0.4 + 0.8 * score)));
 
 /** A cared-for companion learns faster. Neglect never slows it below 1x. */
 export function careXpBonus(c: Pick<Companion, 'happiness' | 'hunger' | 'energy'>): number {

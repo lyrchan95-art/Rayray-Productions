@@ -103,7 +103,7 @@ export function Tabs<T extends string>({ value, options, onChange, label }: { va
     <div role="tablist" aria-label={label} className="flex gap-1 rounded-pill bg-ink/8 p-1">
       {options.map((o) => (
         <button key={o.id} type="button" role="tab" aria-selected={value === o.id} onClick={() => { sound('tap'); onChange(o.id); }}
-          className={`relative min-h-10 flex-1 rounded-2xl px-2 font-display text-base font-bold leading-none transition-colors ${value === o.id ? 'bg-white shadow-soft' : 'text-ink-soft'}`}>
+          className={`relative min-h-10 flex-1 rounded-2xl px-1 font-display text-base max-[359px]:text-sm font-bold leading-none transition-colors ${value === o.id ? 'bg-white shadow-soft' : 'text-ink-soft'}`}>
           {o.label}{(o.badge ?? 0) > 0 && <span className="absolute right-1.5 top-1.5 size-2.5 rounded-full bg-coral" />}
         </button>
       ))}

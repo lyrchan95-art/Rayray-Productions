@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
 import { SPECIES } from '../data/companions';
+import { DECOR_BY_ID } from '../data/decor';
 import { ACHIEVEMENTS, DAILY_GIFTS, QUEST_BONUS, QUEST_LIST, type AchievementDef } from '../data/goals';
 import { ITEMS } from '../data/items';
 import { KEEPSAKE_WINS, STARLING, ZONE_BY_ID, ZONES } from '../data/zones';
@@ -11,7 +12,7 @@ import { coinsForCatch, coinsForWin, NEW_SPECIES_REWARD, rollDrop } from '../sys
 import { cleanName, MAX_COINS, MAX_STACK, newSave, PARTY_SIZE, sanitize, SAVE_VERSION, speciesCaught, topLevel, zeroCounters, type SaveData } from '../systems/save';
 import { canEvolve, defaultMoves, ensureUsable, knownMoves, MAX_EQUIPPED_MOVES, maxHp } from '../systems/stats';
 import { addXp, careXpBonus, LOSS_SHARE, SIDELINE_SHARE, xpForBattle, xpForTraining } from '../systems/xpCurve';
-import type { Companion, CounterId, ItemId, MoveId, Reward, SpeciesId, ZoneId } from '../types';
+import type { Companion, CounterId, DecorId, ItemId, MoveId, Reward, SpeciesId, ZoneId } from '../types';
 
 export type ActionResult = { ok: true } | { ok: false; reason: string };
 const OK: ActionResult = { ok: true };
@@ -56,6 +57,7 @@ interface Actions {
   swapWithDen: (partyUid: string, denUid: string) => ActionResult;
   toggleMove: (uid: string, move: MoveId) => ActionResult;
   buy: (item: ItemId, currency: 'coins' | 'gems', count: number) => ActionResult;
+  buyDecor: (id: DecorId) => ActionResult;
   claimGift: () => Reward | null;
   claimQuest: (id: string) => Reward | null;
   claimQuestBonus: () => Reward | null;
@@ -77,8 +79,8 @@ export const safeStorage: StateStorage = {
 export const SAVE_KEY = 'snuglings-save';
 
 export function dataOf(s: GameState): SaveData {
-  const { started, nextUid, coins, gems, companions, party, den, inventory, book, zoneWins, zonesSeen, keepsakes, sinceStarling, counters, gift, quests, achievements, muted, lastTick } = s;
-  return { started, nextUid, coins, gems, companions, party, den, inventory, book, zoneWins, zonesSeen, keepsakes, sinceStarling, counters, gift, quests, achievements, muted, lastTick };
+  const { started, nextUid, coins, gems, companions, party, den, inventory, book, zoneWins, zonesSeen, keepsakes, decor, sinceStarling, counters, gift, quests, achievements, muted, lastTick } = s;
+  return { started, nextUid, coins, gems, companions, party, den, inventory, book, zoneWins, zonesSeen, keepsakes, decor, sinceStarling, counters, gift, quests, achievements, muted, lastTick };
 }
 
 const bump = (s: SaveData, id: CounterId, by = 1): Pick<SaveData, 'counters' | 'quests'> => ({
@@ -253,7 +255,7 @@ export const useGame = create<GameState>()(
           if (!lead) return { ok: false, reason: 'Everyone is napping.' };
           if (lead.energy < care.EXPLORE_ENERGY) return { ok: false, reason: `${lead.nickname} is too sleepy to explore.` };
           const breeze = breezeFor(dayKey(Date.now()), topLevel(s));
-          const result = explore({ zone, leadLevel: lead.level, sinceStarling: s.sinceStarling, totalExplores: s.counters.explore, breeze: breeze.zoneId === zoneId ? breeze.speciesId : null }, Math.random);
+          const result = explore({ zone, leadLevel: lead.level, sinceStarling: s.sinceStarling, totalExplores: s.counters.explore, leadTypes: SPECIES[lead.speciesId].types, breeze: breeze.zoneId === zoneId ? breeze.speciesId : null }, Math.random);
           set({
             ...put(s, { ...lead, energy: lead.energy - care.EXPLORE_ENERGY, hunger: Math.max(0, lead.hunger - 3) }),
             ...bump(s, 'explore'),
@@ -406,6 +408,16 @@ export const useGame = create<GameState>()(
           const wallet = currency === 'coins' ? s.coins : s.gems;
           if (wallet < total) return no(`You need ${total - wallet} more ${currency}.`);
           set({ ...(currency === 'coins' ? { coins: s.coins - total } : { gems: s.gems - total }), inventory: addItem(s.inventory, id, count), ...bump(s, 'spend') });
+          return OK;
+        },
+
+        buyDecor: (id) => {
+          const s = get();
+          const d = DECOR_BY_ID[id];
+          if (s.decor.includes(id)) return no('Already in your room.');
+          if (topLevel(s) < ZONE_BY_ID[d.zoneId].unlockLevel) return no(`Arrives when ${ZONE_BY_ID[d.zoneId].name} opens.`);
+          if (s.coins < d.priceCoins) return no(`You need ${d.priceCoins - s.coins} more coins.`);
+          set({ coins: s.coins - d.priceCoins, decor: [...s.decor, id], ...bump(s, 'spend') });
           return OK;
         },
 

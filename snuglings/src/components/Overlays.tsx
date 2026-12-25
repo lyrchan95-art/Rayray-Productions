@@ -6,6 +6,7 @@ import { useUi } from '../store/uiStore';
 import { sound } from '../systems/sound';
 import type { ItemId, ZoneId } from '../types';
 import { AssetImage, Icon } from './AssetImage';
+import { ClockFace } from './ClockFace';
 import { CompanionSprite, Effect } from './CompanionSprite';
 import { Button, Sheet } from './ui';
 
@@ -49,6 +50,7 @@ export function ClockSheet() {
   return (
     <Sheet title="The old clock" onClose={ui.close}>
       <p className="font-semibold text-ink-soft">{all ? 'Tick. Tick. It runs a little fast when someone is happy.' : 'It stopped before you were born. Five of its hours are out there, each living in the age it liked best.'}</p>
+      <ClockFace found={g.keepsakes} className="mx-auto mt-4 w-52" />
       <ul className="mt-4 space-y-2.5">
         {ZONES.map((z) => { const found = g.keepsakes.includes(z.id); const wins = Math.min(KEEPSAKE_WINS, g.zoneWins[z.id] ?? 0); return (
           <li key={z.id} className={`flex items-center gap-3 rounded-card p-3 ${found ? 'bg-gold-soft' : 'bg-white'}`}><AssetImage kind="zones" id={z.badgeAssetId} className="size-16 shrink-0" style={found ? undefined : { filter: 'grayscale(1) opacity(.4)' }} eager />

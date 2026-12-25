@@ -25,6 +25,10 @@ export interface Fighter {
   stages: Record<StatId, number>;
   status: { id: StatusId; turns: number } | null;
   cooldowns: Partial<Record<MoveId, number>>;
+  lastMove: MoveId | null;
+  /** different moves in a row. Only your side keeps rhythm, so its bonus is always yours. */
+  rhythm: number;
+  keepsRhythm: boolean;
 }
 
 export interface BattleState { player: Fighter; wild: Fighter; turn: number; over: 'won' | 'lost' | null }
@@ -38,7 +42,7 @@ export type BattleAction =
   | { kind: 'pass' };
 
 export type BattleEvent =
-  | { t: 'move'; side: Side; move: MoveId }
+  | { t: 'move'; side: Side; move: MoveId; rhythm: number }
   | { t: 'miss'; side: Side }
   | { t: 'hit'; side: Side; amount: number; multiplier: number; crit: boolean; hp: number }
   | { t: 'heal'; side: Side; amount: number; hp: number }
@@ -51,7 +55,7 @@ export type BattleEvent =
   | { t: 'faint'; side: Side };
 
 export const SAME_TYPE_BONUS = 1.15;
-export const DAMAGE_SCALE = 1.3;
+export const DAMAGE_SCALE = 1.05;
 export const CRIT_CHANCE = 0.1;
 export const CRIT_MULT = 1.5;
 export const COZY_ATTACK = 1.1;
@@ -59,8 +63,11 @@ export const MAX_STAGE = 3;
 export const STAGE_STEP = 0.2;
 /** turns after which both sides hit harder, so a stall always ends */
 export const TIRED_TURN = 12;
+/** each different move in a row adds this much damage; repeating a move starts over */
+export const RHYTHM_STEP = 0.2;
+export const MAX_RHYTHM = 3;
 export const WILD_SMART_CHANCE = 0.5;
-export const WILD_ATTACK = 0.99;
+export const WILD_ATTACK = 1.15;
 
 export function makeFighter(c: Pick<Companion, 'uid' | 'speciesId' | 'nickname' | 'level' | 'hp' | 'moves' | 'shiny' | 'hunger' | 'happiness' | 'energy'>): Fighter {
   const st = statsAt(c.speciesId, c.level);
@@ -68,7 +75,7 @@ export function makeFighter(c: Pick<Companion, 'uid' | 'speciesId' | 'nickname' 
     uid: c.uid, speciesId: c.speciesId, name: c.nickname, level: c.level, types: SPECIES[c.speciesId].types,
     hp: clamp(Math.round(c.hp), 0, st.hp), maxHp: st.hp, atk: st.atk, def: st.def, spd: st.spd,
     moves: [...c.moves], shiny: c.shiny, cozy: c.hunger >= 70 && c.happiness >= 70 && c.energy >= 40,
-    stages: { atk: 0, def: 0, spd: 0 }, status: null, cooldowns: {},
+    stages: { atk: 0, def: 0, spd: 0 }, status: null, cooldowns: {}, lastMove: null, rhythm: 0, keepsRhythm: true,
   };
 }
 
@@ -78,7 +85,7 @@ export function makeWild(speciesId: SpeciesId, level: number, shiny: boolean): F
     uid: 'wild', speciesId, name: SPECIES[speciesId].name, level, types: SPECIES[speciesId].types,
     hp: st.hp, maxHp: st.hp, atk: Math.round(st.atk * WILD_ATTACK * 10) / 10, def: st.def, spd: st.spd,
     moves: defaultMoves(speciesId, level), shiny, cozy: false,
-    stages: { atk: 0, def: 0, spd: 0 }, status: null, cooldowns: {},
+    stages: { atk: 0, def: 0, spd: 0 }, status: null, cooldowns: {}, lastMove: null, rhythm: 0, keepsRhythm: false,
   };
 }
 
@@ -89,6 +96,9 @@ const stat = (f: Fighter, s: StatId): number => f[s] * stageMultiplier(f.stages[
 
 export const availableMoves = (f: Fighter): MoveId[] => f.moves.filter((m) => (f.cooldowns[m] ?? 0) <= 0);
 
+/** The rhythm a fighter would have after using this move. */
+export const rhythmAfter = (f: Fighter, id: MoveId): number => (!f.keepsRhythm || f.lastMove === null || f.lastMove === id ? 0 : Math.min(MAX_RHYTHM, f.rhythm + 1));
+
 /** Average damage, before luck. */
 export function expectedDamage(a: Fighter, d: Fighter, move: Move, turn = 1): number {
   if (move.power === 0) return 0;
@@ -96,7 +106,7 @@ export function expectedDamage(a: Fighter, d: Fighter, move: Move, turn = 1): nu
   const def = stat(d, 'def');
   const same = move.type !== null && a.types.includes(move.type) ? SAME_TYPE_BONUS : 1;
   const tired = 1 + 0.15 * Math.max(0, turn - TIRED_TURN);
-  return (move.power / 40) * atk * (atk / (atk + def)) * DAMAGE_SCALE * same * typeMultiplier(move.type, d.types) * (a.cozy ? COZY_ATTACK : 1) * tired;
+  return (move.power / 40) * atk * (atk / (atk + def)) * DAMAGE_SCALE * same * typeMultiplier(move.type, d.types) * (a.cozy ? COZY_ATTACK : 1) * tired * (1 + RHYTHM_STEP * rhythmAfter(a, move.id));
 }
 
 /** Best sensible move. Shared by the wild AI, the balance simulations and the "nice pick" hint. */
@@ -143,9 +153,11 @@ function performMove(a: Fighter, aSide: Side, d: Fighter, dSide: Side, id: MoveI
     events.push({ t: 'cured', side: aSide, status: 'drowsy' });
   }
   const mv = MOVES[id];
-  events.push({ t: 'move', side: aSide, move: id });
+  const rhythm = rhythmAfter(a, id);
+  events.push({ t: 'move', side: aSide, move: id, rhythm });
   if (mv.cooldown > 0) a.cooldowns[id] = mv.cooldown + 1;
-  if (rng() >= mv.accuracy) { events.push({ t: 'miss', side: aSide }); return; }
+  const missed = rng() >= mv.accuracy;
+  if (missed) { a.rhythm = rhythm; a.lastMove = id; events.push({ t: 'miss', side: aSide }); return; }
 
   let dealt = 0;
   if (mv.power > 0) {
@@ -155,6 +167,8 @@ function performMove(a: Fighter, aSide: Side, d: Fighter, dSide: Side, id: MoveI
     d.hp -= dealt;
     events.push({ t: 'hit', side: dSide, amount: dealt, multiplier: typeMultiplier(mv.type, d.types), crit, hp: d.hp });
   }
+  a.rhythm = rhythm;
+  a.lastMove = id;
   const e = mv.effect;
   if (e) {
     if (e.kind === 'boost') shiftStage(a, aSide, e.stat, e.stages, events);

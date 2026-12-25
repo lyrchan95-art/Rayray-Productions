@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { assetUrl, faceId } from '../assets';
 import { AssetImage, Icon } from '../components/AssetImage';
 import { BattleResult } from '../components/BattleResult';
 import { CompanionSprite, Effect } from '../components/CompanionSprite';
@@ -11,11 +12,11 @@ import { TYPE_INFO, type EffectId, type UiIconId } from '../data/ui';
 import { ZONE_BY_ID } from '../data/zones';
 import { useGame, type BattleReport, type BattleSummary } from '../store/gameStore';
 import { useUi, type Encounter } from '../store/uiStore';
-import { createBattle, makeFighter, makeWild, replaceFainted, takeTurn, type BattleAction, type BattleEvent, type BattleState, type Fighter, type Side } from '../systems/battleEngine';
+import { createBattle, makeFighter, makeWild, replaceFainted, RHYTHM_STEP, rhythmAfter, takeTurn, type BattleAction, type BattleEvent, type BattleState, type Fighter, type Side } from '../systems/battleEngine';
 import { catchChance, catchLabel, throwOrb } from '../systems/catchRate';
 import { sound } from '../systems/sound';
 import { typeMultiplier } from '../systems/typeChart';
-import type { ItemId, StatId, StatusId } from '../types';
+import type { Face, ItemId, StatId, StatusId } from '../types';
 
 type Panel = 'fight' | 'catch' | 'item' | 'swap';
 type Pose = 'idle' | 'attack' | 'hurt' | 'faint' | 'asleep';
@@ -54,14 +55,17 @@ export function Battle({ encounter }: { encounter: Encounter }) {
   const [mustSwap, setMustSwap] = useState(false);
   const [throws, setThrows] = useState(0);
   const [orb, setOrb] = useState<OrbPhase>(null);
+  const [shake, setShake] = useState(0);
   const [result, setResult] = useState<{ report: BattleReport; summary: BattleSummary } | null>(null);
   const firstEver = game.counters.catch === 0;
 
   useEffect(() => {
     alive.current = true;
+    // Expressions are ready before they are needed.
+    for (const id of [encounter.speciesId, ...useGame.getState().party.flatMap((u) => useGame.getState().companions[u]?.speciesId ?? [])]) for (const f of ['hurt', 'asleep', 'happy'] as const) { const url = assetUrl('companions', faceId(id, f)); if (url) new Image().src = url; }
     const t = setTimeout(() => setBusy(false), 650);
     return () => { alive.current = false; clearTimeout(t); };
-  }, []);
+  }, [encounter.speciesId]);
 
   const show = useCallback((side: Side, patch: Partial<Shown>) => setShown((s) => ({ ...s, [side]: { ...s[side], ...patch } })), []);
   const pop = useCallback((side: Side, text: string, effect: EffectId | null = null, big = false) => {
@@ -84,13 +88,18 @@ export function Battle({ encounter }: { encounter: Encounter }) {
     for (const e of events) {
       if (!alive.current) return;
       switch (e.t) {
-        case 'move': setLog(`${names[e.side]} used ${MOVES[e.move].name}!`); show(e.side, { pose: 'attack' }); await wait(300); break;
+        case 'move': setLog(`${names[e.side]} used ${MOVES[e.move].name}!${e.rhythm > 0 ? ` Rhythm +${Math.round(e.rhythm * RHYTHM_STEP * 100)}%` : ''}`); show(e.side, { pose: 'attack' }); await wait(300); break;
         case 'miss': pop(e.side === 'player' ? 'wild' : 'player', 'Missed'); await wait(420); break;
         case 'hit': {
           show(e.side, { hp: e.hp, pose: 'hurt' }); sound('hurt');
-          pop(e.side, `-${e.amount}`, 'hitFlash', e.multiplier > 1.01 || e.crit);
-          if (e.multiplier > 1.01) setLog('It really worked!'); else if (e.multiplier < 0.99) setLog('Barely a tickle...'); else if (e.crit) setLog('A lucky bonk!');
-          await wait(520); break;
+          const strong = e.multiplier > 1.01 || e.crit;
+          const mine = e.side === 'player';
+          pop(e.side, `-${e.amount}`, 'hitFlash', strong);
+          if (strong) setShake((n) => n + 1);
+          if (e.crit) setLog(mine ? `Oof! A lucky bonk on ${names.player}` : `Lucky bonk on ${names.wild}!`);
+          else if (e.multiplier > 1.01) setLog(mine ? `Ouch! Extra strong on ${names.player}` : `Extra strong on ${names.wild}!`);
+          else if (e.multiplier < 0.99) setLog(`${names[e.side]} barely felt that`);
+          await wait(strong || e.multiplier < 0.99 ? 680 : 480); break;
         }
         case 'heal': show(e.side, { hp: e.hp }); pop(e.side, `+${e.amount}`, 'heal'); sound('success'); await wait(520); break;
         case 'stage': pop(e.side, e.delta === 0 ? `${STAT_WORD[e.stat]} can't change more` : `${STAT_WORD[e.stat]} ${e.delta > 0 ? 'up' : 'down'}`); await wait(460); break;
@@ -121,7 +130,7 @@ export function Battle({ encounter }: { encounter: Encounter }) {
     if (state.over === 'lost') {
       const g = useGame.getState();
       if (g.party.some((u) => u !== state.player.uid && (hpOf.current[u] ?? g.companions[u]?.hp ?? 0) >= 1)) { setMustSwap(true); setPanel('swap'); setLog('Who will step in?'); } else { finish('lost'); return; }
-    } else setPanel((p) => (p === 'catch' ? p : 'fight'));
+    } else { setPanel((p) => (p === 'catch' ? p : 'fight')); setLog(`Your turn, ${state.player.name}`); }
     setBusy(false);
   };
 
@@ -190,21 +199,23 @@ export function Battle({ encounter }: { encounter: Encounter }) {
   return (
     <div className="absolute inset-0 z-30 flex flex-col bg-cream">
       <div className="scene-box relative min-h-0 flex-1 overflow-hidden">
-        <div className="scene-art"><AssetImage kind="zones" id={zone.assetId} className="size-full" eager /></div>
+        <motion.div key={`shake${shake}`} className="absolute inset-0" initial={false} animate={shake ? { x: [0, -9, 8, -5, 3, 0] } : { x: 0 }} transition={{ duration: 0.34 }}><div className="scene-art scale-105"><AssetImage kind="zones" id={zone.assetId} className="size-full" eager /></div></motion.div>
         <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
           {card('wild', battle.wild)}
           <Button icon="run" quiet disabled={busy || result !== null} onClick={() => { sound('tap'); finish('fled'); }}>Leave</Button>
         </div>
         <motion.div className="absolute right-[4%] top-[23%] w-[min(44cqw,40cqh)]" initial={{ x: 90, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ type: 'spring', bounce: 0.4 }}>
           <motion.div animate={orb && orb.phase !== 'open' ? { scale: 0, opacity: 0, y: 40 } : { scale: 1, opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: orb?.phase === 'fly' ? 0.38 : 0 }}>
-            <motion.div animate={poses.wild[shown.wild.pose]} transition={{ duration: 0.34 }}><CompanionSprite speciesId={encounter.speciesId} shiny={encounter.shiny} idle flip /></motion.div>
+            <motion.div animate={poses.wild[shown.wild.pose]} transition={{ duration: 0.34 }}><CompanionSprite speciesId={encounter.speciesId} shiny={encounter.shiny} idle flip napping={shown.wild.pose === 'asleep' || shown.wild.pose === 'faint'} face={faceFor(shown.wild.pose)} /></motion.div>
           </motion.div>
           {popsFor('wild')}
-          {orb && <motion.div className="absolute inset-x-[27%] bottom-[2%] z-20" initial={{ x: -190, y: 170, scale: 1.3, rotate: -200 }} animate={orb.phase === 'wobble' ? { x: 0, y: 0, scale: 1, rotate: [0, -16, 14, -8, 0] } : orb.phase === 'open' ? { x: 0, y: -10, scale: 1.4, opacity: 0, rotate: 0 } : orb.phase === 'caught' ? { x: 0, y: 0, scale: [1, 0.9, 1.08, 1], rotate: 0 } : { x: 0, y: [170, -90, 0], scale: 1, rotate: 0 }} transition={{ duration: orb.phase === 'fly' ? 0.52 : 0.45 }} key={orb.phase === 'fly' ? 'fly' : `s${orb.phase}${orb.wobble}`}><AssetImage kind="items" id={ITEMS[orb.item].assetId} className="w-full" eager /></motion.div>}
+          {orb && <motion.div key="orb" className="absolute inset-x-[27%] bottom-[2%] z-20" initial={{ x: -190, y: 170, scale: 1.3, rotate: -200, opacity: 1 }}
+            animate={orb.phase === 'fly' ? { x: 0, y: [170, -90, 0], scale: 1, rotate: 0 } : orb.phase === 'wobble' ? { x: 0, y: 0, scale: 1, rotate: [0, -10 - orb.wobble * 5, 8 + orb.wobble * 5, -4 - orb.wobble * 2, 0] } : orb.phase === 'open' ? { y: -10, scale: 1.4, opacity: 0, rotate: 0 } : { x: 0, y: 0, scale: [1, 0.86, 1.14, 1], rotate: 0 }}
+            transition={{ duration: orb.phase === 'fly' ? 0.52 : 0.45 }}><AssetImage kind="items" id={ITEMS[orb.item].assetId} className="w-full" eager /></motion.div>}
           {orb?.phase === 'caught' && <Effect id="catchShake" className="-inset-[10%]" />}
         </motion.div>
         <motion.div className="absolute bottom-[6%] left-[-2%] w-[min(50cqw,46cqh)]" initial={{ x: -90, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ type: 'spring', bounce: 0.4 }}>
-          <motion.div animate={poses.player[shown.player.pose]} transition={{ duration: 0.34 }}><CompanionSprite speciesId={battle.player.speciesId} shiny={battle.player.shiny} idle name={battle.player.name} /></motion.div>
+          <motion.div animate={poses.player[shown.player.pose]} transition={{ duration: 0.34 }}><CompanionSprite speciesId={battle.player.speciesId} shiny={battle.player.shiny} idle name={battle.player.name} napping={shown.player.pose === 'asleep' || shown.player.pose === 'faint'} face={result && result.report.outcome !== 'lost' ? 'happy' : faceFor(shown.player.pose)} /></motion.div>
           {popsFor('player')}
         </motion.div>
         <div className="absolute bottom-9 right-3 flex w-full justify-end">{card('player', battle.player)}</div>
@@ -215,14 +226,15 @@ export function Battle({ encounter }: { encounter: Encounter }) {
         <div role="tablist" aria-label="Battle actions" className="mt-2 grid grid-cols-4 gap-2">
           {tabs.map((t) => <button key={t.id} type="button" role="tab" aria-selected={panel === t.id} disabled={mustSwap && t.id !== 'swap'} onClick={() => { sound('tap'); setPanel(t.id); }} className={`flex min-h-14 flex-col items-center justify-center rounded-pill font-display text-[15px] font-bold leading-tight transition-colors disabled:opacity-40 ${panel === t.id ? 'bg-ink text-white' : 'bg-white shadow-soft'} ${t.id === 'catch' && nudgeCatch ? 'nudge bg-gold-soft ring-3 ring-gold' : ''}`}><Icon id={t.icon} className={`size-7 ${panel === t.id ? 'rounded-lg bg-white p-0.5' : ''}`} />{t.label}</button>)}
         </div>
-        <div className="scroll-soft mt-2.5 h-38 p-0.5" role="tabpanel">
+        <div className="scroll-soft mt-0.5 h-41 px-1 pb-1 pt-2.5" role="tabpanel">
           {panel === 'fight' && <div className={`grid h-full grid-cols-2 gap-2.5 ${battle.player.moves.length > 2 ? 'grid-rows-2' : ''}`}>
-            {battle.player.moves.map((id) => { const m = MOVES[id]; const cd = battle.player.cooldowns[id] ?? 0; const mult = m.power > 0 ? typeMultiplier(m.type, battle.wild.types) : 1; const tint = m.type ? TYPE_INFO[m.type].tint : '#ffffff';
+            {battle.player.moves.map((id) => { const m = MOVES[id]; const cd = battle.player.cooldowns[id] ?? 0; const mult = m.power > 0 ? typeMultiplier(m.type, battle.wild.types) : 1; const beat = rhythmAfter(battle.player, id); const tint = m.type ? TYPE_INFO[m.type].tint : '#ffffff';
               return <button key={id} type="button" disabled={busy || cd > 0 || result !== null} onClick={() => { sound('tap'); void act({ kind: 'move', move: id }); }} className="press relative flex flex-col items-start justify-center rounded-pill px-3 text-left [--edge:rgb(74_53_90/0.22)] disabled:pointer-events-none" style={{ backgroundColor: tint, opacity: cd > 0 ? 0.5 : 1 }}>
                 <span className="flex w-full items-center gap-1.5 font-display text-[17px] font-bold leading-[1.05] max-[359px]:text-[15px]"><Icon id={m.type ? TYPE_INFO[m.type].assetId : 'heart'} className="size-6 max-[359px]:hidden" /><span>{m.name}</span></span>
-                <span className="mt-0.5 text-[13px] font-bold">{cd > 0 ? `Resting, ${cd} turn${cd > 1 ? 's' : ''}` : m.power === 0 ? moveNote(id) : mult > 1.01 ? 'Strong here' : mult < 0.99 ? 'Weak here' : m.power >= 70 ? 'Big hit' : moveNote(id)}</span></button>; })}
+                <span className="mt-0.5 text-[13px] font-bold">{cd > 0 ? `Resting, ${cd} turn${cd > 1 ? 's' : ''}` : m.power === 0 ? moveNote(id) : mult > 1.01 ? 'Strong here' : mult < 0.99 ? 'Weak here' : moveNote(id)}</span>
+                {beat > 0 && m.power > 0 && cd === 0 && <span className="absolute -right-1 -top-2 rounded-full border-2 border-white bg-ink px-1.5 text-[13px] font-extrabold leading-tight text-white" aria-label={`Rhythm bonus ${Math.round(beat * RHYTHM_STEP * 100)} percent`}>+{Math.round(beat * RHYTHM_STEP * 100)}%</span>}<span className="absolute bottom-2.5 right-3 flex items-center gap-1">{pips(m.power) > 0 && <span className="flex gap-0.5" role="img" aria-label={`Power ${pips(m.power)} of 3`}>{[1, 2, 3].map((n) => <span key={n} className={`size-2 rounded-full ${n <= pips(m.power) ? 'bg-ink' : 'bg-ink/20'}`} />)}</span>}</span></button>; })}
           </div>}
-          {panel === 'catch' && (orbCount === 0 ? <p className="grid h-full place-items-center px-6 text-center font-bold">No orbs left. Winning battles earns coins, and the shop sells more from 15 coins.</p> : <div className="grid h-full grid-cols-3 gap-2.5">
+          {panel === 'catch' && (orbCount === 0 ? <div className="flex h-full flex-col items-center justify-center gap-3 px-4 text-center font-bold"><p>No orbs left. {game.coins >= 15 ? 'A shopkeeper leans out of a bush.' : 'Win this one for coins and maybe an orb.'}</p>{game.coins >= 15 && <Button tone="gold" icon="coin" quiet disabled={busy} onClick={() => { const n = game.coins >= 75 ? 5 : 1; if (game.buy('cozy-orb', 'coins', n).ok) { sound('coin'); setLog(`${n} Cozy Orb${n > 1 ? 's' : ''}, still warm`); } }}>{game.coins >= 75 ? 'Get 5 Cozy Orbs for 75' : 'Get 1 Cozy Orb for 15'}</Button>}</div> : <div className="grid h-full grid-cols-3 gap-2.5">
             {orbs.map((o) => { const count = game.inventory[o.id] ?? 0; const chance = o.effect.kind === 'orb' ? chanceWith(o.effect.multiplier) : 0;
               return <button key={o.id} type="button" disabled={busy || count === 0 || result !== null} onClick={() => void toss(o.id)} className="press relative flex flex-col items-center justify-center rounded-pill bg-white disabled:pointer-events-none" style={{ opacity: count === 0 ? 0.45 : 1 }}><AssetImage kind="items" id={o.assetId} className="size-16" eager /><span className="font-display font-bold leading-tight">{o.name}</span><span className="text-[13px] font-bold text-ink-soft">{count === 0 ? 'None' : catchLabel(chance)}</span><span className="absolute right-1.5 top-1.5 grid h-6 min-w-6 place-items-center rounded-full bg-lavender-soft px-1 text-[13px] font-extrabold">{count}</span></button>; })}
           </div>)}
@@ -238,6 +250,10 @@ export function Battle({ encounter }: { encounter: Encounter }) {
     </div>
   );
 }
+
+const faceFor = (pose: Pose): Face | null => (pose === 'hurt' ? 'hurt' : null);
+/** One to three dots, so two moves with the same words still look different. */
+const pips = (power: number): number => (power === 0 ? 0 : power < 50 ? 1 : power < 65 ? 2 : 3);
 
 function moveNote(id: keyof typeof MOVES): string {
   const m = MOVES[id];

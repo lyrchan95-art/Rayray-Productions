@@ -122,7 +122,7 @@ describe('levels and evolution', () => {
 describe('encounters', () => {
   it('stay inside the zone band, and Starling is about 1% then always climbs', () => {
     const rng = seededRng(5); const zone = ZONE_BY_ID['ember-ridge']; let star = 0; const n = 20000;
-    for (let i = 0; i < n; i++) { const r = explore({ zone, leadLevel: 30, sinceStarling: 0, totalExplores: 10, breeze: null }, rng); if (r.kind === 'encounter') { expect(r.level).toBeGreaterThanOrEqual(6); expect(r.level).toBeLessThanOrEqual(10); if (r.speciesId === 'starling') star++; } }
+    for (let i = 0; i < n; i++) { const r = explore({ zone, leadLevel: 30, sinceStarling: 0, leadTypes: ["fire"], totalExplores: 10, breeze: null }, rng); if (r.kind === 'encounter') { expect(r.level).toBeGreaterThanOrEqual(6); expect(r.level).toBeLessThanOrEqual(10); if (r.speciesId === 'starling') star++; } }
     expect(star / n).toBeGreaterThan(0.005); expect(star / n).toBeLessThan(0.013); expect(starlingChance(200)).toBeGreaterThan(0.08);
   });
 });

@@ -2,15 +2,17 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { SPECIES_LIST } from '../src/data/companions';
+import { DECOR } from '../src/data/decor';
 import { ITEM_LIST } from '../src/data/items';
 import { EFFECTS, HOME_ART, UI_ICONS } from '../src/data/ui';
 import { ZONES } from '../src/data/zones';
 
 const root = new URL('../src/assets', import.meta.url).pathname;
 const wanted: Record<string, string[]> = {
-  companions: SPECIES_LIST.map((s) => s.assetId),
+  // Expressions are drawn with the vector art. A species repainted as PNG or WebP may go without them.
+  companions: SPECIES_LIST.flatMap((s) => [s.assetId, ...(['png', 'webp'].some((x) => existsSync(join(root, 'companions', `${s.assetId}.${x}`))) ? [] : ['happy', 'asleep', 'hurt'].map((f) => `${s.assetId}-${f}`))]),
   zones: ZONES.flatMap((z) => [z.assetId, z.badgeAssetId]),
-  home: Object.values(HOME_ART),
+  home: [...Object.values(HOME_ART), ...DECOR.map((d) => d.id)],
   items: ITEM_LIST.map((i) => i.assetId),
   ui: [...UI_ICONS],
   effects: Object.values(EFFECTS).map((e) => e.assetId),
@@ -21,7 +23,7 @@ for (const [kind, ids] of Object.entries(wanted)) {
   for (const id of ids) { count++; if (!['svg', 'png', 'webp'].some((x) => existsSync(join(root, kind, `${id}.${x}`)))) problems.push(`missing: ${kind}/${id}`); }
   for (const f of readdirSync(join(root, kind))) {
     const id = f.replace(/\.\w+$/, '');
-    if (!ids.includes(id)) problems.push(`unused: ${kind}/${f}`);
+    if (!ids.includes(id) && !/-(happy|asleep|hurt)$/.test(id)) problems.push(`unused: ${kind}/${f}`);
     if (!f.endsWith('.svg')) continue;
     const file = join(root, kind, f);
     if (statSync(file).size > 50 * 1024) problems.push(`over 50 KB: ${kind}/${f}`);

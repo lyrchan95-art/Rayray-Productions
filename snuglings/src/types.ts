@@ -16,6 +16,11 @@ export type ItemId =
   | 'yarn-ball' | 'bubble-wand' | 'brush' | 'music-box'
   | 'power-snack' | 'guard-cookie' | 'swift-candy' | 'pocket-hourglass';
 
+/** Room keepsakes bought with coins */
+export type DecorId = 'sunflower-jug' | 'warm-kiln' | 'lamplighter-lantern' | 'bottle-ship' | 'first-snow-globe';
+/** Extra expressions. `emberkit-happy.svg` sits next to `emberkit.svg`. */
+export type Face = 'happy' | 'asleep' | 'hurt';
+
 export type MoveId =
   | 'nuzzle-bump' | 'tail-twirl' | 'pillow-toss' | 'warm-hug' | 'puff-up' | 'cheer-up'
   | 'ember-puff' | 'toasty-breath' | 'hearth-burst'

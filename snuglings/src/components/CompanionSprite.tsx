@@ -1,15 +1,16 @@
 import { motion } from 'framer-motion';
 import { SPECIES } from '../data/companions';
 import { EFFECTS, type EffectId } from '../data/ui';
-import type { SpeciesId } from '../types';
+import { faceId } from '../assets';
+import type { Face, SpeciesId } from '../types';
 import { AssetImage } from './AssetImage';
 
-export function CompanionSprite({ speciesId, shiny = false, className = '', idle = false, napping = false, flip = false, name }: { speciesId: SpeciesId; shiny?: boolean; className?: string; idle?: boolean; napping?: boolean; flip?: boolean; name?: string }) {
+export function CompanionSprite({ speciesId, shiny = false, className = '', idle = false, napping = false, flip = false, face = null, name }: { face?: Face | null; speciesId: SpeciesId; shiny?: boolean; className?: string; idle?: boolean; napping?: boolean; flip?: boolean; name?: string }) {
   const sp = SPECIES[speciesId];
   return (
     <div className={`relative aspect-square ${className}`} style={flip ? { transform: 'scaleX(-1)' } : undefined}>
-      <motion.div className="size-full origin-bottom" animate={napping ? { scaleY: 0.9, rotate: 0 } : idle ? { scaleY: [1, 1.025, 1], scaleX: [1, 0.988, 1] } : { scaleY: 1 }} transition={idle && !napping ? { duration: 2.4, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.3 }}>
-        <AssetImage kind="companions" id={sp.assetId} alt={name ?? sp.name} shiny={shiny} className="size-full object-contain" eager style={napping ? { opacity: 0.75 } : undefined} />
+      <motion.div className="size-full origin-bottom" animate={napping ? { scaleY: [0.93, 0.96, 0.93], rotate: 0 } : idle ? { scaleY: [1, 1.025, 1], scaleX: [1, 0.988, 1] } : { scaleY: 1 }} transition={idle || napping ? { duration: napping ? 3.6 : 2.4, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.3 }}>
+        <AssetImage kind="companions" id={faceId(speciesId, napping ? 'asleep' : face)} alt={name ?? sp.name} shiny={shiny} className="size-full object-contain" eager />
       </motion.div>
       {shiny && <motion.div className="pointer-events-none absolute inset-0" animate={{ rotate: [0, 8, 0], opacity: [0.4, 1, 0.4] }} transition={{ duration: EFFECTS.shiny.ms / 1000, repeat: Infinity }}><AssetImage kind="effects" id={EFFECTS.shiny.assetId} className="size-full" eager /></motion.div>}
     </div>

@@ -1,9 +1,10 @@
 import { isSpeciesId, SPECIES } from '../data/companions';
+import { isDecorId } from '../data/decor';
 import { ACHIEVEMENTS, DAILY_GIFTS, QUEST_LIST } from '../data/goals';
 import { isItemId, ITEMS, STARTING_COINS, STARTING_GEMS, STARTING_INVENTORY } from '../data/items';
 import { MOVES } from '../data/moves';
 import { ZONE_BY_ID } from '../data/zones';
-import type { Companion, CounterId, Counters, ItemId, MoveId, SpeciesId, ZoneId } from '../types';
+import type { Companion, CounterId, Counters, DecorId, ItemId, MoveId, SpeciesId, ZoneId } from '../types';
 import { clamp } from './rng';
 import { clampLevel, defaultMoves, ensureUsable, knownMoves, MAX_EQUIPPED_MOVES, maxHp } from './stats';
 import { MAX_LEVEL, xpToNext } from './xpCurve';
@@ -29,6 +30,7 @@ export interface SaveData {
   zoneWins: Partial<Record<ZoneId, number>>;
   zonesSeen: ZoneId[];
   keepsakes: ZoneId[];
+  decor: DecorId[];
   sinceStarling: number;
   counters: Counters;
   gift: { lastDay: string; index: number };
@@ -43,7 +45,7 @@ export const zeroCounters = (): Counters => ({ feed: 0, play: 0, groom: 0, train
 
 export const newSave = (now: number): SaveData => ({
   started: false, nextUid: 1, coins: STARTING_COINS, gems: STARTING_GEMS, companions: {}, party: [], den: [],
-  inventory: { ...STARTING_INVENTORY }, book: {}, zoneWins: {}, zonesSeen: ['sunpetal-meadow'], keepsakes: [], sinceStarling: 0,
+  inventory: { ...STARTING_INVENTORY }, book: {}, zoneWins: {}, zonesSeen: ['sunpetal-meadow'], keepsakes: [], decor: [], sinceStarling: 0,
   counters: zeroCounters(), gift: { lastDay: '', index: 0 },
   quests: { day: '', ids: [], progress: zeroCounters(), claimed: [], bonus: false },
   achievements: [], muted: false, lastTick: now,
@@ -142,6 +144,7 @@ export function sanitize(raw: unknown, now: number): SaveData {
     companions, party, den, inventory, book, zoneWins,
     zonesSeen: unique(['sunpetal-meadow' as ZoneId, ...strings(d.zonesSeen).filter(isZoneId)]),
     keepsakes: unique(strings(d.keepsakes).filter(isZoneId)),
+    decor: unique(strings(d.decor).filter(isDecorId)),
     sinceStarling: int(d.sinceStarling, 0, 0, 1e6),
     counters: readCounters(d.counters),
     gift: { lastDay: typeof gift.lastDay === 'string' ? gift.lastDay : '', index: int(gift.index, 0, 0, DAILY_GIFTS.length - 1) },
