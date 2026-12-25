@@ -69,7 +69,7 @@ P0 stops play or loses progress. P1 breaks a promise the game makes. P2 is cosme
 | Balance, 1,000 bouts per cell | All five ages 62-73%, no lead below 40%, all 25 rivals beatable by a party. Full tables in `BALANCE.md` |
 | Invite odds, 1,000 throws per row | Within 3 points of the formula |
 | Whole games by script | 18 of 18 reach all five lost hours, 9 combining and 9 not |
-| Edge cases | 38 of 38: everyone down, tired drills, empty bag, patience running out, full party, loss, forced swap, three-companion rival, leaving and reloading mid-bout, rename, style reset, 30 days away, damaged saves, storage blocked, missing art, reset, mute, night |
+| Edge cases | 51 of 51: combining from every screen, a double tap, a reload mid-glow, keeping both, everyone down, tired drills, empty bag, patience running out, full party, loss, forced swap, three-companion rival, leaving and reloading mid-bout, rename, style reset, 30 days away, damaged saves, storage blocked, missing art, reset, mute, night |
 | New game by script | Meet, invite, bout, all three drills, fold the drawer, turn the profile by drag and by key. No console errors |
 | Random tapping | 3 runs of 330 taps, no errors, no impossible states |
 | Turning view | All 39 looked at from four sides |
