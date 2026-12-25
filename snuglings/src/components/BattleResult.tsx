@@ -68,7 +68,7 @@ export function BattleResult({ report, summary }: { report: BattleReport; summar
           {summary.xp.map((x) => { const c = g.companions[x.uid]; if (!c) return null; const up = x.toLevel > x.fromLevel; return (
             <li key={x.uid} className="flex items-center gap-2.5 rounded-pill bg-white p-2 pr-3.5"><CompanionSprite speciesId={x.speciesId} shiny={c.shiny} className="w-11 shrink-0" />
               <div className="min-w-0 flex-1"><div className="flex items-baseline justify-between gap-2 text-[15px] font-extrabold"><span className="truncate">{x.name}</span><motion.span animate={up ? { scale: [1, 1.45, 1] } : { scale: 1 }} transition={{ delay: 0.45, duration: 0.5 }} className={`shrink-0 ${up ? 'rounded-full bg-gold px-2.5 text-lg' : ''}`}>{up ? `Lv ${x.toLevel}!` : `+${x.gained} XP`}</motion.span></div>
-                <div className="flex items-center gap-3"><Meter slim icon="plus" value={c.hp} max={maxHp(c)} tone={hpTone(c.hp, maxHp(c))} label="Health" /><Meter slim icon="star" value={c.xp} max={xpToNext(c.level)} tone="var(--color-lavender)" label="Experience" /></div>
+                <div className="flex items-center gap-3"><Meter slim icon="heart" value={c.hp} max={maxHp(c)} tone={hpTone(c.hp, maxHp(c))} label="Health" /><Meter slim icon="star" value={c.xp} max={xpToNext(c.level)} tone="var(--color-lavender)" label="Experience" /></div>
                 {up && <motion.p className="text-[13px] font-extrabold" initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.5, type: 'spring', bounce: 0.6 }}>{gains(x)}</motion.p>}
                 {x.learned.map((m) => <motion.p key={m} initial={{ x: -14, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.75 }} className="mt-1 flex items-center gap-1.5 rounded-xl bg-gold-soft px-2 py-1 text-[15px] font-bold leading-tight"><Icon id={MOVES[m].type ? TYPE_INFO[MOVES[m].type].assetId : 'heart'} className="size-5" /><span>New move: {MOVES[m].name}{c.moves.includes(m) ? '' : '. Pick moves in Party'}</span></motion.p>)}</div></li>); })}
         </ul>
@@ -76,8 +76,8 @@ export function BattleResult({ report, summary }: { report: BattleReport; summar
         <div className="sticky -bottom-5 z-10 -mx-2 -mb-5 mt-2 space-y-2.5 rounded-b-sheet bg-cream px-2 pb-5 pt-2">
           {glowing ? <Button tone="gold" big icon="sparkle" className="w-full" onClick={() => { ui.leaveBattle('home'); ui.startEvolution(glowing.uid); }}>{glowing.name} is glowing!</Button>
             : lost ? <Button tone="sky" big icon="rest" className="w-full" onClick={() => { g.restParty(); ui.leaveBattle('home'); ui.toast('Everyone had a good nap.', 'good'); }}>Go home and rest</Button>
-            : tired ? <Button tone="coral" big icon="rest" className="w-full" onClick={() => ui.restThenExplore(next)}>Quick nap, then explore</Button>
-            : <Button tone="coral" big icon="explore" className="w-full" onClick={() => ui.explore(next)}>{next === report.zoneId ? 'Explore more' : `Explore ${ZONE_BY_ID[next].name}`}</Button>}
+            : tired ? <Button tone="plum" big icon="rest" className="w-full" onClick={() => ui.restThenExplore(next)}>Quick nap, then explore</Button>
+            : <Button tone="plum" big icon="explore" className="w-full" onClick={() => ui.explore(next)}>{next === report.zoneId ? 'Explore more' : `Explore ${ZONE_BY_ID[next].name}`}</Button>}
           {!lost && <div className="grid grid-cols-2 gap-2.5"><Button icon="home" onClick={() => ui.leaveBattle('home')}>Home</Button><Button icon="map" onClick={() => ui.leaveBattle('map')}>Map</Button></div>}
         </div>
       </motion.div>

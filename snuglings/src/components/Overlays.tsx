@@ -19,7 +19,7 @@ export function SleepySheet({ zoneId, reason }: { zoneId: ZoneId; reason: string
       <div className="flex flex-col items-center gap-3 text-center">
         {lead && <div className="relative w-36"><CompanionSprite speciesId={lead.speciesId} shiny={lead.shiny} napping /><Effect id="zzz" /></div>}
         <p className="font-bold">{reason} Resting is always free.</p>
-        <Button tone="coral" big icon="rest" className="w-full" onClick={() => { sound('success'); ui.restThenExplore(zoneId); }}>Quick nap, then explore</Button>
+        <Button tone="plum" big icon="rest" className="w-full" onClick={() => { sound('success'); ui.restThenExplore(zoneId); }}>Quick nap, then explore</Button>
         <Button className="w-full" onClick={() => { g.restParty(); ui.close(); ui.setTab('home'); }}>Rest at home</Button>
       </div>
     </Sheet>
@@ -36,7 +36,7 @@ export function FindSheet({ zoneId, item, count }: { zoneId: ZoneId; item: ItemI
         <div className="relative"><AssetImage kind="items" id={ITEMS[item].assetId} className="size-36" eager /><Effect id="catchShake" className="-inset-4" /></div>
         <p className="font-display text-2xl font-bold">{count} {ITEMS[item].name}{count > 1 ? 's' : ''}</p>
         <p className="font-semibold text-ink-soft">{line}</p>
-        <Button tone="coral" big icon="explore" className="mt-2 w-full" onClick={() => ui.explore(zoneId)}>Keep exploring</Button>
+        <Button tone="plum" big icon="explore" className="mt-2 w-full" onClick={() => ui.explore(zoneId)}>Keep exploring</Button>
       </div>
     </Sheet>
   );

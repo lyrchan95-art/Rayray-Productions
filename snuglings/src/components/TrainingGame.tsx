@@ -72,7 +72,7 @@ export function TrainingGame({ companion, onClose }: { companion: Companion; onC
           <><p className="font-bold" aria-live="polite">{error ?? (last === undefined ? 'Tap when the star is in the middle' : word(last))}</p>
             <div className="relative h-12 w-full rounded-full bg-lavender-soft"><div className="absolute inset-y-0 left-1/2 w-[24%] -translate-x-1/2 rounded-full bg-mint" /><div className="absolute inset-y-0 left-1/2 w-[8%] -translate-x-1/2 rounded-full bg-gold" /><div ref={marker} className="absolute top-1/2 size-9 -translate-x-1/2 -translate-y-1/2 "><Icon id="star" className="size-full drop-shadow-[0_2px_0_rgb(74_53_90/0.5)]" /></div></div>
             <div className="flex gap-2" aria-label={`Round ${scores.length + 1} of ${ROUNDS}`}>{Array.from({ length: ROUNDS }, (_, i) => <span key={i} className={`size-4 rounded-full ${(scores[i] ?? 0) > 0.5 ? 'bg-mint-deep' : scores[i] !== undefined ? 'bg-coral' : 'bg-ink/15'}`} />)}</div>
-            <Button tone="coral" big quiet className="w-full" onClick={tap}>Now!</Button></>
+            <Button tone="plum" big quiet className="w-full" onClick={tap}>Now!</Button></>
         )}
       </div>
     </Sheet>

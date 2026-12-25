@@ -1,4 +1,4 @@
-import type { TypeId } from '../types';
+import type { TypeId, ZoneId } from '../types';
 
 export const UI_ICONS = [
   'home', 'map', 'party', 'collection', 'shop',
@@ -12,14 +12,14 @@ export const UI_ICONS = [
 export type UiIconId = (typeof UI_ICONS)[number];
 
 export const TYPE_INFO: Record<TypeId, { name: string; assetId: UiIconId; tint: string }> = {
-  fire: { name: 'Fire', assetId: 'fire', tint: '#FFC2B5' },
-  water: { name: 'Water', assetId: 'water', tint: '#BFE3F8' },
-  grass: { name: 'Grass', assetId: 'grass', tint: '#C0F0DC' },
-  electric: { name: 'Electric', assetId: 'electric', tint: '#FFE7A3' },
-  ice: { name: 'Ice', assetId: 'ice', tint: '#DDF3FB' },
-  earth: { name: 'Earth', assetId: 'earth', tint: '#EBD5BD' },
-  shadow: { name: 'Shadow', assetId: 'shadow', tint: '#D3C8F3' },
-  light: { name: 'Light', assetId: 'light', tint: '#FFF0C2' },
+  fire: { name: 'Fire', assetId: 'fire', tint: '#FFC9AE' },
+  water: { name: 'Water', assetId: 'water', tint: '#BBDCF7' },
+  grass: { name: 'Grass', assetId: 'grass', tint: '#C3E8CF' },
+  electric: { name: 'Electric', assetId: 'electric', tint: '#FFE4A1' },
+  ice: { name: 'Ice', assetId: 'ice', tint: '#D3ECFA' },
+  earth: { name: 'Earth', assetId: 'earth', tint: '#EAD3BE' },
+  shadow: { name: 'Shadow', assetId: 'shadow', tint: '#D6C9F5' },
+  light: { name: 'Light', assetId: 'light', tint: '#FFEFC6' },
 };
 
 export type HomeArtId = 'cozy-room-day' | 'cozy-room-evening' | 'cozy-room-night';
@@ -38,3 +38,10 @@ export const EFFECTS = {
   shiny: { assetId: 'shiny-sparkle', ms: 2400 },
 } as const;
 export type EffectId = keyof typeof EFFECTS;
+
+/** The one illustrated map. Spots are percent of the picture, printed by art3d/worldmap.py and nudged clear of the edges. */
+export const MAP_ART = 'world-map';
+export const MAP_SPOTS: Record<ZoneId, { x: number; y: number; ink: string }> = {
+  'sunpetal-meadow': { x: 29, y: 31, ink: '#33753d' }, 'ember-ridge': { x: 73, y: 32.5, ink: '#b34a1f' }, 'whisper-woods': { x: 28, y: 48, ink: '#53408c' },
+  'dewdrop-shores': { x: 73, y: 55, ink: '#1c6aa3' }, 'starlight-peaks': { x: 28, y: 68, ink: '#8a4a98' },
+};

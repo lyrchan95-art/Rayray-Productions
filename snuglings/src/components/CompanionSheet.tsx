@@ -11,7 +11,7 @@ import { NICKNAME_MAX, PARTY_SIZE } from '../systems/save';
 import { sound } from '../systems/sound';
 import { BLOOM_LEVELS, canEvolve, knownMoves, statsAt } from '../systems/stats';
 import { MAX_LEVEL, xpToNext } from '../systems/xpCurve';
-import { AssetImage, Icon } from './AssetImage';
+import { AssetImage, Icon, Tick } from './AssetImage';
 import { CompanionSprite } from './CompanionSprite';
 import { Button, hpTone, Meter, Sheet, TypeBadge } from './ui';
 
@@ -43,7 +43,7 @@ export function CompanionSheet({ uid }: { uid: string }) {
     <Sheet title={c.nickname} onClose={ui.close} tall footer={
       <div className="grid grid-cols-2 gap-2.5">
         {inParty ? <><Button tone={isLead ? 'cream' : 'coral'} disabled={isLead} onClick={() => { g.setLead(uid); ui.toast(`${c.nickname} leads the way.`, 'good'); }}>{isLead ? 'Leading' : 'Make leader'}</Button><Button onClick={() => { if (tell(g.moveToDen(uid), `${c.nickname} is relaxing in the den.`)) ui.close(); }}>Send to den</Button></>
-          : <Button tone="coral" big className="col-span-2" onClick={() => { if (g.party.length >= PARTY_SIZE) setSwapping(true); else if (tell(g.moveToParty(uid), `${c.nickname} joined your party.`)) ui.close(); }}>{g.party.length >= PARTY_SIZE ? 'Swap into party' : 'Bring to party'}</Button>}
+          : <Button tone="plum" big className="col-span-2" onClick={() => { if (g.party.length >= PARTY_SIZE) setSwapping(true); else if (tell(g.moveToParty(uid), `${c.nickname} joined your party.`)) ui.close(); }}>{g.party.length >= PARTY_SIZE ? 'Swap into party' : 'Bring to party'}</Button>}
       </div>}>
       <div className="flex items-center gap-3">
         <div className="w-36 shrink-0 rounded-card p-2" style={{ backgroundColor: TYPE_INFO[sp.types[0]].tint }}><CompanionSprite speciesId={c.speciesId} shiny={c.shiny} idle napping={isNapping(c)} /></div>
@@ -63,8 +63,8 @@ export function CompanionSheet({ uid }: { uid: string }) {
 
       <h3 className="mt-5 text-lg">Moves <span className="text-sm font-bold text-ink-soft">{c.moves.length} of 4 in use. Tap to change.</span></h3>
       <ul className="mt-2 grid grid-cols-1 gap-2">{known.map((id) => { const m = MOVES[id]; const on = c.moves.includes(id); return (
-        <li key={id}><button type="button" aria-pressed={on} onClick={() => { sound('tap'); tell(g.toggleMove(uid, id)); }} className={`flex w-full items-center gap-2.5 rounded-pill border-3 p-2.5 text-left ${on ? 'border-ink/50' : 'border-transparent opacity-70'}`} style={{ backgroundColor: m.type ? TYPE_INFO[m.type].tint : '#fff' }}>
-          <Icon id={m.type ? TYPE_INFO[m.type].assetId : 'heart'} className="size-7" /><span className="min-w-0 flex-1"><b className="font-display text-base leading-tight">{m.name}</b><span className="block text-[13px] font-semibold leading-tight">{m.description}</span></span><span className="text-right text-[13px] font-bold leading-tight">{m.power > 0 ? `Power ${m.power}` : 'Support'}{m.cooldown > 0 && <><br />Rests {m.cooldown}</>}</span>{on && <Icon id="check" className="size-6" />}</button></li>); })}</ul>
+        <li key={id}><button type="button" aria-pressed={on} onClick={() => { sound('tap'); tell(g.toggleMove(uid, id)); }} className={`flex w-full items-center gap-2.5 rounded-pill p-2.5 text-left shadow-soft ${on ? 'ring-2 ring-plum' : 'opacity-70'}`} style={{ backgroundColor: m.type ? TYPE_INFO[m.type].tint : '#fff' }}>
+          <Icon id={m.type ? TYPE_INFO[m.type].assetId : 'heart'} className="size-7" /><span className="min-w-0 flex-1"><b className="font-display text-base leading-tight">{m.name}</b><span className="block text-[13px] font-semibold leading-tight">{m.description}</span></span><span className="text-right text-[13px] font-bold leading-tight">{m.power > 0 ? `Power ${m.power}` : 'Support'}{m.cooldown > 0 && <><br />Rests {m.cooldown}</>}</span>{on && <Tick className="size-6" />}</button></li>); })}</ul>
       {nextMove && <p className="mt-2 text-sm font-bold text-ink-soft">Learns {MOVES[nextMove.move].name} at Lv {nextMove.level}.</p>}
       <p className="mt-5 text-[15px] text-ink-soft">{sp.description} {c.metZone === 'home' ? 'You met at your own front door.' : `You met in ${ZONE_BY_ID[c.metZone].name}.`}</p>
     </Sheet>

@@ -2,3 +2,7 @@ node_modules
 dist
 dist-single
 shots
+__pycache__
+art3d/raw
+art3d/out
+.venv

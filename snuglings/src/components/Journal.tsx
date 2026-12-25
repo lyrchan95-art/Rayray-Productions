@@ -9,7 +9,7 @@ import { breezeFor, dayKey, nextDayKey } from '../systems/daily';
 import { topLevel } from '../systems/save';
 import { sound } from '../systems/sound';
 import type { Reward } from '../types';
-import { Icon } from './AssetImage';
+import { Icon, Tick } from './AssetImage';
 import { CompanionSprite } from './CompanionSprite';
 import { Button, Meter, RewardRow, Sheet, Tabs } from './ui';
 
@@ -39,9 +39,9 @@ export function Journal() {
           </section>
           <section><h3 className="text-xl">Small goals <span className="text-base text-ink-soft">{doneToday} of 3</span></h3>
             <ul className="mt-2 space-y-2">{quests.map((q) => { const v = Math.min(q.goal, g.quests.progress[q.counter]); const claimed = g.quests.claimed.includes(q.id); const open = v >= q.goal && !claimed; return (
-              <li key={q.id} className={`rounded-card p-3 ${claimed ? 'bg-mint-soft' : 'bg-white'}`}><div className="flex items-center justify-between gap-2"><b className="leading-tight">{q.label}</b>{claimed ? <Icon id="check" alt="Done" className="size-7" /> : <RewardRow reward={q.reward} className="shrink-0 text-[15px]" />}</div>
+              <li key={q.id} className={`rounded-card p-3 ${claimed ? 'bg-mint-soft' : 'bg-white'}`}><div className="flex items-center justify-between gap-2"><b className="leading-tight">{q.label}</b>{claimed ? <Tick alt="Done" className="size-7" /> : <RewardRow reward={q.reward} className="shrink-0 text-[15px]" />}</div>
                 {open ? <Button tone="coral" quiet className="mt-2 w-full" onClick={() => cheer(g.claimQuest(q.id))}>Collect</Button> : !claimed && <div className="mt-2 flex items-center gap-2"><Meter slim value={v} max={q.goal} tone="var(--color-coral)" label={q.label} /><span className="text-sm font-extrabold">{v}/{q.goal}</span></div>}</li>); })}</ul>
-            <div className="mt-2 flex items-center justify-between gap-2 rounded-card bg-gold-soft p-3"><b className="leading-tight">{g.quests.bonus ? 'All done for today' : 'Finish all three'}</b>{g.quests.bonus ? <Icon id="check" className="size-7" /> : doneToday === 3 ? <Button tone="coral" quiet onClick={() => cheer(g.claimQuestBonus())}>Collect <RewardRow reward={QUEST_BONUS} /></Button> : <RewardRow reward={QUEST_BONUS} />}</div>
+            <div className="mt-2 flex items-center justify-between gap-2 rounded-card bg-gold-soft p-3"><b className="leading-tight">{g.quests.bonus ? 'All done for today' : 'Finish all three'}</b>{g.quests.bonus ? <Tick className="size-7" /> : doneToday === 3 ? <Button tone="coral" quiet onClick={() => cheer(g.claimQuestBonus())}>Collect <RewardRow reward={QUEST_BONUS} /></Button> : <RewardRow reward={QUEST_BONUS} />}</div>
           </section>
           <section className="flex items-center gap-3 rounded-card bg-lavender-soft p-3"><span className="w-20 shrink-0" style={met ? undefined : { filter: 'brightness(0)', opacity: 0.35 }}><CompanionSprite speciesId={tomorrow.speciesId} idle /></span>
             <div><h3 className="text-lg">On tomorrow's breeze</h3><p className="text-[15px] font-semibold">{met ? SPECIES[tomorrow.speciesId].name : 'Someone new'} will be easier to find in {ZONE_BY_ID[tomorrow.zoneId].name}.</p></div></section>

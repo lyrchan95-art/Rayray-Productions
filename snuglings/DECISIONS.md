@@ -20,3 +20,8 @@ Where the roles disagreed, and who won. Game Designer decides fun and balance, D
 | 14 | Should the first fights avoid bad matchups? | Game Designer worried it hides the type system. The playtester lost fight four and blamed the game. | Yes, for five trips. The type lesson comes after the player has two friends to swap between. |
 | 15 | 100 battles per cell, as asked, or more? | QA found that 100 flags zones that are fine at 3,000. | 1,000 by default. 100 is still one argument away. |
 | 16 | How much stronger should the second form be? | The playtester wanted a victory lap. A 6% raise pushed three zones over 75%. | About 3%, plus full health on evolving, which was most of the problem. |
+| 17 | How should an adult version of cozy look? | Outlined stickers read as a children's app. Going muted and minimal would lose the warmth. | Keep the warmth, change the finish: rendered fur and light, soft shadows, small slow motion, calmer words. |
+| 18 | Coral or plum for the main button? | Coral now means Feed and Fight. Two corals on one screen compete. | Plum, once per screen. Coral, mint, lavender and sky name actions. |
+| 19 | Swap or Run as the fourth battle button? | The reference has Run. Swap is used far more, and leaving is free. | Swap in the tray, leave with the back button. |
+| 20 | "Catch" or "Befriend"? | The reference says Catch. | Befriend. It is our own word and fits the tone. |
+| 21 | 24 friends or 48? | The reference shows 48. | 24, the number in the brief and the number that exist. |

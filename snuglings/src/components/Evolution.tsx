@@ -53,7 +53,7 @@ export function Evolution({ uid }: { uid: string }) {
         {phase === 'done' && to && <motion.div initial={{ y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.25 }}>
           <div className="mb-3 flex justify-center gap-2">{SPECIES[to].types.map((t) => <TypeBadge key={t} type={t} />)}</div>
           <dl className="grid grid-cols-4 gap-2 rounded-card bg-white/85 p-3">{rows.map(([l, x, y]) => <div key={l}><dt className="text-[13px] font-bold">{l}</dt><dd className="m-0 font-display text-xl font-bold leading-tight">{Math.round(y)}<span className="block text-[13px]">+{Math.max(1, Math.round(y - x))}</span></dd></div>)}</dl>
-          <Button tone="coral" big icon="heart" className="mt-3 w-full" onClick={hug}>Give a big hug</Button></motion.div>}
+          <Button tone="plum" big icon="heart" className="mt-3 w-full" onClick={hug}>Give a big hug</Button></motion.div>}
         {phase === 'glow' && <p className="font-bold"><Icon id="sparkle" className="mr-1 inline" />You can feel it humming.</p>}
       </div>
     </motion.div>

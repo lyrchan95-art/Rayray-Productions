@@ -1,3 +1,4 @@
+import { rank } from '../src/assets';
 import { describe, expect, it } from 'vitest';
 import { SPECIES, SPECIES_LIST, STARTERS } from '../src/data/companions';
 import { DAILY_GIFTS } from '../src/data/goals';
@@ -51,5 +52,11 @@ describe('data model: impossible states', () => {
   it('daily picks are always three different, possible quests and a reachable breeze', () => {
     for (let d = 1; d <= 400; d++) { const q = questsFor(`day-${d}`, 3); expect(new Set(q.map((x) => x.id)).size).toBe(3); expect(new Set(q.map((x) => x.counter)).size).toBe(3); expect(q.every((x) => x.minLevel <= 3)).toBe(true); expect(breezeFor(`day-${d}`, 3).zoneId).toBe('sunpetal-meadow'); }
     expect(DAILY_GIFTS).toHaveLength(7);
+  });
+});
+
+describe('replacing art', () => {
+  it('lets a dropped-in PNG win over the WebP and the SVG', () => {
+    expect(['a.png', 'a.svg', 'a.webp'].sort((a, b) => rank(a) - rank(b))).toEqual(['a.svg', 'a.webp', 'a.png']);
   });
 });

@@ -13,8 +13,8 @@ npm run dev
 | `npm run build:single` | The whole game in one HTML file, in `dist-single/` |
 | `npm test` | Unit tests |
 | `npm run sim` | Balance simulation. Add a number for battles per cell |
-| `npm run art` | Redraws the SVG art |
+| `npm run art` | Redraws the line icons and effects. The rendered art is made in [`art3d/`](art3d/README.md) |
 
-**Replace a picture:** put `petalit.png` beside `src/assets/companions/petalit.svg`. The PNG wins, no code changes. Add `petalit-happy.png`, `-asleep` and `-hurt` for its other faces.
+**Replace a picture:** put `petalit.png` beside `src/assets/companions/petalit.webp`. The PNG wins, no code changes. Add `petalit-happy.png`, `-asleep` and `-hurt` for its other faces.
 
 **Reading order:** [design](docs/DESIGN.md), [balance](BALANCE.md), [decisions](DECISIONS.md), [playtests](PLAYTEST.md), [QA](QA_REPORT.md), [roadmap](ROADMAP.md).
