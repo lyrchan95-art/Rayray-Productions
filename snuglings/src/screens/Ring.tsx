@@ -12,6 +12,9 @@ import { sound } from '../systems/sound';
 import { maxHp } from '../systems/stats';
 import type { Companion, ZoneId } from '../types';
 
+/** Brings the chosen age into the row of chips without moving the page. */
+const inView = (el: HTMLButtonElement | null): void => { const row = el?.parentElement; if (el && row) row.scrollLeft = el.offsetLeft - (row.clientWidth - el.offsetWidth) / 2; };
+
 /** The Fight section. Five named rivals in each age, then open bouts for practice. */
 export function Ring({ zoneId }: { zoneId: ZoneId }) {
   const s = useGame();
@@ -31,9 +34,9 @@ export function Ring({ zoneId }: { zoneId: ZoneId }) {
 
   return (
     <Page title="Fight" note="Five rivals hold each age. The last one keeps a lost hour.">
-      <div className="no-bar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1" role="group" aria-label="Choose an age">
+      <div className="no-bar relative -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1" role="group" aria-label="Choose an age">
         {ZONES.map((z) => { const shut = z.unlockLevel > top; const on = z.id === zone.id; return (
-          <button key={z.id} type="button" aria-pressed={on} aria-disabled={shut} onClick={() => { if (shut) { ui.toast(`${z.name} opens at Lv ${z.unlockLevel}.`); return; } sound('tap'); ui.setZone(z.id); }} className={`flex min-h-12 shrink-0 items-center gap-2 rounded-full py-1 pl-1 pr-3.5 text-left shadow-soft ${on ? 'g-plum' : 'bg-white'} ${shut ? 'opacity-55' : ''}`}>
+          <button key={z.id} ref={on ? inView : undefined} type="button" aria-pressed={on} aria-disabled={shut} onClick={() => { if (shut) { ui.toast(`${z.name} opens at Lv ${z.unlockLevel}.`); return; } sound('tap'); ui.setZone(z.id); }} className={`flex min-h-12 shrink-0 items-center gap-2 rounded-full py-1 pl-1 pr-3.5 text-left shadow-soft ${on ? 'g-plum' : 'bg-white'} ${shut ? 'opacity-55' : ''}`}>
             <AssetImage kind="zones" id={z.badgeAssetId} className="size-10" eager /><span><span className="block font-display text-[15px] font-semibold leading-tight">{z.name}</span><span className={`block text-[12px] font-bold leading-tight ${on ? 'text-white/85' : 'text-ink-soft'}`}>{shut ? `Opens at Lv ${z.unlockLevel}` : `${rungOf(s, z.id)} of 5 beaten`}</span></span>
           </button>); })}
       </div>

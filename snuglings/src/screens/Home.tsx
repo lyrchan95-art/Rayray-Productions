@@ -136,7 +136,7 @@ export function Home({ zoneForExplore }: { zoneForExplore: ZoneId }) {
             <span className="flex items-center gap-1.5"><Icon id={TYPE_INFO[SPECIES[lead.speciesId].types[0]].assetId} className="size-5.5" /><b className="min-w-0 flex-1 truncate font-display text-lg leading-tight">{lead.nickname}</b><b className="shrink-0 text-[13px] text-ink-soft">Lv {lead.level}</b><Icon id="evolution-arrow" className="size-4 text-plum" /></span>
             <span className="mt-1 flex"><Meter slim value={lead.hp} max={maxHp(lead)} tone={hpTone(lead.hp, maxHp(lead))} label="Health" /></span>
           </button>
-          <span className="glass flex h-9 items-center gap-1.5 rounded-full pl-2 pr-3 text-[14px] font-bold"><Icon id={MOODS[mood].icon} className="size-5" />{MOODS[mood].chip}{cozy && <span className="text-plum-deep">+10% attack</span>}</span>
+          <span className="glass flex h-9 items-center gap-1.5 rounded-full pl-2 pr-3 text-[14px] font-bold"><Icon id={MOODS[mood].icon} className="size-5" />{MOODS[mood].chip}{cozy && <span className="text-plum-deep max-[359px]:hidden">+10% attack</span>}</span>
         </div>
       </div>
 
