@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
+import { assetUrl } from '../assets';
 import { AssetImage, Icon, Tick } from '../components/AssetImage';
 import { CompanionSprite } from '../components/CompanionSprite';
 import { Spinner } from '../components/Spinner';
@@ -74,7 +75,7 @@ export function Profile({ uid }: { uid: string }) {
             {c.shiny && <span className="g-gold absolute right-0 top-1 z-10 flex items-center gap-1 rounded-full px-3 py-1 text-[13px] font-extrabold shadow-soft"><Icon id="sparkle" className="size-4" />Sparkling</span>}
             <Spinner speciesId={c.speciesId} shiny={c.shiny} name={c.nickname} />
           </div>
-          <p aria-hidden="true" className="mt-1 flex items-center justify-center gap-2 text-[13px] font-bold text-ink/75"><Icon id="back" className="size-4" />Drag to turn<Icon id="back" className="size-4 rotate-180" /></p>
+          {assetUrl('spins', c.speciesId) && <p aria-hidden="true" className="mt-1 flex items-center justify-center gap-2 text-[13px] font-bold text-ink/75"><Icon id="back" className="size-4" />Drag to turn<Icon id="back" className="size-4 rotate-180" /></p>}
         </div>
 
         <div className="relative -mt-5 rounded-t-sheet bg-cream px-4 pb-6 pt-4">
