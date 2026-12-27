@@ -40,7 +40,7 @@ button.alt{white-space:nowrap}.eras button:disabled{opacity:1!important;backgrou
 #ban{position:fixed;left:0;right:0;top:13%;text-align:center;pointer-events:none;color:#fff;text-shadow:0 2px 0 #0c4650,0 0 26px #0c4650;padding:0 16px;opacity:0;transition:opacity .6s}#ban.on{opacity:1}#ban .big{font-size:clamp(38px,8vw,84px)}#ban span{font-size:20px;font-weight:600}
 #warp{position:fixed;inset:0;background:repeating-conic-gradient(from 0deg,#0c4650 0 9deg,#d9482b 9deg 18deg,#fff5e1 18deg 27deg);display:grid;place-items:center;clip-path:circle(0 at 50% 50%);transition:clip-path .7s ease-in;z-index:8;pointer-events:none}#warp.on{clip-path:circle(75% at 50% 50%);pointer-events:auto}
 #warp .big{background:var(--cream);color:var(--teal);padding:26px 38px;border-radius:50%;font-size:clamp(44px,11vw,96px);font-variant-numeric:tabular-nums}
-#err{background:var(--cream);place-content:center;text-align:center}
+#err{z-index:10;justify-items:center;gap:12px;background:var(--cream);place-content:center;text-align:center}
 @media(max-width:560px){#cash{font-size:23px}.plate{padding:7px 11px}#stars i{width:66px;height:13px}#right button{padding:8px 12px}#place{font-size:13px;white-space:nowrap}#title>div{padding:18px}}
 @media(prefers-reduced-motion:reduce){#warp,#ban{transition:none}}
 </style></head><body>
@@ -54,11 +54,17 @@ button.alt{white-space:nowrap}.eras button:disabled{opacity:1!important;backgrou
 <label for="gname">Name your hotel</label><input id="gname" maxlength="18" autocomplete="off" value="The Grand Epoch"><button id="bNew" class="hot">Break ground</button><button id="bCont" class="alt" hidden>Continue</button></div></div>
 <div id="panel" class="screen" hidden role="dialog" aria-modal="true"><div></div></div>
 <div id="warp"><div class="big">1926</div></div>
-<div id="err" class="screen" hidden><h2>This game needs WebGL 2</h2><p>Try a current version of Chrome, Safari, Edge or Firefox.</p></div>
+<div id="err" class="screen" hidden><h2></h2><p></p><button id="bRe" class="hot">Reload the game</button></div>
 <script>
+/* any failure is shown, never silent */
+const trouble=(h,p)=>{const e=document.getElementById('err');e.children[0].textContent=h;e.children[1].textContent=p;e.hidden=false;document.getElementById('title').hidden=true};
+document.getElementById('bRe').onclick=()=>location.reload();
+let bootOK=false,errN=0;addEventListener('error',e=>{if(!e.message)return;if(!bootOK||++errN>30)trouble('The game hit a snag','Your progress is saved. Details: '+e.message.slice(0,220))});
+</script><script>
 {
 const $=s=>document.querySelector(s),cv=$('#gl'),ov=$('#ov'),g=ov.getContext('2d'),gl=cv.getContext('webgl2',{antialias:true,powerPreference:'high-performance'});
-if(!gl){$('#err').hidden=false;$('#title').hidden=true;throw Error('no webgl2')}
+if(!gl)throw Error('this browser has WebGL 2 turned off or does not support it');
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();save();lost=true;trouble('The graphics were interrupted','Your progress is saved. Reload to pick up where you left off.')});cv.addEventListener('webglcontextrestored',()=>location.reload());let lost=false;
 const {sin,cos,PI,min,max,abs,hypot,floor,random,atan2,sqrt}=Math,TAU=PI*2,clamp=(v,a,b)=>max(a,min(b,v)),mix=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)},R=(a,b)=>a+random()*(b-a),pick=a=>a[floor(random()*a.length)];
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const rgb=h=>[16,8,0].map(s=>(((h>>s)&255)/255)**2.2),mixc=(a,b,t)=>a.map((v,i)=>mix(v,b[i],t));
@@ -110,14 +116,14 @@ float sh=1.;vec3 s=vS.xyz*.5+.5;if(s.x>0.&&s.x<1.&&s.y>0.&&s.y<1.&&s.z<1.){float
 float d=max(dot(n,uSun),0.)*sh;vec3 amb=mix(uHor*.3,uTop*.7+.07,n.y*.5+.5);amb*=mix(.72,1.,smoothstep(-.1,2.2,vW.y))*mix(1.,.62,uNight);
 vec3 L=amb+uSunC*d*mix(1.42,.3,uNight);
 if(vW.y<4.&&vW.y>-.1&&abs(vW.x)<21.2&&vW.z<4.&&vW.z>-14.2)L+=vec3(1.,.66,.36)*uWarm*(.35+.75*uNight);
-vec3 col=c*L;float fr=pow(1.-max(dot(n,V),0.),4.);col+=skyc(reflect(-V,n))*fr*(m<-.5&&m>-1.5?.75:.13);
+vec3 col=c*L;float fr=pow(clamp(1.-dot(n,V),0.,1.),4.);col+=skyc(reflect(-V,n))*fr*(m<-.5&&m>-1.5?.75:.13);
 if(m<-.5&&m>-1.5&&uCloud<.5){vec3 h=normalize(V+normalize(vec3(.5,.13,-1.)));col+=uSunC*pow(max(dot(n,h),0.),180.)*2.;}
 if(m<-2.5&&m>-3.5)col+=skyc(reflect(-V,n))*.1;
 if(m>9.){float on=step(vW.y,uLitY)*(.25+.75*uNight);float fl=.7+.3*hs(floor(vW.xz*.7)+floor(vW.y));col=mix(col+skyc(reflect(-V,n))*.35,vec3(1.,.55,.17)*1.25*fl,on);}
 else if(m>0.)col=mix(col,c*(.7+m),min(1.,m*(.45+.55*uNight)));
 if(em>0.)col=mix(col,c,min(em,.92));
 float f=1.-exp(-pow(dist*.0029,1.5));col=mix(col,skyc(normalize(vec3(-V.x,max(-V.y,.0),-V.z))),f);
-o=vec4(tone(col),1.);}`;
+col=clamp(col,0.,8.);if(!(col.r>=0.&&col.g>=0.&&col.b>=0.))col=uHor;o=vec4(tone(col),1.);}`;
 const VD=VS.replace('gl_Position=uVP','gl_Position=uL'),FD=HEAD+`flat in vec2 vM;uniform float uFade;void main(){if(vM.y>.5&&uFade>.5||vM.x<-.5&&vM.x>-1.5)discard;}`;
 const VQ=HEAD+`out vec2 u;void main(){u=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(u,1.,1.);}`;
 const FQ=HEAD+SKYF+`in vec2 u;uniform vec3 uX,uY,uZ;out vec4 o;void main(){vec3 d=normalize(uX*u.x+uY*u.y+uZ);vec3 c=skyc(d);vec3 sd=normalize(vec3(.5,.13,-1.));float a=dot(d,sd);
@@ -340,7 +346,7 @@ $('#bSnd').onclick=e=>{snd.on();const o=snd.toggle();e.target.textContent=o?'Sou
 
 /* ---------- input: keys, drag to look, tap to walk; on touch the first finger is a joystick ---------- */
 const key={},joy={on:0,x:0,y:0},cam={yaw:0,pit:.42,d:24,x:0,y:3,z:17,snap:1,fade:0},ptr=new Map();
-addEventListener('keydown',e=>{if(e.target.tagName=='INPUT')return;const k=e.key.toLowerCase();if(k=='escape'&&!$('#panel').hidden)hide();if(/^arrow/.test(k)&&!titleOn)e.preventDefault();key[k]=1;snd.on()});addEventListener('keyup',e=>key[e.key.toLowerCase()]=0);addEventListener('blur',()=>{for(const k in key)key[k]=0;joy.on=0;ptr.clear()});
+addEventListener('keydown',e=>{if(e.target.tagName=='INPUT')return;const k=e.key.toLowerCase();if(k=='escape'&&!$('#panel').hidden)hide();if(/^arrow/.test(k)&&!titleOn)e.preventDefault();key[k]=1;snd.on()});addEventListener('keyup',e=>key[e.key.toLowerCase()]=0);addEventListener('pagehide',()=>save());document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('blur',()=>{for(const k in key)key[k]=0;joy.on=0;ptr.clear()});
 cv.addEventListener('pointerdown',e=>{snd.on();document.activeElement?.blur?.();try{cv.setPointerCapture(e.pointerId)}catch{}const p={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,mv:0,t:performance.now(),joy:e.pointerType!='mouse'&&![...ptr.values()].some(q=>q.joy)};ptr.set(e.pointerId,p);if(openT>.8)openT=max(openT,8.6)});
 cv.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;p.mv+=abs(dx)+abs(dy);if(p.joy){let x=(p.x-p.sx)/52,y=(p.y-p.sy)/52,l=hypot(x,y);if(l>1){x/=l;y/=l;p.sx=p.x-x*52;p.sy=p.y-y*52}if(p.mv>8)Object.assign(joy,{on:1,x,y,sx:p.sx,sy:p.sy})}else{cam.yaw-=dx*.006;cam.off=clamp((cam.off||0)+dy*.003,-.25,.4)}});
 const endP=e=>{const p=ptr.get(e.pointerId);ptr.delete(e.pointerId);if(!p)return;if(p.joy)joy.on=0;if(p.mv<9&&performance.now()-p.t<350&&e.type=='pointerup'){const q=ground(e.clientX,e.clientY);if(q)tgt=route(q[0],q[1])}};cv.addEventListener('pointerup',endP);cv.addEventListener('pointercancel',endP);
@@ -357,8 +363,8 @@ function camera(dt){const por=W<HH,inside=built[0]&&abs(P.x)<21.5&&P.z<4.6&&P.z>
  else{const pt=clamp((inside?.98:.44)+(cam.off||0),.18,1.3),d=(inside?19:25)*(por?(inside?1.5:1.18):1)*(cam.zoom||1),k=cam.snap?1:1-Math.exp(-dt*5);cam.pit=mix(cam.pit,pt,cam.snap?1:min(1,dt*3));cam.d=mix(cam.d,d,cam.snap?1:min(1,dt*3));cam.x=mix(cam.x,P.x,k);cam.z=mix(cam.z,P.z,k);cam.y=mix(cam.y,inside?1:4.4,cam.snap?1:min(1,dt*3));cam.snap=0;l=[cam.x,cam.y,cam.z-(inside?0:1)];e=[cam.x+sin(cam.yaw)*cos(cam.pit)*cam.d,cam.y+sin(cam.pit)*cam.d,cam.z+cos(cam.yaw)*cos(cam.pit)*cam.d];
   let hit=inside;for(let i=0;i<9&&!hit;i++){const s=i/8,x=mix(P.x,e[0],s),y=mix(1.5,e[1],s),z=mix(P.z,e[2],s);hit=abs(x)<22&&z<4.6&&z>-15&&y<26}cam.fade=clamp(cam.fade+(hit?1:-1)*dt*3.4,0,1)}
  const v=look(e,l),f=1/Math.tan(.42),as=W/HH,n=.6,r=900;VP=mul(new Float32Array([f/as,0,0,0,0,f,0,0,0,0,(r+n)/(n-r),-1,0,0,2*r*n/(n-r),0]),v.m);V={e,z:v.z,X:v.x.map(c=>c*as/f),Y:v.y.map(c=>c/f)}}
-function frame(now){requestAnimationFrame(frame);const raw=now-last;last=now;const dt=min(.05,raw/1000);if(raw<250){ema=mix(ema,raw,.05);if(!G.lock&&++fc>70){fc=0;if(ema>25&&q>.55){q*=.85;size()}else if(ema<15&&q<1){q=min(1,q/.9);size()}}}
- tickN(dt);render(dt)}
+function frame(now){if(lost)return;requestAnimationFrame(frame);const raw=now-last;last=now;const dt=min(.05,raw/1000);if(raw<250){ema=mix(ema,raw,.05);if(!G.lock&&++fc>70){fc=0;if(ema>25&&q>.55){q*=.85;size()}else if(ema<15&&q<1){q=min(1,q/.9);size()}}}
+ tickN(dt);render(dt);bootOK=true}
 function tickN(dt){t+=dt;step(dt);for(const p of parts){p.l-=dt;const k=Math.exp(-p.d*dt);p.vx*=k;p.vz*=k;p.vy=p.vy*k+p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;if(p.y<.1){p.y=.1;p.vy=0}}parts=parts.filter(p=>p.l>0);for(const f of floats)f.t+=dt;floats=floats.filter(f=>f.t<1.6);
  if(memoOn&&!paused&&(memoAge-=dt)<0){$('#memo').hidden=true;memoOn=null;memoT=40}
  if((S.era==1||S.era==3)&&!calm&&random()<dt*9)spark(R(-26,26)+P.x*.5,R(8,14),R(-10,30),R(-1,1),-1,R(.5,1.5),S.era==1?-.3:.6,S.era==1?C.pink:[.7,.5,1],7,-.4,.4);
