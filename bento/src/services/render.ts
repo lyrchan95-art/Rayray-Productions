@@ -1,12 +1,12 @@
-import type { Placement } from '../core/types'
+import type { BoxStyle, Placement } from '../core/types'
 import { SCENES, sceneUrl, type SceneId } from '../data'
 import { sizeOf } from '../store'
 import { imgOf } from '../ui/BoxView'
 import { loadImage } from './web'
 
-async function drawBox(g: CanvasRenderingContext2D, items: Placement[], scene: SceneId, x: number, y: number, w: number) {
+async function drawBox(g: CanvasRenderingContext2D, items: Placement[], scene: SceneId, box: BoxStyle | undefined, x: number, y: number, w: number) {
   const s = SCENES[scene], imgs = await Promise.all(items.map(i => loadImage(imgOf(i.sid))))
-  g.drawImage(await loadImage(sceneUrl(scene)), x, y, w, w / s.aspect)
+  g.drawImage(await loadImage(sceneUrl(scene, box)), x, y, w, w / s.aspect)
   items.forEach((i, k) => {
     const [iw, ih] = sizeOf(i.sid), u = s.unit * w
     g.save(); g.translate(x + s.ox * w + i.x * u, y + (s.oy * w) / s.aspect + i.y * u); g.rotate((i.rot * Math.PI) / 180)
@@ -15,12 +15,12 @@ async function drawBox(g: CanvasRenderingContext2D, items: Placement[], scene: S
 }
 
 /** 1080x1350 share card. */
-export async function shareCard(items: Placement[], name: string, line: string): Promise<Blob> {
+export async function shareCard(items: Placement[], name: string, line: string, box?: BoxStyle): Promise<Blob> {
   const c = document.createElement('canvas'); c.width = 1080; c.height = 1350
   const g = c.getContext('2d')!
   await Promise.all([document.fonts.load('800 90px "Grandstander Variable"'), document.fonts.load('700 60px "Figtree Variable"')])
   g.fillStyle = '#FBF3E8'; g.fillRect(0, 0, 1080, 1350)
-  await drawBox(g, items, 'table', 0, 170, 1080)
+  await drawBox(g, items, 'table', box, 0, 170, 1080)
   g.fillStyle = '#1F1D1B'; g.font = '800 92px "Grandstander Variable"'; g.fillText('bento', 56, 122)
   const w = g.measureText('bento').width; g.fillStyle = '#F2564A'; g.fillText('!', 60 + w, 122)
   g.fillStyle = '#1F1D1B'; g.font = '700 62px "Figtree Variable"'; g.fillText(name, 56, 1180, 968)

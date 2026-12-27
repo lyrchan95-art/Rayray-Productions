@@ -13,7 +13,7 @@ export function ShareSheet({ open, onClose, box }: { open: boolean; onClose: () 
     if (!open) return
     let url = '', live = true
     const t = totals(box.items, sticker)
-    shareCard(box.items, box.name, `${money(t.cost)}, ${prepMinutes(box.items, sticker)} min, ${Math.round(t.protein)}g protein`)
+    shareCard(box.items, box.name, `${money(t.cost)}, ${prepMinutes(box.items, sticker)} min, ${Math.round(t.protein)}g protein`, box.style)
       .then(blob => { if (live) { url = URL.createObjectURL(blob); setImg({ blob, url }) } }).catch(() => toast("Couldn't make the picture. Try again."))
     return () => { live = false; if (url) URL.revokeObjectURL(url); setImg(null) }
   }, [open, box])

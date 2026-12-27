@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { adapt } from '../core/ready'
 import { list, prepMinutes, totals } from '../core/nutrition'
 import { PACKS } from '../core/packs'
-import { LAYOUT, READY, STICKERS } from '../data'
+import { READY, STICKERS, layoutOf } from '../data'
 import { haptics } from '../services'
 import { sizeOf, sticker, useStore } from '../store'
 import { BoxView } from '../ui/BoxView'
@@ -14,7 +14,7 @@ import { Header, IconButton, money, toast } from '../ui/kit'
 export default function Ideas() {
   const nav = useNavigate(), { prefs, owned } = useStore(), { load, undo } = useStore.getState()
   const boxes = useMemo(() => READY.map(b => {
-    const fit = adapt(b.items, sticker, STICKERS, owned, prefs, sizeOf, LAYOUT)
+    const fit = adapt(b.items, sticker, STICKERS, owned, prefs, sizeOf, layoutOf(b.style))
     const fresh = [...new Set(fit.items.map(i => i.sid))].filter(s => !owned.includes(s))
     const packs = list(fresh.map(s => PACKS.find(p => p.id === sticker(s)!.pack)?.name ?? 'Secret recipes'))
     return { ...b, items: fit.items, changed: fit.changed, fresh, packs }
@@ -28,7 +28,7 @@ export default function Ideas() {
           {boxes.map(b => (
             <li key={b.id}>
               <button onClick={() => { haptics.tap(); load(b, true); nav('/'); toast('Opened. Change anything', ['Undo', undo]) }} className="press block w-full overflow-hidden rounded-3xl bg-paper text-left shadow-soft">
-                <BoxView items={b.items} scene="table" />
+                <BoxView items={b.items} box={b.style} scene="table" />
                 <span className="block p-4 pt-3">
                   <b className="block text-[18px] leading-tight">{b.name}</b>
                   {!b.changed && <span className="block pt-0.5 text-[15px]">{b.note}</span>}

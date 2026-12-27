@@ -3,6 +3,7 @@ export type PackId = 'starter' | 'kawaii' | 'seoul' | 'budget' | 'gym' | 'brunch
 export type Method = 'pan' | 'air' | 'boil' | 'raw' | 'ahead'
 export type Diet = 'any' | 'pesc' | 'veg' | 'vegan'
 export type Goal = 'balanced' | 'protein' | 'sugar' | 'sodium' | 'cost' | 'time'
+export type BoxStyle = 'classic' | 'cedar' | 'lacquer' | 'tin' | 'tiers' | 'kitty'
 export type Kitchen = 'full' | 'stove' | 'microwave'
 
 export interface Macros { kcal: number; protein: number; carbs: number; fat: number; fiber: number; sugar: number; sodium: number }
@@ -21,7 +22,7 @@ export interface CustomSticker { id: string; base: string; name: string; img: st
 /** Position is in box units measured from the rim centre, never pixels. */
 export interface Placement { uid: string; sid: string; x: number; y: number; rot: number; scale: number; well: number; /** The size the person chose, kept while a small compartment forces it smaller. */ want?: number }
 
-export interface SavedBox { id: string; name: string; items: Placement[]; createdAt: number; remixOf?: string }
+export interface SavedBox { id: string; name: string; items: Placement[]; createdAt: number; remixOf?: string; /** Which lunchbox it is packed in; classic when missing. */ style?: BoxStyle }
 export interface Prefs { name: string; diet: Diet; allergies: string[]; budget: number; goal: Goal; kitchen: Kitchen; plus: boolean }
 
 export type Lookup = (sid: string) => Sticker | undefined

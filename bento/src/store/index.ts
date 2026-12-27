@@ -1,21 +1,22 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
-import type { CustomSticker, Placement, Prefs, SavedBox, Sticker } from '../core/types'
+import type { BoxStyle, CustomSticker, Placement, Prefs, SavedBox, Sticker } from '../core/types'
 import { adapt } from '../core/ready'
+import { refit } from '../core/boxes'
 import { autoPlace, snap } from '../core/geometry'
 import { autoName } from '../core/recipe'
 import { dayKey, nextStreak, peel, weeksSince, type Pack } from '../core/packs'
-import { BY_ID, CUSTOM_SIZE, LAYOUT, STARTER_BOX, STICKERS, baseSize } from '../data'
+import { BY_ID, CUSTOM_SIZE, STARTER_BOX, STICKERS, baseSize, layoutOf } from '../data'
 import { storage } from '../services'
 
 const uid = () => Math.random().toString(36).slice(2, 10)
 const DAY7 = 7 * 864e5
 /** What undo restores. It carries the box's identity, so stepping back never leaves old food filed under another saved box. */
-type Draft = Pick<State, 'items' | 'boxId' | 'name' | 'remixOf'>
-const draft = ({ items, boxId, name, remixOf }: State): Draft => ({ items, boxId, name, remixOf })
+type Draft = Pick<State, 'items' | 'style' | 'boxId' | 'name' | 'remixOf'>
+const draft = ({ items, style, boxId, name, remixOf }: State): Draft => ({ items, style, boxId, name, remixOf })
 
 interface State {
-  items: Placement[]; boxId: string | null; remixOf?: string; name: string
+  items: Placement[]; /** Which lunchbox is on the bench. */ style: BoxStyle; boxId: string | null; remixOf?: string; name: string
   past: Draft[]; future: Draft[]
   saved: SavedBox[]; plan: Record<string, string>; basket: string[]; /** Ticked groceries and the amount that was needed at the time; needing more unticks them. */ checked: Record<string, number>
   custom: CustomSticker[]; fridge: string[]; owned: string[]
@@ -30,6 +31,8 @@ export type Gesture = 'add' | 'move' | 'twist'
 interface Saved { box: SavedBox; was?: SavedBox }
 interface Actions {
   learn(g: Gesture): void
+  /** Move the lunch into another box, keeping all of it. */
+  setStyle(to: BoxStyle): void
   add(sid: string, at?: { x: number; y: number }): string | null; place(sid: string): { id: string; over?: string } | null; toBack(id: string): void
   change(id: string, patch: Partial<Placement>, top?: boolean): boolean
   remove(id: string): void; duplicate(id: string): string | null; swap(id: string, sid: string): void
@@ -40,7 +43,7 @@ interface Actions {
 }
 
 const initial = (): State => ({
-  items: STARTER_BOX, boxId: null, name: '', past: [], future: [],
+  items: STARTER_BOX, style: 'classic', boxId: null, name: '', past: [], future: [],
   saved: [], plan: {}, basket: [], checked: {}, custom: [], fridge: [],
   owned: [...STICKERS.filter(s => s.pack === 'starter').map(s => s.id), 'octopus'],
   peels: 3, installed: Date.now(), skipWeeks: 0, streak: { last: '', count: 0 }, votes: {}, likes: [], learned: [],
@@ -58,14 +61,17 @@ const freeName = (n: string, saved: SavedBox[], self?: string) => {
 }
 
 export const useStore = create<State & Actions>()(persist((set, get) => {
-  const commit = (items: Placement[], id?: Omit<Draft, 'items'>) => set(s => ({ ...id, items, past: [...s.past.slice(-39), draft(s)], future: [] }))
+  const commit = (items: Placement[], id?: Partial<Omit<Draft, 'items'>>) => set(s => ({ ...id, items, past: [...s.past.slice(-39), draft(s)], future: [] }))
+  const layout = () => layoutOf(get().style)
+  /** The lunch as it was before trying on boxes, so browsing styles never wears it down. */
+  let tried: { items: Placement[]; style: BoxStyle; shown: Placement[] } | null = null
   const blank = { boxId: null, name: '', remixOf: undefined }
   return {
     ...initial(),
     add(sid, at) {
       const s = sticker(sid)
       if (!s) return null
-      const p = at ? snap({ ...at, sid, rot: 0, scale: 1 }, sizeOf(sid), LAYOUT) : autoPlace(sid, s.cat, get().items, LAYOUT, sizeOf)
+      const p = at ? snap({ ...at, sid, rot: 0, scale: 1 }, sizeOf(sid), layout()) : autoPlace(sid, s.cat, get().items, layout(), sizeOf)
       if (!p) return null
       const id = uid()
       commit([...get().items, { ...p, uid: id }])
@@ -75,7 +81,7 @@ export const useStore = create<State & Actions>()(persist((set, get) => {
     place(sid) {
       const s = sticker(sid), { items, boxId } = get()
       const old = s && !boxId && !items.some(i => STARTER_IDS.has(i.uid) && i.sid === sid) && items.find(i => STARTER_IDS.has(i.uid) && sticker(i.sid)?.cat === s.cat)
-      const p = old && snap({ x: old.x, y: old.y, sid, rot: 0, scale: 1 }, sizeOf(sid), LAYOUT)
+      const p = old && snap({ x: old.x, y: old.y, sid, rot: 0, scale: 1 }, sizeOf(sid), layout())
       if (!old || !p) { const id = get().add(sid); return id ? { id } : null }
       const id = uid()
       commit(items.map(i => (i === old ? { ...p, uid: id } : i)))
@@ -85,7 +91,7 @@ export const useStore = create<State & Actions>()(persist((set, get) => {
     change(id, patch, top) {
       const cur = get().items.find(i => i.uid === id)
       if (!cur) return false
-      const next = snap({ ...cur, ...patch, want: patch.scale == null ? cur.want : undefined }, sizeOf(cur.sid), LAYOUT)
+      const next = snap({ ...cur, ...patch, want: patch.scale == null ? cur.want : undefined }, sizeOf(cur.sid), layout())
       if (!next) return false
       const list = get().items
       if (sameFood([cur], [next as Placement]) && (!top || list.at(-1)!.uid === id)) return true // nothing moved, so nothing to undo
@@ -96,39 +102,47 @@ export const useStore = create<State & Actions>()(persist((set, get) => {
     duplicate(id) {
       const c = get().items.find(i => i.uid === id)
       if (!c) return null
-      const p = snap({ ...c, x: c.x + 0.45, y: c.y + 0.35 }, sizeOf(c.sid), LAYOUT)
+      const p = snap({ ...c, x: c.x + 0.45, y: c.y + 0.35 }, sizeOf(c.sid), layout())
       if (!p) return null
       const n = uid(); commit([...get().items, { ...p, uid: n }]); return n
     },
     swap(id, sid) {
-      commit(get().items.map(i => (i.uid === id ? { ...(snap({ ...i, sid, scale: 1 }, sizeOf(sid), LAYOUT) ?? i), sid } : i)))
+      commit(get().items.map(i => (i.uid === id ? { ...(snap({ ...i, sid, scale: 1 }, sizeOf(sid), layout()) ?? i), sid } : i)))
     },
     undo: () => set(s => (s.past.length ? { ...s.past.at(-1)!, past: s.past.slice(0, -1), future: [draft(s), ...s.future] } : s)),
     redo: () => set(s => (s.future.length ? { ...s.future[0], future: s.future.slice(1), past: [...s.past, draft(s)] } : s)),
     learn: g => { if (!get().learned.includes(g)) set(s => ({ learned: [...s.learned, g] })) },
+    setStyle(to) {
+      const { items, style } = get()
+      if (to === style) return
+      const src = tried?.shown === items ? tried : { items, style }
+      const shown = src.style === to ? src.items : refit(src.items, layoutOf(src.style), layoutOf(to), sizeOf)
+      commit(shown, { style: to })
+      tried = { items: src.items, style: src.style, shown }
+    },
     clear: () => commit([], blank),
     fill(sids) {
       const items: Placement[] = []
-      for (const sid of sids) { const s = sticker(sid); if (s) items.push({ ...autoPlace(sid, s.cat, items, LAYOUT, sizeOf), uid: uid() }) }
+      for (const sid of sids) { const s = sticker(sid); if (s) items.push({ ...autoPlace(sid, s.cat, items, layout(), sizeOf), uid: uid() }) }
       commit(items, blank)
     },
     rename: name => set({ name }),
     load(b, remix) {
       // your own saved box opens as you left it; anything borrowed is fitted to how you eat
-      const { owned, prefs } = get(), fit = remix && !get().saved.some(x => x.id === b.id) ? adapt(b.items, sticker, STICKERS, owned, prefs, sizeOf, LAYOUT) : { items: b.items, changed: 0 }
-      commit(remix ? fit.items.map(i => ({ ...i, uid: uid() })) : b.items, { boxId: remix ? null : b.id, name: fit.changed ? '' : b.name, remixOf: remix ? b.id : b.remixOf })
+      const { owned, prefs } = get(), fit = remix && !get().saved.some(x => x.id === b.id) ? adapt(b.items, sticker, STICKERS, owned, prefs, sizeOf, layoutOf(b.style)) : { items: b.items, changed: 0 }
+      commit(remix ? fit.items.map(i => ({ ...i, uid: uid() })) : b.items, { style: b.style ?? 'classic', boxId: remix ? null : b.id, name: fit.changed ? '' : b.name, remixOf: remix ? b.id : b.remixOf })
       return fit.changed
     },
     save() {
       const s = get()
       if (!s.items.length) return null
       const open = s.saved.find(b => b.id === s.boxId)
-      if (open && sameFood(open.items, s.items)) return { box: open }
+      if (open && (open.style ?? 'classic') === s.style && sameFood(open.items, s.items)) return { box: open }
       // nothing left of the saved box means this is a new lunch, not an edit of the old one
       const old = open && open.items.some(i => s.items.some(j => j.uid === i.uid)) ? open : undefined
       const typed = old && old.name !== freeName(autoName(old.items, sticker), s.saved, old.id)
       const name = typed ? old.name : freeName((!open && s.name) || autoName(s.items, sticker), s.saved, old?.id)
-      const box: SavedBox = { id: old?.id ?? uid(), name, items: s.items, createdAt: old?.createdAt ?? Date.now(), remixOf: open && !old ? undefined : s.remixOf }
+      const box: SavedBox = { id: old?.id ?? uid(), name, items: s.items, style: s.style, createdAt: old?.createdAt ?? Date.now(), remixOf: open && !old ? undefined : s.remixOf }
       // the steps that led to a first save belong to that box too, so undoing past it still edits the same box
       const link = (ds: Draft[]) => { const stop = ds.findIndex(d => d.boxId || !d.items.some(i => box.items.some(j => j.uid === i.uid))); return ds.map((d, n) => (stop < 0 || n < stop ? { ...d, boxId: box.id, name } : d)) }
       const steps = old ? {} : { past: link([...s.past].reverse()).reverse(), future: link(s.future) }

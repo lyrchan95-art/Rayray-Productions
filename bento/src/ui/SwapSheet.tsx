@@ -12,13 +12,13 @@ const GOALS: [Exclude<Goal, 'balanced'>, string][] = [['protein', 'More protein'
 const ICON = { warn: TriangleAlert, good: Check, idea: Lightbulb }
 
 export function SwapSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { items, owned, prefs, swap, undo } = useStore()
+  const { items, style, owned, prefs, swap, undo } = useStore()
   const [goal, setGoal] = useState<Exclude<Goal, 'balanced'>>(prefs.goal === 'balanced' ? 'protein' : prefs.goal)
   const found = open ? swaps(items, sticker, STICKERS.filter(s => owned.includes(s.id)), goal, prefs) : []
   const t = totals(items, sticker)
   return (
     <Sheet open={open} onClose={onClose} title="Smart swaps">
-      <div className="mx-auto w-3/5"><BoxView items={items} label="Your box right now" /></div>
+      <div className="mx-auto w-3/5"><BoxView items={items} box={style} label="Your box right now" /></div>
       <p className="-mt-1 pb-3 text-center text-[15px] font-semibold tabular-nums">{Math.round(t.kcal)} kcal, {Math.round(t.protein)}g protein, {money(t.cost)}</p>
       <div className="no-bar -mx-5 flex gap-2 overflow-x-auto px-5 pb-3">{GOALS.map(([g, l]) => <Chip key={g} on={goal === g} onClick={() => setGoal(g)}>{l}</Chip>)}</div>
       <ul className="space-y-2">

@@ -48,9 +48,9 @@ function RealBox({ id }: { id?: string }) {
       <Header title="Your Real Lunchbox" left={<IconButton aria-label="Back" onClick={() => (loc.key === 'default' ? nav('/boxes') : nav(-1))}><ChevronLeft size={22} /></IconButton>} right={<IconButton aria-label="Share" onClick={() => setSheet('share')}><Share size={19} /></IconButton>} />
       <div className="flex-1 overflow-y-auto">
         <div className="relative overflow-hidden">
-          <BoxView items={b.items} scene="table" cut label={`Sticker version of ${b.name}`} />
+          <BoxView items={b.items} box={b.style} scene="table" cut label={`Sticker version of ${b.name}`} />
           <motion.div className="absolute inset-0" initial={reveal ? { clipPath: 'inset(0 100% 0 0)' } : false} animate={{ clipPath: 'inset(0 0% 0 0)' }} transition={{ delay: 0.55, duration: 1.15, ease: [0.6, 0, 0.2, 1] }}>
-            <BoxView items={b.items} scene="table" label={`Photo-style preview of ${b.name}`} />
+            <BoxView items={b.items} box={b.style} scene="table" label={`Photo-style preview of ${b.name}`} />
           </motion.div>
           {reveal && <motion.i className="absolute inset-y-0 w-10 -translate-x-1/2 bg-white/70 blur-md" initial={{ left: '-6%' }} animate={{ left: '106%' }} transition={{ delay: 0.55, duration: 1.15, ease: [0.6, 0, 0.2, 1] }} />}
           <motion.span initial={reveal ? { scale: 0, rotate: -12 } : false} animate={{ scale: 1, rotate: 0 }} transition={{ delay: reveal ? 1.65 : 0, type: 'spring', stiffness: 420, damping: 17 }} className="absolute right-3 top-3 flex items-center gap-1.5 rounded-xl bg-paper px-3 py-2 text-[15px] font-bold shadow-soft"><Sparkles size={16} className="fill-butter text-butter" />Matched 1:1</motion.span>

@@ -5,13 +5,15 @@ import { useNavigate } from 'react-router-dom'
 import type { Category } from '../core/types'
 import { allowed, prepMinutes, tips, totals, verdict } from '../core/nutrition'
 import { liveStreak, weekday } from '../core/packs'
-import { SCENES, STICKERS } from '../data'
+import { SCENES, STICKERS, sceneUrl } from '../data'
+import { spring } from '../design/tokens'
 import { haptics } from '../services'
 import { sizeOf, sticker, useStore, type Gesture } from '../store'
 import { BoxItem, flights } from '../ui/BoxItem'
 import { BoxView, imgOf, place } from '../ui/BoxView'
 import { IconButton, Logo, Squiggle, cx, money, toast } from '../ui/kit'
 import { PlusSheet } from '../ui/PlusSheet'
+import { StyleSheet } from '../ui/StyleSheet'
 import { SwapSheet } from '../ui/SwapSheet'
 import { useFit } from '../ui/useFit'
 
@@ -21,11 +23,11 @@ const HINTS: [Gesture, string][] = [['add', 'Tap a sticker, or drag it up into t
 
 export default function Builder() {
   const nav = useNavigate()
-  const { items, prefs, owned, custom, fridge, streak, past, future, name, saved, plan, learned } = useStore()
+  const { items, style, prefs, owned, custom, fridge, streak, past, future, name, saved, plan, learned } = useStore()
   const { add, place: place_, toBack, change, remove, duplicate, undo, redo, clear, save, keepBoth } = useStore.getState()
   const [cat, setCat] = useState<Category>('mains'), [sel, setSel] = useState<string | null>(null)
   const [drag, setDrag] = useState<'in' | 'out' | null>(null), [ghost, setGhost] = useState<{ sid: string; x: number; y: number } | null>(null)
-  const [sheet, setSheet] = useState<'swap' | 'plus' | null>(null), [fridgeOnly, setFridgeOnly] = useState(false)
+  const [sheet, setSheet] = useState<'swap' | 'plus' | 'style' | null>(null), [fridgeOnly, setFridgeOnly] = useState(false)
   const box = useRef<HTMLDivElement>(null), [fitRef, width] = useFit(S.aspect)
   const t = totals(items, sticker), mood = verdict(items, sticker), days = liveStreak(streak, new Date())
   const today = saved.find(b => b.id === plan[weekday(new Date())])
@@ -91,10 +93,10 @@ export default function Builder() {
 
       <div ref={fitRef} className="relative mt-1 flex min-h-[120px] flex-1 items-center justify-center">
         <div ref={box} className="relative" style={{ width }}>
-          <BoxView items={[]} />
+          <motion.div key={style} initial={{ scale: 0.95 }} animate={{ scale: 1 }} transition={spring.settle}><BoxView items={[]} box={style} /></motion.div>
           {items.map(i => <BoxItem key={i.uid} item={i} selected={sel === i.uid} box={box} onSelect={setSel} onDragging={setDrag} />)}
-          {!items.length && <><p className="pointer-events-none absolute left-[24%] top-[24%] w-[24%] -rotate-3 text-center font-hand text-[22px] leading-6 text-soft">Drag a sticker up here</p>
-            <button onClick={() => nav('/ideas')} className="press absolute left-1/2 top-[68%] flex h-11 -translate-x-1/2 -translate-y-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-paper px-4 text-[15px] font-bold shadow-lift"><LayoutTemplate size={18} />Start from a ready-made box</button></>}
+          {!items.length && <><p className="pointer-events-none absolute left-[24%] top-[24%] w-[25%] -rotate-3 rounded-lg bg-paper py-1 text-center font-hand text-[21px] leading-[22px] text-soft shadow-soft">Drag a sticker up here</p>
+            <button onClick={() => { toast(''); nav('/ideas') }} className="press absolute left-1/2 top-[68%] flex h-11 -translate-x-1/2 -translate-y-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-paper px-4 text-[15px] font-bold shadow-lift"><LayoutTemplate size={18} />Start from a ready-made box</button></>}
           <AnimatePresence>
             {chosen && !drag && (() => {
               const pos = place(chosen, 'box'), up = parseFloat(pos.top) - parseFloat(pos.height) / 2
@@ -117,9 +119,10 @@ export default function Builder() {
         <IconButton aria-label="Undo" disabled={!past.length} onClick={undo}><Undo2 size={19} /></IconButton>
         <IconButton aria-label="Redo" disabled={!future.length} onClick={redo}><Redo2 size={19} /></IconButton>
         <IconButton aria-label="Empty the box" disabled={!items.length} onClick={() => { clear(); toast('Fresh box', ['Undo', undo]) }}><Eraser size={19} /></IconButton>
+        <IconButton aria-label="Change lunchbox" onClick={() => setSheet('style')}><img src={sceneUrl('box', style)} alt="" className="w-8 max-w-none" /></IconButton>
         <span className="flex-1" />
         {prefs.plus && fridge.length > 0 && <button aria-pressed={fridgeOnly} aria-label="Only what's in my fridge" onClick={() => setFridgeOnly(!fridgeOnly)} className={cx('press grid size-11 place-items-center rounded-full shadow-soft', fridgeOnly ? 'bg-ink text-paper' : 'bg-paper')}><Refrigerator size={19} /></button>}
-        <button onClick={() => setSheet(prefs.plus ? 'swap' : 'plus')} className="press flex h-11 items-center gap-2 whitespace-nowrap rounded-full bg-lilac px-4 text-[15px] font-bold"><WandSparkles size={18} />Smart swaps</button>
+        <button onClick={() => setSheet(prefs.plus ? 'swap' : 'plus')} aria-label="Smart swaps" className="press flex h-11 items-center gap-2 whitespace-nowrap rounded-full bg-lilac px-4 text-[15px] font-bold"><WandSparkles size={18} className="max-[375px]:hidden" /><span className="min-[480px]:hidden">Swaps</span><span className="hidden min-[480px]:inline">Smart swaps</span></button>
       </div>
 
       <section aria-label="Sticker tray" className="rounded-t-[26px] bg-paper pt-2 shadow-tray" onPointerDown={e => e.stopPropagation()}>
@@ -143,6 +146,7 @@ export default function Builder() {
 
       {ghost && <img src={imgOf(ghost.sid, true)} alt="" className="pointer-events-none fixed z-[70]" style={{ width: sizeOf(ghost.sid)[0] * S.unit * width * 1.1, left: ghost.x, top: ghost.y, transform: 'translate(-50%,-50%) rotate(-4deg)' }} />}
       <SwapSheet open={sheet === 'swap'} onClose={() => setSheet(null)} />
+      <StyleSheet open={sheet === 'style'} onClose={() => setSheet(null)} />
       <PlusSheet open={sheet === 'plus'} onClose={() => setSheet(null)} />
     </div>
   )

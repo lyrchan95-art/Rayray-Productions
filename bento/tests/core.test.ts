@@ -6,7 +6,8 @@ import { autoName, groceries, qtyLabel, recipe } from '../src/core/recipe'
 import { adapt } from '../src/core/ready'
 import { colorGap, swaps } from '../src/core/swaps'
 import type { Placement, Prefs } from '../src/core/types'
-import { BY_ID, FEED, LAYOUT, READY, STARTER_BOX, STICKERS, baseSize } from '../src/data'
+import { STYLES, refit } from '../src/core/boxes'
+import { BY_ID, FEED, LAYOUT, layoutOf, READY, STARTER_BOX, STICKERS, baseSize } from '../src/data'
 
 const get = (id: string) => BY_ID.get(id)
 const put = (...ids: string[]): Placement[] => ids.map((sid, i) => ({ uid: `u${i}`, sid, x: 0, y: 0, rot: 0, scale: 1, well: 0 }))
@@ -142,10 +143,10 @@ describe('drops', () => {
 })
 
 describe('ready-made boxes', () => {
-  const fit = (diet: Prefs['diet'], allergies: string[] = []) => READY.map(b => adapt(b.items, get, STICKERS, [], { diet, allergies }, baseSize, LAYOUT))
+  const fit = (diet: Prefs['diet'], allergies: string[] = []) => READY.map(b => adapt(b.items, get, STICKERS, [], { diet, allergies }, baseSize, layoutOf(b.style)))
   it('sit inside their compartments and stay under 1000 kcal', () => {
     for (const b of READY) {
-      for (const i of b.items) { expect(get(i.sid), i.sid).toBeTruthy(); expect(wellAt(i.x, i.y, LAYOUT, 0), `${b.id} ${i.sid}`).toBe(i.well) }
+      for (const i of b.items) { expect(get(i.sid), i.sid).toBeTruthy(); expect(wellAt(i.x, i.y, layoutOf(b.style), 0), `${b.id} ${i.sid}`).toBe(i.well) }
       const k = totals(b.items, get).kcal
       expect(k, b.name).toBeLessThan(1000); expect(k, b.name).toBeGreaterThan(350)
     }
@@ -164,4 +165,26 @@ describe('ready-made boxes', () => {
     }
   })
   it('leave a box alone when it already fits', () => expect(fit('any').every(f => f.changed === 0)).toBe(true))
+})
+
+describe('box styles', () => {
+  const inside = (i: Placement, s: Parameters<typeof layoutOf>[0]) => {
+    const l = layoutOf(s), [x0, y0, x1, y1] = l.wells[i.well], [w, h] = extents(baseSize(i.sid), i.scale, i.rot, l.pad)
+    return i.x - w > x0 - 0.2 && i.x + w < x1 + 0.2 && i.y - h > y0 - 0.45 && i.y + h < y1 + 0.2
+  }
+  it('repacks every box into every style without losing, hiding or shrinking food away', () => {
+    for (const b of [{ name: 'starter', items: STARTER_BOX }, ...FEED]) for (const { id } of STYLES.slice(1)) {
+      const out = refit(b.items, LAYOUT, layoutOf(id), baseSize)
+      expect(out.map(i => i.uid)).toEqual(b.items.map(i => i.uid))
+      out.forEach((i, n) => {
+        expect(inside(i, id), `${b.name} ${id} ${i.sid}`).toBe(true)
+        expect(i.scale / b.items[n].scale, `${b.name} ${id} ${i.sid} size`).toBeGreaterThan(0.45)
+      })
+    }
+  })
+  it('keeps food that shared a compartment together', () => {
+    const lac = refit(STARTER_BOX, LAYOUT, layoutOf('lacquer'), baseSize), well = (s: string) => lac.find(i => i.sid === s)!.well
+    expect(well('bear')).toBe(well('rice')); expect(well('lemon')).toBe(well('salmon')); expect(well('rice')).not.toBe(well('salmon'))
+  })
+  it('copes with an empty box', () => expect(refit([], LAYOUT, layoutOf('kitty'), baseSize)).toEqual([]))
 })

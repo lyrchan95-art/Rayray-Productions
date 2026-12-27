@@ -68,7 +68,8 @@
     "scale": 1,
     "well": 4
    }
-  ]
+  ],
+  "style": "lacquer"
  },
  {
   "id": "r2",
@@ -139,7 +140,8 @@
     "scale": 0.62,
     "well": 4
    }
-  ]
+  ],
+  "style": "tin"
  },
  {
   "id": "r3",
@@ -219,7 +221,8 @@
     "scale": 0.6,
     "well": 4
    }
-  ]
+  ],
+  "style": "kitty"
  },
  {
   "id": "r4",
@@ -423,7 +426,8 @@
     "scale": 0.95,
     "well": 4
    }
-  ]
+  ],
+  "style": "cedar"
  },
  {
   "id": "r7",
@@ -503,7 +507,8 @@
     "scale": 0.68,
     "well": 4
    }
-  ]
+  ],
+  "style": "tiers"
  },
  {
   "id": "r8",

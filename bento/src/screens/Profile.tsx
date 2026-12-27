@@ -32,12 +32,12 @@ function Feed() {
   const remix = (p: Post) => { const n = load(p, true); nav('/'); toast(n ? `Remixing ${p.name}, fitted to how you eat` : `Remixing ${p.name}`) }
   return (
     <>
-      {saved.length > 0 && <><h2 className="pb-2 font-bold">Made by you</h2><div className="no-bar -mx-4 mb-5 flex gap-3 overflow-x-auto px-4">{saved.map(b => <button key={b.id} onClick={() => nav(`/real/${b.id}`)} className="press w-44 shrink-0 overflow-hidden rounded-2xl bg-paper pb-2 text-left"><BoxView items={b.items} scene="table" /><b className="block truncate px-3 pt-2 text-[15px]">{b.name}</b></button>)}</div></>}
+      {saved.length > 0 && <><h2 className="pb-2 font-bold">Made by you</h2><div className="no-bar -mx-4 mb-5 flex gap-3 overflow-x-auto px-4">{saved.map(b => <button key={b.id} onClick={() => nav(`/real/${b.id}`)} className="press w-44 shrink-0 overflow-hidden rounded-2xl bg-paper pb-2 text-left"><BoxView items={b.items} box={b.style} scene="table" /><b className="block truncate px-3 pt-2 text-[15px]">{b.name}</b></button>)}</div></>}
       <p className="pb-3 text-[14px] text-soft">Sample community boxes. Real friends arrive with accounts in the next build.</p>
       <ul className="space-y-5">
         {FEED.map(p => { const on = likes.includes(p.id); return (
           <li key={p.id} className="overflow-hidden rounded-3xl bg-paper shadow-soft">
-            <BoxView items={p.items} scene="table" label={p.name} />
+            <BoxView items={p.items} box={p.style} scene="table" label={p.name} />
             <div className="p-4 pt-3">
               <div className="flex items-center gap-2"><div className="min-w-0 flex-1"><b className="block truncate text-[18px]">{p.name}</b><span className="text-[14px] text-soft">by {p.by}, {money(totals(p.items, sticker).cost)}</span></div>
                 <button aria-pressed={on} aria-label={`Like ${p.name}`} onClick={() => { haptics.tap(); set({ likes: on ? likes.filter(x => x !== p.id) : [...likes, p.id] }) }} className="press flex h-11 items-center gap-1.5 px-2 text-[15px] font-semibold tabular-nums"><Heart size={20} className={on ? 'fill-coral text-coral' : ''} />{p.likes + Number(on)}</button>
@@ -62,7 +62,7 @@ function Battle() {
         {pair.map((p, i) => { const pc = Math.round((pts[i] / sum) * 100); return (
           <button key={p.id} disabled={!!mine} onClick={() => { vote(p.id); haptics.success(); toast('Thanks! You earned a peel') }} className={cx('press relative block w-full overflow-hidden rounded-3xl text-left', i ? 'bg-lilac' : 'bg-butter', mine && mine !== p.id && 'opacity-70')}>
             {mine && <motion.i className="absolute inset-y-0 left-0 bg-paper/55" initial={{ width: 0 }} animate={{ width: `${pc}%` }} transition={{ duration: 0.7, ease: 'easeOut' }} />}
-            <span className="relative flex items-center gap-1 pr-4"><span className="w-[58%]"><BoxView items={p.items} label={p.name} /></span><span className="flex-1"><b className="block text-[18px] leading-tight">{p.name}</b><span className="text-[14px]">by {p.by}</span>{mine && <b className="block pt-1 text-3xl tabular-nums">{pc}%</b>}</span></span>
+            <span className="relative flex items-center gap-1 pr-4"><span className="w-[58%]"><BoxView items={p.items} box={p.style} label={p.name} /></span><span className="flex-1"><b className="block text-[18px] leading-tight">{p.name}</b><span className="text-[14px]">by {p.by}</span>{mine && <b className="block pt-1 text-3xl tabular-nums">{pc}%</b>}</span></span>
           </button>) })}
       </div>
       <p className="pt-3 text-center text-[14px] text-soft">Sample votes, plus yours.</p>

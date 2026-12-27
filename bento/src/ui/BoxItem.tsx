@@ -2,7 +2,7 @@ import { animate, motion, useMotionValue, useTransform } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
 import { MAX_SCALE, MIN_SCALE, snap, wellAt } from '../core/geometry'
 import type { Placement } from '../core/types'
-import { LAYOUT, SCENES } from '../data'
+import { SCENES, layoutOf } from '../data'
 import { spring } from '../design/tokens'
 import { haptics } from '../services'
 import { sizeOf, sticker, useStore } from '../store'
@@ -97,13 +97,14 @@ export function BoxItem({ item, selected, box, onSelect, onDragging }: Props) {
   }
 
   const key = (e: React.KeyboardEvent) => {
+    const layout = layoutOf(useStore.getState().style)
     const step = { ArrowLeft: [-0.25, 0], ArrowRight: [0.25, 0], ArrowUp: [0, -0.25], ArrowDown: [0, 0.25] }[e.key]
     if (step) {
       e.preventDefault()
-      const to = (n: number) => ({ x: item.x + step[0] * n, y: item.y + step[1] * n }), near = snap({ ...item, ...to(1) }, sizeOf(item.sid), LAYOUT)
+      const to = (n: number) => ({ x: item.x + step[0] * n, y: item.y + step[1] * n }), near = snap({ ...item, ...to(1) }, sizeOf(item.sid), layout)
       let n = 1
       // against a wall: hop to the next compartment that way
-      if (!near || Math.hypot(near.x - item.x, near.y - item.y) < 0.02) while (n < 40 && [item.well, -1].includes(wellAt(to(n).x, to(n).y, LAYOUT, 0.01))) n++
+      if (!near || Math.hypot(near.x - item.x, near.y - item.y) < 0.02) while (n < 40 && [item.well, -1].includes(wellAt(to(n).x, to(n).y, layout, 0.01))) n++
       if (n < 40) change(item.uid, to(n))
     }
     else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); remove(item.uid); onSelect(null) }

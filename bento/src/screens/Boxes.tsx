@@ -36,7 +36,7 @@ function Saved() {
       {saved.map((b, i) => (
         <li key={b.id} className="rounded-3xl bg-paper p-2 pb-3 shadow-soft">
           <button onClick={() => nav(`/real/${b.id}`)} className="press block w-full text-left">
-            <div className={cx('mx-auto w-[88%]', i % 2 ? 'rotate-1' : '-rotate-1')}><BoxView items={b.items} label={b.name} /></div>
+            <div className={cx('mx-auto w-[88%]', i % 2 ? 'rotate-1' : '-rotate-1')}><BoxView items={b.items} box={b.style} label={b.name} /></div>
             <span className="block px-3"><b className="text-[18px]">{b.name}</b><span className="block text-[15px] text-soft">{line(b, prefs.plus)}</span></span>
           </button>
           <div className="flex justify-end gap-2 px-3 pt-1">
@@ -61,7 +61,7 @@ function Week() {
         {DAYS.map((d, i) => { const b = picks[i]; return (
           <li key={d} className="flex items-center gap-3 py-2">
             <button onClick={() => (b ? nav(`/real/${b.id}`) : setDay(d))} className="press flex min-h-[72px] min-w-0 flex-1 items-center gap-3 text-left">
-              {b ? <span className="w-[92px] shrink-0"><BoxView items={b.items} /></span> : <span className="grid h-[68px] w-[92px] shrink-0 place-items-center rounded-2xl border-2 border-dashed border-line text-soft"><Plus size={20} /></span>}
+              {b ? <span className="w-[92px] shrink-0"><BoxView items={b.items} box={b.style} /></span> : <span className="grid h-[68px] w-[92px] shrink-0 place-items-center rounded-2xl border-2 border-dashed border-line text-soft"><Plus size={20} /></span>}
               <span className="min-w-0"><b className={cx(i === today && 'text-coral-ink')}>{d}{i === today && ', today'}</b><span className="block truncate text-[15px]">{b?.name}</span><span className="block truncate text-[14px] text-soft">{b ? line(b, prefs.plus) : 'Pick a box'}</span></span>
             </button>
             {b && <button aria-label={`Change ${d}`} className="press -mr-2 grid size-11 place-items-center text-soft" onClick={() => setDay(d)}><Repeat2 size={19} /></button>}
@@ -69,7 +69,7 @@ function Week() {
           </li>) })}
       </ul>
       <Sheet open={!!day} onClose={() => setDay(null)} title={`${day ?? ''}'s lunch`}>
-        <ul className="grid grid-cols-2 gap-3">{saved.map(b => <li key={b.id}><button onClick={() => { set({ plan: { ...plan, [day!]: b.id } }); setDay(null) }} className="press w-full rounded-2xl bg-paper p-2 pb-3 text-left"><BoxView items={b.items} /><b className="block truncate px-1 text-[15px]">{b.name}</b></button></li>)}</ul>
+        <ul className="grid grid-cols-2 gap-3">{saved.map(b => <li key={b.id}><button onClick={() => { set({ plan: { ...plan, [day!]: b.id } }); setDay(null) }} className="press w-full rounded-2xl bg-paper p-2 pb-3 text-left"><BoxView items={b.items} box={b.style} /><b className="block truncate px-1 text-[15px]">{b.name}</b></button></li>)}</ul>
       </Sheet>
     </>
   )

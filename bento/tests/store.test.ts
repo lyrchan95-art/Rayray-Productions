@@ -91,3 +91,23 @@ it('keeps the name of a ready-made box unless it had to change', () => {
   s().load(FEED[0], true); expect(s().save()!.box.name).toBe(FEED[0].name)
   s().pref({ diet: 'vegan' }); s().load(FEED[0], true); expect(s().name).toBe('')
 })
+
+describe('changing lunchbox', () => {
+  it('trying on every box and coming back leaves the lunch exactly as it was', () => {
+    const before = s().items
+    for (const b of ['cedar', 'kitty', 'lacquer', 'classic'] as const) s().setStyle(b)
+    expect(s().items).toEqual(before); expect(s().style).toBe('classic')
+  })
+  it('undo brings back the box and the food together', () => {
+    const before = s().items; s().setStyle('tin'); s().undo(); expect(s().style).toBe('classic'); expect(s().items).toEqual(before)
+    s().redo(); expect(s().style).toBe('tin')
+  })
+  it('saves the style, updates the same box when only the style changes, and reopens in it', () => {
+    const a = s().save()!.box; s().setStyle('kitty'); const r = s().save()!
+    expect(r.was?.id).toBe(a.id); expect(r.box.style).toBe('kitty'); expect(s().saved).toHaveLength(1)
+    s().clear(); s().setStyle('tin'); s().load(r.box); expect(s().style).toBe('kitty'); expect(s().items).toEqual(r.box.items)
+  })
+  it('opens boxes saved before styles existed in the classic box', () => {
+    const { style: _, ...old } = s().save()!.box; s().setStyle('cedar'); s().load(old); expect(s().style).toBe('classic')
+  })
+})
