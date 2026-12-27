@@ -69,6 +69,10 @@ useStore.subscribe((s, old) => { if (s.items !== old.items) dropOffer() })
 
 export default function App() {
   const [ready, set] = useState(useStore.persist.hasHydrated())
-  useEffect(() => useStore.persist.onFinishHydration(() => set(true)), [])
+  useEffect(() => {
+    const off = useStore.persist.onFinishHydration(() => set(true))
+    if (useStore.persist.hasHydrated()) set(true) // it may have finished between the first render and this effect
+    return off
+  }, [])
   return <div id="frame" className="frame">{ready ? <Router><Shell /></Router> : <div className="grid h-full place-items-center"><Logo className="text-6xl" /></div>}</div>
 }
