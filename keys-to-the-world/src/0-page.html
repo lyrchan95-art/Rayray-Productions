@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Keys to the World</title>
+<meta name="claude:search" content="A 3D hotel life simulation in the spirit of The Sims. You buy rooms, place furniture, hire staff and look after guests who have needs, moods and personalities, across ten hotels with different buildings and floor plans, from a pink alpine house to floating pavilions. Each hotel has its own daily problem, crisis and story, and takes about an hour.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Young+Serif&display=swap">
+<style>
+:root{--a:#5b3480;--b:#b23a5b;--ink:#1f2230;--soft:#eeeaf2;--line:#d9d3e0;--good:#2f8a55;--bad:#c23b33;color-scheme:light}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#cfd6e6;color:var(--ink);font:16px/1.4 Figtree,"Segoe UI",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+canvas#gl,canvas#ov{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}#ov{pointer-events:none}
+h1,h2,h3,p{margin:0}h1,h2,.serif{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.08}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:8px 14px;background:var(--soft);font-weight:600}
+button:focus-visible{outline:3px solid var(--b);outline-offset:2px}button:disabled{opacity:.45;cursor:default}
+button.go{background:var(--a);color:#fff}button.hot{background:var(--b);color:#fff}[hidden]{display:none!important}
+#ui{position:fixed;inset:0;pointer-events:none;padding:calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));display:flex;flex-direction:column;justify-content:space-between}
+#ui>*{flex:none}#nums,#clock,#goals,#speed button,#side button,#tools button,#queue button,#sheet,#ghost button{box-shadow:0 2px 9px #1f223038}#ui button,#ui .sheet,#goals{pointer-events:auto}
+.bar{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+#clock{background:var(--a);color:#fff;border-radius:12px;padding:7px 14px 8px;line-height:1.2}#clock .serif{font-size:20px}#clock small{font-size:13px;opacity:.9;display:block}
+#nums{background:#fff;border-radius:12px;padding:7px 14px;display:flex;gap:16px;font-weight:700;font-variant-numeric:tabular-nums;align-items:center;min-height:52px}#nums small{display:block;font-size:13px;font-weight:400;color:#5c5f70;line-height:1.1}#nums .warn b{color:var(--bad)}
+#speed{display:flex;gap:4px}#speed button{background:#fff;min-width:44px;padding:0 10px}#speed button.on{background:var(--a);color:#fff}
+#mid{flex:1!important;display:flex;justify-content:space-between;align-items:flex-start;padding-top:8px;min-height:0}
+#goals{background:#fff;border-radius:12px;width:min(290px,72vw);padding:10px 14px;text-align:left;font-weight:400;min-height:0;display:block}#goals b{display:block}#goals ul{list-style:none;margin:6px 0 0;padding:0;font-size:15px}#goals li{display:flex;justify-content:space-between;gap:10px;padding:3px 0}#goals li.ok{color:var(--good);font-weight:600}#goals .tip{font-size:14px;color:#4a4d60;border-top:1px solid var(--line);margin-top:6px;padding-top:6px}#goals li span:last-child{white-space:nowrap;flex:none}#goals .cur{display:none;font-size:14px;color:#4a4d60}#goals.min .cur{display:block}#goals.min ul,#goals.min .tip{display:none}
+#side{display:flex;flex-direction:column;gap:6px}#side button{background:#fff;min-width:44px;padding:0 10px;font-size:14px}#side button.on{background:var(--a);color:#fff}
+#queue{display:flex;gap:6px;flex-wrap:wrap;padding-bottom:8px}#queue button{background:#fff;font-size:14px;min-height:44px}#queue button:first-child{background:var(--b);color:#fff}
+#tools{display:flex;gap:6px;justify-content:center}#tools button{background:#fff;flex:1;max-width:150px;min-height:50px;padding:6px 8px}#tools button.on,#tools button.hot{background:var(--a);color:#fff}#tools button.call{background:var(--b);color:#fff}
+#sheet{background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:8px;max-height:46vh;overflow:auto;width:min(760px,100%);align-self:center}
+#sheet h2{font-size:22px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+.tabs{display:flex;gap:6px;margin-bottom:8px;overflow-x:auto}.tabs button{flex:none}.tabs button.on{background:var(--a);color:#fff}
+.cat{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:4px}.cat button{flex:none;width:112px;scroll-snap-align:start;padding:6px;text-align:left;font-weight:600;font-size:14px;line-height:1.2;display:flex;flex-direction:column;gap:2px;justify-content:space-between}.cat button.on{outline:3px solid var(--b)}.cat canvas{width:100%;height:70px;border-radius:7px;background:#fff}.cat small{font-weight:400;font-size:13px;color:#4a4d60}
+.meter{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;background:var(--good)}.meter i.low{background:var(--bad)}.needs{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px 14px;margin:8px 0;font-size:14px}
+.person{border-top:1px solid var(--line);padding:8px 0}.person:first-of-type{border:0}.muted{color:#4f5264;font-size:14px}
+.pie{position:fixed;z-index:4;pointer-events:none;inset:0}.pie button{position:absolute;transform:translate(-50%,-50%);background:#fff;pointer-events:auto;white-space:nowrap;box-shadow:0 2px 10px #0004;border-radius:22px;font-size:15px}.pie button.go{background:var(--a)}.pie .name{position:absolute;transform:translate(-50%,-50%);background:var(--a);color:#fff;border-radius:10px;padding:5px 12px;font-weight:700;text-align:center;max-width:190px;font-size:15px;line-height:1.2}
+#modal{position:fixed;inset:0;z-index:8;background:#14152599;display:grid;place-items:center;padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));overflow:auto}
+.card{background:#fff;border-radius:16px;width:min(540px,100%);padding:22px;max-height:100%;overflow:auto}.card h2{font-size:29px;margin-bottom:10px}.card p{margin:8px 0;max-width:62ch}.card .acts{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}.card .acts button{flex:1 1 150px}.card.story{background:var(--a);color:#fff}.card.story button{background:#fff;color:var(--ink)}
+.opt{padding:9px 0;border-top:1px solid var(--line)}.opt>div:first-child{font-weight:600}.opt.head{margin-top:8px}.seg{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap}.seg button{flex:1 1 auto;padding:6px 10px}.seg button.on{background:var(--a);color:#fff}
+.stats{display:flex;flex-wrap:wrap;gap:6px 18px;font-variant-numeric:tabular-nums;margin:6px 0 10px}.stats span b{font-size:20px}
+.tables{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.tables>div{border-radius:14px;background:var(--soft);min-height:150px;padding:8px;display:flex;flex-direction:column;gap:6px;text-align:center;font-weight:700}.tables button{background:var(--a);color:#fff;font-size:14px;padding:4px;line-height:1.15}
+#toast{position:fixed;left:50%;top:calc(76px + env(safe-area-inset-top));transform:translateX(-50%);z-index:6;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:min(440px,92vw)}#toast div{background:var(--ink);color:#fff;border-radius:10px;padding:8px 14px;text-align:center}#toast div.bad{background:var(--bad)}
+#title{position:fixed;inset:0;z-index:7;display:flex;flex-direction:column;justify-content:space-between;padding:calc(26px + env(safe-area-inset-top)) 22px calc(26px + env(safe-area-inset-bottom));background:linear-gradient(#141a3acc,#141a3a55 26%,transparent 46%,transparent 62%,#141a3acc);color:#fff}#title h1{font-size:clamp(44px,9.5vw,92px);max-width:9ch;text-shadow:0 2px 20px #0006}#title p{font-size:18px;max-width:36ch;margin-top:10px;text-shadow:0 1px 8px #000a}#title .acts{display:flex;gap:10px;flex-wrap:wrap}#title button{min-height:54px;padding:8px 26px;font-size:18px;color:var(--ink);background:#fff}#title button.hot{background:var(--b);color:#fff}
+#map{position:fixed;inset:0;z-index:9;background:#1b1f3a;color:#fff;overflow:auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}#map .in{max-width:1240px;margin:auto}#map h1{font-size:clamp(32px,5vw,48px)}#map .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));gap:14px;margin-top:18px}#map article{background:#fff;color:var(--ink);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}#map canvas{width:100%;aspect-ratio:16/10;display:block;background:#3a4068}#mapx{color:var(--ink)}#map article>div{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}#map h2{font-size:21px}#map article button{margin-top:auto}
+#ghost{display:flex;gap:8px;justify-content:center;margin-bottom:8px}#ghost button{background:#fff}#ghost button.go{background:var(--a)}
+@media(max-width:640px){#toast{top:calc(122px + env(safe-area-inset-top))}#nums{gap:10px;padding:6px 10px;font-size:15px}#clock{padding:6px 10px}#clock .serif{font-size:17px}#speed button{min-width:40px;padding:0 6px}.bar{flex-wrap:wrap}#goals{font-size:15px;padding:8px 12px;width:min(250px,66vw)}#tools button{font-size:14px;padding:6px 4px}.card{padding:18px}.card h2{font-size:25px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<canvas id="gl"></canvas><canvas id="ov"></canvas>
+<div id="ui" hidden>
+  <div class="bar"><div id="clock"><div class="serif" id="hname"></div><small id="time"></small></div><div id="nums"></div><div id="speed"><button data-s="0" aria-label="Pause">❚❚</button><button data-s="1" aria-label="Normal speed">1×</button><button data-s="2" aria-label="Double speed">2×</button></div></div>
+  <div id="mid"><button id="goals"></button><div id="side"></div></div>
+  <div id="queue"></div><div id="ghost" hidden></div><div id="sheet" class="sheet" hidden></div>
+  <div id="tools"></div>
+</div>
+<div id="toast" aria-live="polite"></div><div id="pie" class="pie" hidden></div><div id="modal" hidden></div><div id="map" hidden></div>
+<div id="title"><div><h1>Keys to the World</h1><p>Build ten hotels, look after everyone inside them, and work your way up from bellboy to legend.</p></div><div class="acts" id="start"><button disabled>Unpacking…</button></div></div>
+<script>
+/*SCRIPT*/
+</script></body></html>
