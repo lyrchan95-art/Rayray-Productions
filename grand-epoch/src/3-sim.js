@@ -1,5 +1,5 @@
 /* ---------- the running hotel. No drawing in here, so test/play.js can run it without a screen ---------- */
-let S,H,E,L0,built={},t=0,guests=[],queue=[],crowd=[],staff=[],rooms=[],piles=[],floats=[],wants=[],jobs=[],pests=[],stars=[],walls=[],anim=null,demo=true,titleOn=true,paused=false,openT=-1,goal=null,pads=[],ev=null,evWait=0,spawnT=2,deskP=0,pestT=40,starT=0,memoT=70,memoOn=null,memoAge=0,liftIn=false,stepT=0,leverT=0,dirtyMap=false,soft=false,tgt=null,hint='';
+let S,H,E,L0,built={},t=0,guests=[],queue=[],crowd=[],staff=[],rooms=[],piles=[],floats=[],wants=[],jobs=[],pests=[],stars=[],walls=[],anim=null,demo=true,titleOn=true,tour=null,paused=false,openT=-1,goal=null,pads=[],ev=null,evWait=0,spawnT=2,deskP=0,pestT=40,starT=0,memoT=70,memoOn=null,memoAge=0,liftIn=false,stepT=0,leverT=0,dirtyMap=false,soft=false,tgt=null,hint='';
 const P={x:0,z:20,y:0,a:PI,mv:0,vx:0,vz:0,boss:1,carry:[],pick:0};
 const K=()=>E.m,round5=v=>max(1,Math.round(v)),cnt=k=>H.cnt[k]||0,bump=(k,n=1)=>H.cnt[k]=cnt(k)+n;
 const PADN=['hall','s','am','st'],padOf=id=>L0.pads.find(p=>p[0]==id);
@@ -152,7 +152,7 @@ function movePlayer(dt,ix,iz,yaw){const busy=openT>=0||paused||titleOn;let l=hyp
  if(ok(nx,nz)){P.x=nx;P.z=nz}else if(ok(nx,P.z))P.x=nx;else if(ok(P.x,nz))P.z=nz;else if(hgt(P.x,P.z)==null){P.x=L0.start[0];P.z=L0.start[1]}P.y=hgt(P.x,P.z)??P.y;
  P.mv=mix(P.mv,min(1,v/8),min(1,dt*12));if(v>.5)turn(P,atan2(P.vx,P.vz),dt*14);stepT-=v*dt;if(v>1&&stepT<0){stepT=3;const q=S.era==1&&v>5.6&&(zoneAt(P.x,P.z)||{}).q&&!felt(P.x);q?snd.chirp():snd.step()}}
 const felt=x=>x<-10&&built.runner||x>10&&built.runner2;
-function step(dt){if(titleOn||paused)return;if(dirtyMap){dirtyMap=false;sync();ui.rebuild()}H.play+=dt;S.cash+=passive()*dt;const v=hypot(P.vx,P.vz);
+function step(dt){if(titleOn&&!tour||paused)return;if(dirtyMap){dirtyMap=false;sync();ui.rebuild()}H.play+=dt;S.cash+=passive()*dt;const v=hypot(P.vx,P.vz);
  if(anim){anim.t+=dt;if(anim.t>1){anim=null;ui.rebuild()}}
  goal=null;const left=padsLeft();pads=!H.open?(built.s1?[]:left.slice(0,1)):ev?[]:left.slice(0,H.ch>=3?3:2);
  for(const p of pads){const[x,z]=padXZ(p),c=cost(p),paid=H.paid[p[0]]||0;if(hypot(P.x-x,P.z-z)<1.9&&!anim&&openT<0){const q=min(S.cash,c-paid,max(c*dt/1.5,20*K()*dt));if(q>0){S.cash-=q;H.paid[p[0]]=paid+q;if(random()<dt*22)spark(P.x,P.y+1.6,P.z,(x-P.x)*2+R(-1,1),4,(z-P.z)*2+R(-1,1),-.4,C.cash,.6),snd.coin(H.paid[p[0]]/c);if(H.paid[p[0]]>=c-.01)build(p)}}}

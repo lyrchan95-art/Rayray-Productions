@@ -6,7 +6,8 @@ const proj=(x,y,z)=>{const m=VP,w=m[3]*x+m[7]*y+m[11]*z+m[15];if(w<.5)return nul
 /* the point on the ground, terraces and islands included, under a tap */
 const ground=(X,Y)=>{const u=X/W*2-1,v=1-Y/HH*2,d=[0,1,2].map(i=>V.X[i]*u+V.Y[i]*v-V.z[i]),l=hypot(...d);for(let s=2;s<140;s+=.3){const x=V.e[0]+d[0]/l*s,y=V.e[1]+d[1]/l*s,z=V.e[2]+d[2]/l*s,h=hgt(x,z);if(h!=null&&y<=h+.02&&y>h-1.2)return[x,z];if(y<-4)break}return null};
 function camera(dt){const por=W<HH;let e,l;
- if(titleOn){const a=.5+sin(t*.07)*.35,d=por?86:66;e=[sin(a)*d,20+sin(t*.1)*3,cos(a)*d-12];l=por?[0,10,-10]:[-15,11,-12]}
+ if(titleOn&&tour){const b=L0.bound,w=b[2]-b[0],d=(por?1.45:.98)*w*(cam.zoom||1),a=cam.yaw+t*.05,h=clamp(.52+(cam.off||0),.15,1.2),z=(b[1]+b[3])/2-3;e=[sin(a)*cos(h)*d,sin(h)*d,z+cos(a)*cos(h)*d];l=[0,(por?12:7)+(S.era?0:9),z]}
+ else if(titleOn){const a=.5+sin(t*.07)*.35,d=por?86:66;e=[sin(a)*d,20+sin(t*.1)*3,cos(a)*d-12];l=por?[0,10,-10]:[-15,11,-12]}
  else if(openT>=0){const k=openT/8.6,a=mix(-.55,.5,k),d=por?56:44,y0=L0.ribbon[1]*0;e=[sin(a)*d,mix(6,14,k),cos(a)*d+4];l=[0,(por?10:9)+y0,-6];cam.snap=1}
  else{const inH=P.z<L0.hallBox[3]+4||P.y>1||S.era==3,pt=clamp((inH?.86:.5)+(cam.off||0),.18,1.35),d=(inH?21:26)*(por?1.32:1)*(cam.zoom||1),k=cam.snap?1:1-Math.exp(-dt*5),k2=cam.snap?1:min(1,dt*3);cam.pit=mix(cam.pit,pt,k2);cam.d=mix(cam.d,d,k2);cam.x=mix(cam.x,P.x,k);cam.z=mix(cam.z,P.z,k);cam.py=mix(cam.py,P.y,k2);cam.y=cam.py+(inH?1:3.4);cam.snap=0;l=[cam.x,cam.y,cam.z-1];e=[cam.x+sin(cam.yaw)*cos(cam.pit)*cam.d,cam.y+sin(cam.pit)*cam.d,cam.z+cos(cam.yaw)*cos(cam.pit)*cam.d]}
  for(let g=1;g<16;g++){const h=HULL[g];let hit=false;if(h&&!titleOn&&openT<0){const m=h[6];if(P.x>h[0]-m&&P.x<h[2]+m&&P.z>h[1]-m&&P.z<h[3]+m)hit=true;for(let i=0;i<14&&!hit;i++){const s=i/13,x=mix(P.x,e[0],s),y=mix(P.y+1.2,e[1],s),z=mix(P.z,e[2],s);hit=x>h[0]-.6&&x<h[2]+.6&&z>h[1]-.6&&z<h[3]+.6&&y<h[5]&&y>h[4]}}fades[g]=clamp(fades[g]+(hit?1:-1)*dt*3.4,0,1.01)}
@@ -43,7 +44,7 @@ function movers(D){const y0=(x,z)=>hgt(x,z)??0;
 let wayT=0,wayC=null,placing=null,placeA=0,ghost=null;
 const wayTo=g=>{if(t>wayT||!wayC){wayT=t+.4;const r=route(P.x,P.z,g[0],g[1]);wayC=r&&r[0]&&hypot(r[0][0]-P.x,r[0][1]-P.z)<1.2&&r[1]?r[1]:r&&r[0]}return wayC};
 function render(dt){camera(dt);
- const night=G.night??(titleOn?.72:openT>=0?.85:ev?.8:nightness()*.85);nt=mix(nt,night,min(1,dt*1.6));const nn=nt;
+ const night=G.night??(titleOn&&!tour?.72:openT>=0?.85:ev?.8:nightness()*.85);nt=mix(nt,night,min(1,dt*1.6));const nn=nt;
  const top=mixc(E.top,rgb(S.era==3?0x1d1550:0x10204e),nn),hor=mixc(E.hor,rgb([0xd9694e,0xa85f86,0xd97a42,0xa457b0][S.era]),nn),sunc=mixc(E.sun,rgb(0xb9b4ff),nn*.8);lit=titleOn||H.open?99:openT>=0?openT*9:0;
  const D=list();movers(D);up(dyn,D,gl.DYNAMIC_DRAW);
  gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.depthMask(true);

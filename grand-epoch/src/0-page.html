@@ -57,6 +57,9 @@ button.alt{white-space:nowrap}.eras button:disabled{opacity:1!important;backgrou
 @media(max-width:899px){#ban{top:27%}}
 @media(max-width:560px){.pick button{padding:6px;font-size:13px}#left{top:calc(78px + env(safe-area-inset-top))}#right{gap:5px}#place{font-size:12px}#right button{padding:8px;font-size:15px}#stars{padding:6px 9px;gap:4px}#stars i{width:46px;height:10px}#acts button{padding:8px 12px}.pick{grid-template-columns:44px repeat(3,minmax(0,1fr))}}
 @media(max-height:480px){#left{top:calc(72px + env(safe-area-inset-top))}#goals ul{max-height:36dvh;overflow:auto}}
+#tour{position:fixed;z-index:2;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(520px,calc(100% - 20px));display:grid;gap:8px;padding:10px}
+#tour .seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.touring #top,.touring #left{visibility:hidden}
+@media(max-width:560px){#tour .seg button{padding:8px 2px;font-size:14px}}
 </style></head><body>
 <canvas id="gl"></canvas><canvas id="ov"></canvas>
 <div id="hud" hidden><div id="top"><div class="plate"><div id="cash" class="big">$0</div><div id="place"></div></div>
@@ -67,7 +70,8 @@ button.alt{white-space:nowrap}.eras button:disabled{opacity:1!important;backgrou
 <div id="goal" class="plate" role="status" hidden></div></div>
 <div id="ban"><div class="big"></div><span></span></div>
 <div id="title" class="screen"><div><h1>Grand Epoch</h1><p>Four hotels in four centuries, each built from nothing. One bag of cash, and a lift that stops at years instead of floors.</p>
-<label for="gname">Name your hotel</label><input id="gname" maxlength="18" autocomplete="off" value="The Grand Epoch"><button id="bNew" class="hot">Break ground</button><button id="bCont" class="alt" hidden>Continue</button></div></div>
+<label for="gname">Name your hotel</label><input id="gname" maxlength="18" autocomplete="off" value="The Grand Epoch"><button id="bNew" class="hot">Break ground</button><button id="bCont" class="alt" hidden>Continue</button><button id="bTour" class="alt">Test: see all hotels finished</button></div></div>
+<div id="tour" class="plate" hidden><div class="row seg"><button class="alt" data-t="0">Riviera</button><button class="alt" data-t="1">Kyoto</button><button class="alt" data-t="2">Alexandria</button><button class="alt" data-t="3">Cloudgate</button></div><div class="row"><button id="bWalk"></button><button id="bOut" class="alt"></button></div></div>
 <div id="panel" class="screen" hidden role="dialog" aria-modal="true"><div></div></div>
 <div id="warp"><div class="big">1926</div></div>
 <div id="err" class="screen" hidden><h2></h2><p></p><button id="bRe" class="hot">Reload the game</button></div>
