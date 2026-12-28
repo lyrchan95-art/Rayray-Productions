@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Grand Epoch</title>
+<meta name="claude:search" content="A 3D hotel empire tycoon game. You play the chief executive of a hotel group: build four very different hotels, one per era: a Riviera cliff, a Kyoto garden ring, a palace in Alexandria and floating islands. Hire and look after staff, furnish suites, please fussy guests, survive the big night of each chapter, then ride a time-travelling lift to the next century. Walkable, colourful, works with touch or keyboard.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+:root{--cream:#fff5e1;--teal:#0c4650;--coral:#d9482b;--ink:#12343b;color-scheme:light}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#f2b98a;color:var(--ink);font:16px/1.4 "Avenir Next",Avenir,Futura,"Century Gothic","Segoe UI",sans-serif;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}#ov{pointer-events:none}
+h1,h2,.big{font-family:"Bodoni 72",Didot,"Bodoni MT","Playfair Display",Georgia,serif;font-weight:700;margin:0;line-height:1.02}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;border-radius:10px;padding:9px 18px;background:var(--teal);color:var(--cream);font-weight:600}
+button:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+button.hot{background:var(--coral);color:#fff}button.alt{background:#eadcc0;color:var(--ink)}button:disabled{opacity:.5;cursor:default}
+[hidden]{display:none!important}
+#hud{position:fixed;inset:0;pointer-events:none;padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
+#top>.plate{flex:none}#top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.plate{background:var(--cream);border-radius:12px;padding:8px 14px;box-shadow:0 3px 0 #0c465055}
+#cash{font-size:28px;font-variant-numeric:tabular-nums}
+#place{font-size:14px}
+#right{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}#right button{pointer-events:auto;box-shadow:0 3px 0 #0c465055}
+#stars{display:flex;align-items:center;gap:6px;font-weight:600;font-variant-numeric:tabular-nums;min-height:44px}
+#stars i{display:block;width:84px;height:16px;background:linear-gradient(90deg,var(--coral) var(--p,60%),#dccbab var(--p,60%));clip-path:polygon(10% 0,13% 35%,20% 38%,14.5% 60%,16% 100%,10% 76%,4% 100%,5.5% 60%,0 38%,7% 35%,10% 0,30% 0,33% 35%,40% 38%,34.5% 60%,36% 100%,30% 76%,24% 100%,25.5% 60%,20% 38%,27% 35%,30% 0,50% 0,53% 35%,60% 38%,54.5% 60%,56% 100%,50% 76%,44% 100%,45.5% 60%,40% 38%,47% 35%,50% 0,70% 0,73% 35%,80% 38%,74.5% 60%,76% 100%,70% 76%,64% 100%,65.5% 60%,60% 38%,67% 35%,70% 0,90% 0,93% 35%,100% 38%,94.5% 60%,96% 100%,90% 76%,84% 100%,85.5% 60%,80% 38%,87% 35%,90% 0)}
+#goal{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--teal);color:var(--cream);font-weight:600;text-align:center;max-width:calc(100% - 24px);width:max-content}
+#memo{position:absolute;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));width:min(320px,calc(100% - 24px));pointer-events:auto;padding:14px 16px;border-top:8px solid var(--coral)}
+#memo p{margin:6px 0 12px}.row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1}
+.screen{position:fixed;inset:0;display:grid;align-items:center;padding:20px;overflow:auto}
+#title{align-items:end;justify-items:start;padding:clamp(18px,5vw,64px);padding-bottom:calc(clamp(18px,5vw,56px) + env(safe-area-inset-bottom));pointer-events:none}
+#title>div{pointer-events:auto;background:var(--cream);padding:24px 26px 26px;border-radius:16px;width:min(430px,100%);box-shadow:0 6px 0 #0c465066}
+#title h1{font-size:clamp(40px,9vw,58px);white-space:nowrap;color:var(--teal)}#title p{margin:10px 0 16px}
+label{display:block;font-weight:600;margin-bottom:6px}
+input{width:100%;min-height:48px;border:2px solid var(--teal);border-radius:10px;background:#fff;padding:8px 12px;margin-bottom:12px;font-size:17px;user-select:text;-webkit-user-select:text}
+#title button{width:100%;font-size:18px;min-height:54px}#title button+button{margin-top:8px}
+#panel{background:#0c4650aa;justify-items:center;z-index:5}#panel>div{background:var(--cream);border-radius:16px;padding:22px;width:min(560px,100%)}
+#panel h2{font-size:32px;color:var(--teal)}#panel h3{margin:18px 0 6px;font-size:16px}
+.eras{display:grid;gap:8px;margin-top:14px}.eras button{display:grid;grid-template-columns:86px minmax(0,1fr);gap:2px 12px;text-align:left;align-items:center;background:var(--c);color:#fff;padding:10px 14px}.eras .big{font-size:26px;grid-row:span 2}.eras small{font-size:14px;font-weight:500}
+button.alt{white-space:nowrap}.eras button:disabled{opacity:1!important;background:color-mix(in srgb,var(--c) 45%,#4d5557)}.seg button{padding:9px 6px}.seg button[aria-pressed=true]{background:var(--coral);color:#fff}
+.val{font-size:42px;color:var(--coral);margin-top:8px;font-variant-numeric:tabular-nums}
+#ban{position:fixed;left:0;right:0;top:13%;text-align:center;pointer-events:none;color:#fff;text-shadow:0 2px 0 #0c4650,0 0 26px #0c4650;padding:0 16px;opacity:0;transition:opacity .6s}#ban.on{opacity:1}#ban .big{font-size:clamp(38px,8vw,84px)}#ban span{font-size:20px;font-weight:600}
+#warp{position:fixed;inset:0;background:repeating-conic-gradient(from 0deg,#0c4650 0 9deg,#d9482b 9deg 18deg,#fff5e1 18deg 27deg);display:grid;place-items:center;clip-path:circle(0 at 50% 50%);transition:clip-path .7s ease-in;z-index:8;pointer-events:none}#warp.on{clip-path:circle(75% at 50% 50%);pointer-events:auto}
+#warp .big{background:var(--cream);color:var(--teal);padding:26px 38px;border-radius:50%;font-size:clamp(44px,11vw,96px);font-variant-numeric:tabular-nums}
+#err{z-index:10;justify-items:center;gap:12px;background:var(--cream);place-content:center;text-align:center}
+@media(max-width:560px){#cash{font-size:23px}.plate{padding:7px 11px}#stars i{width:66px;height:13px}#right button{padding:8px 12px}#place{font-size:13px;white-space:nowrap}#title>div{padding:18px}}
+@media(prefers-reduced-motion:reduce){#warp,#ban{transition:none}}
+#left{position:absolute;left:calc(12px + env(safe-area-inset-left));top:calc(92px + env(safe-area-inset-top));width:min(270px,calc(100% - 24px));display:grid;gap:8px;justify-items:start}
+#goals{pointer-events:auto;cursor:pointer;width:100%;text-align:left;background:var(--cream);color:var(--ink);font-weight:500;font-size:15px;box-shadow:0 3px 0 #0c465055;padding:10px 14px}
+#goals b{display:flex;justify-content:space-between;gap:8px;font-size:15px}#goals ul{list-style:none;margin:6px 0 0;padding:0}#goals li{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-variant-numeric:tabular-nums}#goals li.ok{opacity:.55;text-decoration:line-through}#goals.min{width:auto}#goals.min ul{display:none}
+#night{background:var(--coral);color:#fff;width:100%}#night b{display:block}#night i{display:block;height:8px;border-radius:4px;background:#ffffff44;margin-top:6px;overflow:hidden}#night i:after{content:"";display:block;height:100%;width:var(--p);background:#fff}
+#acts{position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:calc(78px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;align-items:flex-end}#acts button{pointer-events:auto;box-shadow:0 3px 0 #0c465055}#acts button[aria-pressed=true]{background:var(--coral);color:#fff}
+#memo{bottom:calc(78px + env(safe-area-inset-bottom))}
+#panel>div{max-height:calc(100dvh - 40px);overflow:auto}#panel.sheet{background:none;align-items:end;padding:10px}#panel.sheet>div{padding:16px 18px;max-height:56dvh;box-shadow:0 6px 0 #0c465066}
+.pick{display:grid;grid-template-columns:64px repeat(3,minmax(0,1fr));gap:6px;margin-top:8px;align-items:center}.pick button{padding:7px 8px;font-size:14px;line-height:1.2;text-align:left}.pick button small{display:block;font-weight:500}.pick button.on{background:var(--teal);color:var(--cream);opacity:1}
+.who{display:grid;gap:8px;margin-top:14px}.who button{text-align:left;padding:12px 16px;background:#eadcc0;color:var(--ink)}.who button b{font-size:18px}.who button span{display:block;font-weight:500}
+.list{list-style:none;margin:0;padding:0}.list li{padding:7px 0;border-top:1px solid #0c465022;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}.list li small{grid-column:1/-1;font-size:15px}.bar{width:90px;height:10px;background:#dccbab;border-radius:5px;overflow:hidden;align-self:center}.bar:after{content:"";display:block;height:100%;width:var(--p);background:var(--teal)}
+#panel p{margin:10px 0}#panel button,#memo button{white-space:normal;overflow-wrap:anywhere}#panel p+.row{margin-top:16px}@media(min-width:900px){#ban{left:300px;right:20px;top:20%}}.gl{margin:6px 0 0;padding-left:20px}
+@media(max-width:899px){#ban{top:27%}}
+@media(max-width:560px){.pick button{padding:6px;font-size:13px}#left{top:calc(78px + env(safe-area-inset-top))}#right{gap:5px}#place{font-size:12px}#right button{padding:8px;font-size:15px}#stars{padding:6px 9px;gap:4px}#stars i{width:46px;height:10px}#acts button{padding:8px 12px}.pick{grid-template-columns:44px repeat(3,minmax(0,1fr))}}
+@media(max-height:480px){#left{top:calc(72px + env(safe-area-inset-top))}#goals ul{max-height:36dvh;overflow:auto}}
+</style></head><body>
+<canvas id="gl"></canvas><canvas id="ov"></canvas>
+<div id="hud" hidden><div id="top"><div class="plate"><div id="cash" class="big">$0</div><div id="place"></div></div>
+<div id="right"><div class="plate" id="stars"><i></i><span></span></div><button id="bGuide" class="alt">Guide</button><button id="bGroup">Group</button></div></div>
+<div id="left"><button id="goals" hidden></button><div id="night" class="plate" hidden><b></b><span></span><i></i></div></div>
+<div id="acts"><button id="bFurn" class="hot" hidden>Furnish</button><button id="bSoft" class="alt" hidden>Walk softly</button><button id="bPlace" class="hot" hidden></button><button id="bTurn" class="alt" hidden>Turn</button><button id="bDeco" class="alt" hidden>Decorate</button></div>
+<div id="memo" class="plate" hidden><strong></strong><p></p><div class="row"><button class="hot"></button><button class="alt"></button></div></div>
+<div id="goal" class="plate" role="status" hidden></div></div>
+<div id="ban"><div class="big"></div><span></span></div>
+<div id="title" class="screen"><div><h1>Grand Epoch</h1><p>Four hotels in four centuries, each built from nothing. One bag of cash, and a lift that stops at years instead of floors.</p>
+<label for="gname">Name your hotel</label><input id="gname" maxlength="18" autocomplete="off" value="The Grand Epoch"><button id="bNew" class="hot">Break ground</button><button id="bCont" class="alt" hidden>Continue</button></div></div>
+<div id="panel" class="screen" hidden role="dialog" aria-modal="true"><div></div></div>
+<div id="warp"><div class="big">1926</div></div>
+<div id="err" class="screen" hidden><h2></h2><p></p><button id="bRe" class="hot">Reload the game</button></div>
+<script>
+/* any failure is shown, never silent */
+const trouble=(h,p)=>{const e=document.getElementById('err');e.children[0].textContent=h;e.children[1].textContent=p;e.hidden=false;document.getElementById('title').hidden=true};
+document.getElementById('bRe').onclick=()=>location.reload();
+let bootOK=false,errN=0;addEventListener('error',e=>{if(!e.message)return;if(!bootOK||++errN>30)trouble('The game hit a snag','Your progress is saved. Details: '+e.message.slice(0,220))});
+</script><script>
+{
+/*SCRIPT*/
+}
+</script></body></html>
