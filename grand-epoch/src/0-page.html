@@ -60,14 +60,17 @@ button.alt{white-space:nowrap}.eras button:disabled{opacity:1!important;backgrou
 #tour{position:fixed;z-index:2;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(520px,calc(100% - 20px));display:grid;gap:8px;padding:10px}
 #tour .seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.touring #top,.touring #left{visibility:hidden}
 @media(max-width:560px){#tour .seg button{padding:8px 2px;font-size:14px}}
+#right #stars{background:var(--cream);color:var(--ink)}#stars.up{outline:3px solid #6cbf6a}#stars.down{outline:3px solid var(--coral)}
+#goal{pointer-events:auto;border-radius:14px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;line-height:1.2;box-shadow:0 3px 0 #0c465055}#goal b{background:var(--cream);color:var(--ink);border-radius:9px;padding:7px 12px}#goal.on b{background:#ffd76a}#goal.wait{padding-right:16px}#goal.wait b{display:none}
+.staff{display:grid;gap:8px;margin-top:12px}.staff>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;background:#f3e6cb;border-radius:12px;padding:10px 12px}.staff small{font-size:14px;line-height:1.3;display:block}.staff .hired{background:#dfe9d6}#panel .staff button{padding:9px 14px;white-space:nowrap}
 </style></head><body>
 <canvas id="gl"></canvas><canvas id="ov"></canvas>
 <div id="hud" hidden><div id="top"><div class="plate"><div id="cash" class="big">$0</div><div id="place"></div></div>
-<div id="right"><div class="plate" id="stars"><i></i><span></span></div><button id="bGuide" class="alt">Guide</button><button id="bGroup">Group</button></div></div>
+<div id="right"><button class="plate" id="stars" aria-label="Your rating"><i></i><span></span></button><button id="bGuide" class="alt">Guide</button><button id="bGroup">Group</button></div></div>
 <div id="left"><button id="goals" hidden></button><div id="night" class="plate" hidden><b></b><span></span><i></i></div></div>
-<div id="acts"><button id="bFurn" class="hot" hidden>Furnish</button><button id="bSoft" class="alt" hidden>Walk softly</button><button id="bPlace" class="hot" hidden></button><button id="bTurn" class="alt" hidden>Turn</button><button id="bDeco" class="alt" hidden>Decorate</button></div>
+<div id="acts"><button id="bHire" class="hot" hidden>Hire staff</button><button id="bFurn" class="hot" hidden>Furnish</button><button id="bSoft" class="alt" hidden>Walk softly</button><button id="bPlace" class="hot" hidden></button><button id="bTurn" class="alt" hidden>Turn</button><button id="bDeco" class="alt" hidden>Decorate</button></div>
 <div id="memo" class="plate" hidden><strong></strong><p></p><div class="row"><button class="hot"></button><button class="alt"></button></div></div>
-<div id="goal" class="plate" role="status" hidden></div></div>
+<button id="goal" hidden><span role="status"></span><b>Go</b></button></div>
 <div id="ban"><div class="big"></div><span></span></div>
 <div id="title" class="screen"><div><h1>Grand Epoch</h1><p>Four hotels in four centuries, each built from nothing. One bag of cash, and a lift that stops at years instead of floors.</p>
 <label for="gname">Name your hotel</label><input id="gname" maxlength="18" autocomplete="off" value="The Grand Epoch"><button id="bNew" class="hot">Break ground</button><button id="bCont" class="alt" hidden>Continue</button><button id="bTour" class="alt">Test: see all hotels finished</button></div></div>

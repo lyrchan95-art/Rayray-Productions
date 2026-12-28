@@ -8,3 +8,5 @@ A walk-around 3D hotel game: four hotels in four eras, each with its own buildin
 - `node test/play.js [0-3|all] [skill 0..1] [runs]` plays the hotels without a screen, checks that every spot can be reached, and prints the minutes each hotel took.
 
 "Test: see all hotels finished" on the title screen and in the Group panel opens a throwaway copy with every hotel complete (`openTour` in `9-ui.js`). It never saves and goes back to the player's own game.
+
+`node test/play.js idle` opens each hotel, hires the first three staff and stands still for ten minutes: the rating has to hold. Drawing lives in `4-engine.js`; the finishing pass there (corner shade, lamp glow) steps down by itself on slow devices (`LV` in `9-ui.js`).

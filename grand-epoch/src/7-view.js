@@ -48,15 +48,15 @@ function render(dt){camera(dt);
  const top=mixc(E.top,rgb(S.era==3?0x1d1550:0x10204e),nn),hor=mixc(E.hor,rgb([0xd9694e,0xa85f86,0xd97a42,0xa457b0][S.era]),nn),sunc=mixc(E.sun,rgb(0xb9b4ff),nn*.8);lit=titleOn||H.open?99:openT>=0?openT*9:0;
  const D=list();movers(D);up(dyn,D,gl.DYNAMIC_DRAW);
  gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.depthMask(true);
- gl.bindFramebuffer(gl.FRAMEBUFFER,shF);gl.viewport(0,0,SM,SM);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(PD.p);gl.uniformMatrix4fv(PD.u.uL,false,LM);gl.uniform1fv(PD.u['uFade[0]'],fades);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(2,4);draw(stat);draw(dyn);gl.disable(gl.POLYGON_OFFSET_FILL);
- gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.clear(gl.DEPTH_BUFFER_BIT|gl.COLOR_BUFFER_BIT);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,shF);gl.viewport(0,0,SM,SM);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(PD.p);gl.uniformMatrix4fv(PD.u.uL,false,LM);gl.uniform1fv(PD.u['uFade[0]'],fades);gl.uniform1f(PD.u.uT,t);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(2,4);draw(stat,PD.u.uK);draw(dyn,PD.u.uK);gl.disable(gl.POLYGON_OFFSET_FILL);
+ const ps=fx>0?postSize(cv.width,cv.height):null;gl.bindFramebuffer(gl.FRAMEBUFFER,ps?ps.f[0]:null);gl.viewport(0,0,cv.width,cv.height);gl.clear(gl.DEPTH_BUFFER_BIT|gl.COLOR_BUFFER_BIT);
  const com=p=>{gl.useProgram(p.p);const u=p.u;gl.uniform3fv(u.uTop,top);gl.uniform3fv(u.uHor,hor);gl.uniform3fv(u.uSunC,sunc);if(u.uEye)gl.uniform3fv(u.uEye,V.e);gl.uniform1f(u.uNight,nn);gl.uniform1f(u.uT,t)};
  const hb=L0.hallBox;com(PM);const u=PM.u;gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniformMatrix4fv(u.uL,false,LM);gl.uniform3fv(u.uSun,SUN);gl.uniform3fv(u.uFA,E.floorA);gl.uniform3fv(u.uFB,E.floorB);gl.uniform1fv(u['uFade[0]'],fades);gl.uniform1f(u.uLitY,lit);gl.uniform1f(u.uCloud,S.era==3?1:0);gl.uniform1f(u.uWarm,built.hall&&S.era<3?.5:0);gl.uniform4f(u.uBox,...hb);gl.uniform1f(u.uBy,(hgt(0,hb[1]+1)??0)+4);
- gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,shT);gl.uniform1i(u.uSh,0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,sgT);gl.uniform1i(u.uSign,1);draw(stat);draw(dyn);
+ gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,shT);gl.uniform1i(u.uSh,0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,sgT);gl.uniform1i(u.uSign,1);gl.uniform1f(u.uDyn,0);draw(stat,u.uK);gl.uniform1f(u.uDyn,1);draw(dyn,u.uK);
  com(PQ);gl.uniform3fv(PQ.u.uX,V.X);gl.uniform3fv(PQ.u.uY,V.Y);gl.uniform3fv(PQ.u.uZ,V.z.map(c=>-c));gl.depthFunc(gl.LEQUAL);gl.bindVertexArray(ptE);gl.drawArrays(gl.TRIANGLES,0,3);
  const pt=[];if(nn>.08)for(const s of glows){if(s[5]&&fades[s[5]]>.5)continue;pt.push(s[0],s[1],s[2],s[3],...s[4],nn*.6)}for(const p of parts)pt.push(p.x,p.y,p.z,p.s,...p.c,min(1,p.l/p.m*2));
- if(pt.length){gl.useProgram(PP.p);gl.uniformMatrix4fv(PP.u.uVP,false,VP);gl.uniform1f(PP.u.uPx,cv.height*1.12);gl.bindVertexArray(ptV);gl.bindBuffer(gl.ARRAY_BUFFER,ptB);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(pt),gl.DYNAMIC_DRAW);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.drawArrays(gl.POINTS,0,pt.length/8);gl.depthMask(true)}
- overlay()}
+ if(pt.length){gl.useProgram(PP.p);gl.uniformMatrix4fv(PP.u.uVP,false,VP);gl.uniform1f(PP.u.uPx,cv.height*1.12);gl.bindVertexArray(ptV);gl.bindBuffer(gl.ARRAY_BUFFER,ptB);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(pt),gl.DYNAMIC_DRAW);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.ONE,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);gl.depthMask(false);gl.drawArrays(gl.POINTS,0,pt.length/8);gl.depthMask(true)}
+ if(ps)finish(nn);overlay()}
 const ptE=gl.createVertexArray();
 /* ---------- labels over the world: the first ones asked for win the space ---------- */
 let boxes=[];

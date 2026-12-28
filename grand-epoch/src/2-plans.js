@@ -14,8 +14,8 @@ const PLAN=[
  st:[{ty:'bag',x:7,z:15,n:'Luggage'},{ty:'bag',x:26.6,z:-22.4,n:'Cliff lift',p:'funi'},{ty:'drink',x:-15.2,z:-11.4,n:'Bar',p:'bar'}],
  rest:[-22.4,-3],spots:[[-6,8],[6,8],[-14,14],[14,14],[-8,24],[8,24],[20,32],[-18,30],[-22,0],[22,0],[-8,-23],[8,-23],[-18,-24],[18,-24],[0,-2],[24,14]],
  pads:[['hall','hall','Grand hall',100,0,0,-3],['s0','s','First suite',70,0],['s1','s','Second suite',70,0],
-  ['s2','s','Third suite',120,1],['desk','job','Receptionist',140,1,-7.4,-8],['bar','am','Cocktail bar',190,1,-15.2,-2],
-  ['eat','am','Terrace restaurant',300,2,15,2.4],['maid','job','Housekeeper',260,2,-7,-23.6],['s3','s','Fourth suite',300,2],['cap','up','Brass luggage cart',220,2,10.6,12.6],
+  ['desk','job','Receptionist',60,1,-7.4,-8],['bell','job','Bellboy',55,1,-3.8,17.6],['maid','job','Housekeeper',80,1,-7,-23.6],['s2','s','Third suite',120,1],['bar','am','Cocktail bar',190,1,-15.2,-2],
+  ['eat','am','Terrace restaurant',300,2,15,2.4],['s3','s','Fourth suite',300,2],['cap','up','Brass luggage cart',220,2,10.6,12.6],
   ['funi','up','Cliff lift for trunks',480,3,27,10],['pool','am','Sea pool',520,3,18,14.6],['rest','up','Staff room',300,3,-22.4,-.6],['s4','s','Fifth suite',430,3],
   ['hand','job','Porter',420,4,3.8,17.6],['serve','job','Barman',420,4,-11,-11],['s5','s','Sixth suite',560,4],['tower','up','Art deco tower',900,4,0,-23.4],
   ['s6','s','Beach pavilion',620,5],['maid2','job','Second housekeeper',480,5,7,-23.6],['s7','s','Second beach pavilion',700,5],['lift','lift','The Time Lift',1200,5,-14,17]]},
@@ -31,11 +31,11 @@ const PLAN=[
  st:[{ty:'wood',x:27,z:-2,n:'Firewood',p:'bath'},{ty:'wood',x:-14,z:-39.6,n:'Wood shed',p:'shed'},{ty:'green tea',x:3,z:-22.6,n:'Green tea',p:'tea'},{ty:'roast tea',x:6.4,z:-22.6,n:'Roast tea',p:'tea'},{ty:'plum tea',x:9.6,z:-22.6,n:'Plum tea',p:'tea'}],
  rest:[27,9],spots:[[0,-15],[-5,-23],[5,-8.4],[-5,-8.4],[12.6,-12],[-12.6,-12],[12.6,-20],[-12.6,-20],[0,-26.6],[0,-30.4],[8,14],[-8,14],[18,16],[-18,16],[0,24],[-26,-12],[26,-14]],
  pads:[['hall','hall','Cedar entrance hall',100,0,0,2.4],['s0','s','Crane room',70,0],['s1','s','Pine room',70,0],
-  ['s2','s','Plum room',120,1],['bath','am','Hot springs',220,1,0,-30.6],['desk','job','Hostess',150,1,-6.4,-.6],
-  ['tea','am','Tea house',330,2,6,-9],['s3','s','Wave room',300,2],['maid','job','Room attendant',270,2,-9.4,-26.6],['shed','up','Wood shed by the baths',260,2,-14,-37],
+  ['desk','job','Receptionist',60,1,-6.4,-.6],['bell','job','Bellboy',55,1,2.4,14],['maid','job','Housekeeper',80,1,-9.4,-26.6],['s2','s','Plum room',120,1],['bath','am','Hot springs',220,1,0,-30.6],
+  ['tea','am','Tea house',330,2,6,-9],['s3','s','Wave room',300,2],['shed','up','Wood shed by the baths',260,2,-14,-37],
   ['runner','up','Felt for the west corridor',420,3,-12.7,-17.8],['eat','am','Kaiseki dining room',460,3,-18.6,11.4],['s4','s','Moon room',430,3],['hand','job','Bath keeper',420,3,11.6,-37],
   ['serve','job','Tea master',450,4,11.4,-23.6],['rest','up','Staff house',330,4,27,6.4],['s5','s','Maple room',560,4],['stage','up','Lantern stage',800,4,18,12],
-  ['runner2','up','Felt for the east corridor',500,5,12.7,-17.8],['s6','s','Snow room',640,5],['maid2','job','Second attendant',480,5,9.4,-26.6],['s7','s','Cedar room',720,5],['lift','lift','The Time Lift',1300,5,0,-42.6]]},
+  ['runner2','up','Felt for the east corridor',500,5,12.7,-17.8],['s6','s','Snow room',640,5],['maid2','job','Second housekeeper',480,5,9.4,-26.6],['s7','s','Cedar room',720,5],['lift','lift','The Time Lift',1300,5,0,-42.6]]},
 /* 3. Alexandria: one long procession, gate to library, a canal down the middle. */
 {id:'alexandria',style:'A palace on one long axis, split by a canal',rule:'Rome and Egypt are not speaking. Rome sleeps on the west bank, Egypt on the east: stand at the left or right desk to choose. Keep three basins full in the heat.',
  bound:[-36,-57,36,39],start:[0,24],spawn:[0,37],ribbon:[0,11.6],desk:[[-3.4,-5.2],[3.4,-5.2]],counter:[0,-3.6,8.6,1.2],q:[0,-1.6,0,1.45],till:[7,-5.6],hallBox:[-14,-8,14,8],
@@ -49,11 +49,11 @@ const PLAN=[
  levers:[[-8,-12.6],[0,-12.8],[8,-12.6]],rest:[-29,-6],spots:[[-8,4],[8,4],[-10,14],[10,14],[-9,-19],[9,-19],[-9,-29],[9,-29],[-9,-41],[9,-41],[0,-46],[-26,8],[26,8],[0,24],[-16,28],[16,28]],
  water:[[-2.2,-20.6,2.2,-13.8],[-2.2,-32.6,2.2,-23.8],[-2.2,-44.2,2.2,-35.8]],
  pads:[['hall','hall','Hall of columns',100,0,0,1.4],['s0','s','Ibis chamber',70,0],['s1','s','Eagle chamber',70,0],
-  ['garden','up','Garden basin and palms',150,1,0,-9.6],['bath','am','Marble baths',240,1,-25,11.6],['s2','s','Lotus chamber',150,1],['desk','job','Herald',180,1,-8,-6],
-  ['eat','am','Feasting court',340,2,25,11.6],['s3','s','Laurel chamber',310,2],['maid','job','Chamberlain',280,2,-9,-46],['wheel','up','Water wheel',330,2,-30,7],
+  ['desk','job','Receptionist',60,1,-8,-6],['bell','job','Bellboy',55,1,-3.6,17],['maid','job','Housekeeper',80,1,-9,-46],['garden','up','Garden basin and palms',150,1,0,-9.6],['bath','am','Marble baths',240,1,-25,11.6],['s2','s','Lotus chamber',150,1],
+  ['eat','am','Feasting court',340,2,25,11.6],['s3','s','Laurel chamber',310,2],['wheel','up','Water wheel',330,2,-30,7],
   ['canal','up','Sluice gates',480,3,-4.8,-14.4],['rules','up','Seating law of the two banks',360,3,8,-6],['s4','s','Reed chamber',450,3],['lib','am','Little library',560,3,0,-50.6],
   ['hand','job','Water carrier',460,4,-26,1],['litter','up','Your own litter',420,4,5,20],['serve','job','Scribe',480,4,6.8,-46.4],['s5','s','Marble chamber',600,4],['rest','up','Servants\' court',340,4,-26,-8],
-  ['s6','s','Papyrus chamber',680,5],['maid2','job','Second chamberlain',500,5,9,-46],['s7','s','Forum chamber',760,5],['pharos','up','Lighthouse fire',900,5,26,-5],['lift','lift','The Time Lift',1400,5,29,6]]},
+  ['s6','s','Papyrus chamber',680,5],['maid2','job','Second housekeeper',500,5,9,-46],['s7','s','Forum chamber',760,5],['pharos','up','Lighthouse fire',900,5,26,-5],['lift','lift','The Time Lift',1400,5,29,6]]},
 /* 4. Cloudgate: floating islands and bridges. */
 {id:'cloudgate',style:'Floating islands tied together by bridges',rule:'Every island hangs from a star lamp. Catch fallen stars and feed the lamps, or the suite sinks with the guest in it.',
  bound:[-50,-56,50,38],start:[0,23],spawn:[0,34],ribbon:[0,11],desk:[[0,-6.6]],counter:[0,-4.8,4.6,1.1],q:[0,-2.8,0,1.4],till:[4.2,-6.4],hallBox:[-9,-9,9,9],
@@ -71,11 +71,11 @@ const PLAN=[
  st:[{ty:'star',x:-5.4,z:7.4,n:'Star net',p:'net'},{ty:'red potion',x:6.6,z:4.6,n:'Red potion',p:'obs'},{ty:'blue potion',x:8.6,z:1.4,n:'Blue potion',p:'obs'},{ty:'gold potion',x:9.2,z:-2.6,n:'Gold potion',p:'obs'},{ty:'bag',x:5.4,z:24,n:'Luggage'}],
  rest:[-8.6,2.4],spots:[[0,4],[-6,-3],[6,-3],[4,30],[-5,29],[0,22],[-3,8],[3,8]],farSpots:{eat:[[30,-2],[33,-2]],pool:[[-31,-2],[-34,-2]],obs:[[0,-31],[0,-27]]},
  pads:[['hall','hall','Round hall',100,0,0,2],['s0','s','Owl island',70,0,-6.4,-6.6],['s1','s','Fox island',70,0,6.4,-6.6],
-  ['desk','job','Apprentice of doors',190,1,-5.6,-7.4],['s2','s','Whale island',150,1,-8,5.4],['pool','am','Starlight pool',260,1,-9.8,-1],['s3','s','Moth island',260,1,8,5.4],
-  ['maid','job','Broom handler',300,2,4,8.4],['eat','am','Kitchen that cooks itself',360,2,9.8,-1.2],['net','up','Star net',340,2,-5,4.6],['s4','s','Heron island',400,2,-33.4,4.2],
+  ['desk','job','Receptionist',60,1,-5.6,-7.4],['bell','job','Bellboy',55,1,-3.6,25],['maid','job','Housekeeper',80,1,4,8.4],['s2','s','Whale island',150,1,-8,5.4],['pool','am','Starlight pool',260,1,-9.8,-1],['s3','s','Moth island',260,1,8,5.4],
+  ['eat','am','Kitchen that cooks itself',360,2,9.8,-1.2],['net','up','Star net',340,2,-5,4.6],['s4','s','Heron island',400,2,-33.4,4.2],
   ['obs','am','Observatory',560,3,0,-9.8],['hand','job','Lamplighter',460,3,-3,9.6],['s5','s','Stag island',500,3,33.4,4.2],['lamp','up','Longer lamp wicks',440,3,3.4,5],
   ['serve','job','Potion mixer',520,4,6,6.6],['s6','s','Lynx island',640,4,-33.4,-7.6],['rest','up','Napping cloud',360,4,-6.4,3.2],['ward','up','Anti-frog ward',560,4,0,29],
-  ['s7','s','Dragon island',760,5,33.4,-7.6],['maid2','job','Second broom handler',520,5,3.8,-8.6],['dome','up','Dome of clocks',1000,5,-3.6,-1],['lift','lift','The Time Lift',1600,5,0,-38]]}];
+  ['s7','s','Dragon island',760,5,33.4,-7.6],['maid2','job','Second housekeeper',520,5,3.8,-8.6],['dome','up','Dome of clocks',1000,5,-3.6,-1],['lift','lift','The Time Lift',1600,5,0,-38]]}];
 
 /* chapters: goals are [counter, amount, words]; night is the set piece that ends the chapter */
 const CH=[
@@ -130,10 +130,14 @@ const FOLK=[
 /* staff: two candidates per job, each with a habit */
 const TRAIT={quick:{n:'Quick',d:'Works fast, tires fast.',sp:1.35,en:1.5},steady:{n:'Steady',d:'Never fast, hardly ever tired.',sp:.95,en:.55},charm:{n:'Charming',d:'Guests leave a little happier.',mood:5},neat:{n:'Perfectionist',d:'Slower, but rooms come out spotless.',work:.75,shine:7},owl:{n:'Night owl',d:'Sleepy by day, brilliant after dark.',night:1},proud:{n:'Proud',d:'Needs praise twice as often, then works wonders.',en:1.3,praise:2},shy:{n:'Shy',d:'Quick when no guests are about.',shy:1},gossip:{n:'Gossip',d:'Stops to talk. Knows what guests like.',work:.85,mood:4,intel:1}};
 const CREW=[
- {rule:'They will tell you, loudly, when they need a rest.',desk:[['Colette','charm'],['Hugo','quick']],maid:[['Inès','neat'],['Babette','gossip']],hand:[['Big Marcel','steady'],['Tino','quick']],serve:[['Raymond','owl'],['Josie','charm']],maid2:[['Claudine','steady'],['Fifi','quick']]},
- {rule:'They will never admit to being tired. Watch for a bowed head.',desk:[['Kiku','charm'],['Sadako','steady']],maid:[['Ohana','shy'],['Tomoe','neat']],hand:[['Old Genji','steady'],['Rokuro','proud']],serve:[['Master Sen','neat'],['Yuki','quick']],maid2:[['Mitsu','quick'],['Ume','steady']]},
- {rule:'Paid in bread and compliments. Praise goes twice as far.',desk:[['Philo','gossip'],['Berenike','proud']],maid:[['Tahat','steady'],['Zosime','neat']],hand:[['Hapi','quick'],['Bes','steady']],serve:[['Young Euclid','proud'],['Iras','quick']],maid2:[['Nefret','charm'],['Dion','quick']]},
- {rule:'They use magic. It is very fast, and now and then it goes wrong.',desk:[['Pim','quick'],['Ottoline','charm']],maid:[['Broomhilda','steady'],['Wick','quick']],hand:[['Ember','quick'],['Tallow','steady']],serve:[['Doctor Froth','proud'],['Quill','neat']],maid2:[['Sweep','owl'],['Mop','charm']]}];
+ {rule:'They will tell you, loudly, when they need a rest.',bell:[['Pip','quick'],['Anselme','steady']],desk:[['Colette','charm'],['Hugo','quick']],maid:[['Inès','neat'],['Babette','gossip']],hand:[['Big Marcel','steady'],['Tino','quick']],serve:[['Raymond','owl'],['Josie','charm']],maid2:[['Claudine','steady'],['Fifi','quick']]},
+ {rule:'They will never admit to being tired. Watch for a bowed head.',bell:[['Taro','steady'],['Isamu','quick']],desk:[['Kiku','charm'],['Sadako','steady']],maid:[['Ohana','shy'],['Tomoe','neat']],hand:[['Old Genji','steady'],['Rokuro','proud']],serve:[['Master Sen','neat'],['Yuki','quick']],maid2:[['Mitsu','quick'],['Ume','steady']]},
+ {rule:'Paid in bread and compliments. Praise goes twice as far.',bell:[['Little Ptah','quick'],['Marcus','charm']],desk:[['Philo','gossip'],['Berenike','proud']],maid:[['Tahat','steady'],['Zosime','neat']],hand:[['Hapi','quick'],['Bes','steady']],serve:[['Young Euclid','proud'],['Iras','quick']],maid2:[['Nefret','charm'],['Dion','quick']]},
+ {rule:'They use magic. It is very fast, and now and then it goes wrong.',bell:[['Nimbus','quick'],['Bartleby','steady']],desk:[['Pim','quick'],['Ottoline','charm']],maid:[['Broomhilda','steady'],['Wick','quick']],hand:[['Ember','quick'],['Tallow','steady']],serve:[['Doctor Froth','proud'],['Quill','neat']],maid2:[['Sweep','owl'],['Mop','charm']]}];
+
+/* what each job takes off your hands, for the hiring panel */
+const JOBDO={bell:['Carries trunks to the suites and brings you the takings','Brings firewood to the baths and brings you the takings','Carries water to the basins and brings you the takings','Carries trunks and stars, and brings you the takings'],
+ maid:'Cleans suites after guests leave and picks up the tips',maid2:'Shares the cleaning',desk:'Checks guests in, so you can leave the desk',hand:['Shares the trunks','Shares the firewood','Shares the water','Shares the stars and trunks'],serve:['Takes drinks to guests','Takes the right tea to guests','Takes the right scroll to guests','Takes the right potion to guests']};
 
 /* suite furnishing: four places, three tastes */
 const TASTE=['Calm','Grand','Playful'],SLOT=[['Bed',34],['Light',22],['Seat',26],['Wall',30]];
