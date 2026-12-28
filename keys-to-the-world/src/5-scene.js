@@ -12,7 +12,14 @@ class Scene {
       const y = L.y, zo = L.z || 0; B.lv = l;
       for (let z = 0; z < S.D; z++) for (let x = 0; x < S.W; x++) {
         const c = S.at(l, x, z); if (c === ' ') continue; B.at(x, y, z + zo); B.lit = 0; B.ax = 0; const fog = id === 'marrakech' && !S.s.L.seen[z * S.W + x];
-        if (fog) { B.add('box', 0, -.3, 0, 1, 1.5, 1, mix3(P.wall, P.ground, .5), 6); continue; }
+        if (fog) { // unexplored parts are closed roofs, one small house to every 3 x 3 squares
+          const bx = x / 3 | 0, bz = z / 3 | 0, r = Math.abs(Math.sin(bx * 12.99 + bz * 78.23) * 43758.5) % 1, H = 1.05 + (r * 5 | 0) * .2, wall = mix3(P.wall, [P.ground, P.white, P.wall][(r * 37 | 0) % 3], .22 + r * .3), top = H - .3;
+          B.add('box', 0, -.3, 0, 1, H, 1, wall, 6);
+          const same = (dx, dz) => ((x + dx) / 3 | 0) === bx && ((z + dz) / 3 | 0) === bz && x + dx >= 0 && z + dz >= 0 && S.at(l, x + dx, z + dz) !== ' ' && !S.s.L.seen[(z + dz) * S.W + x + dx];
+          for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!same(dx, dz)) B.add('box', dx * .45, top, dz * .45, dx ? .1 : 1, .16, dx ? 1 : .1, mix3(wall, P.white, .35), 6);
+          if (x % 3 === 1 && z % 3 === 1) { const k = r * 100 % 6 | 0; if (k < 2) B.add('dome', 0, top, 0, 1.7, .8, 1.7, mix3(P.white, P.wall, .25), 6); else if (k === 2) B.add('box', .1, top, .1, 1.5, .03, .9, this.col('trim'), 0); else if (k === 3) { B.add('cyl', -.2, top, 0, .5, .55, .5, mix3(P.wall, P.ink, .25), 0); B.add('ball', .5, top + .1, .5, .5, .5, .5, hex(0x5f9e5a), 0); } else if (k === 4) B.add('box', 0, top, 0, .95, .06, .95, P.ink, 0); }
+          continue;
+        }
         if (/[A-Z]/.test(c)) { const own = S.s.plots[c]; B.lit = own ? 1 : 0; const k = own && own.kind; B.add('box', 0, -.22, 0, 1, .22, 1, own ? k === 'kitchen' || (k === 'special' && id !== 'riviera') ? P.white : id === 'desert' ? P.floor : P.floor : mix3(P.floor, P.ground, .55), own ? (k === 'kitchen' ? 9 : st.room) : 14); }
         else if (/[.$&\d]/.test(c)) { B.lit = 1; B.add('box', 0, -.22, 0, 1, .22, 1, P.hall, st.hall); }
         else if (c === ',' || c === '@' || c === '%') B.add('box', 0, -.22, 0, 1, .2, 1, id === 'sky' ? P.hall : id === 'riviera' ? P.white : mix3(P.ground, P.hall, .5), id === 'riviera' ? 4 : id === 'sky' ? 7 : 6);
