@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Paper Week</title>
+  <meta name="claude:search" content="A read-only monitor for a one-week, $1,000 paper trading test. Shows the account value as a line chart against the same money in SPY, daily results, holdings and orders. Shows sample prices until the week starts. Also: trading dashboard, portfolio tracker.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top watch-top">
+    <h1>Paper Week</h1>
+    <p id="stamp" class="muted">Loading</p>
+    <p id="mode" class="tag" hidden></p>
+  </header>
+  <main class="desk watch" id="desk" hidden>
+    <section class="result" aria-label="Result">
+      <div class="headline">
+        <div><p class="muted" id="value-label"></p><p class="value" id="value"></p></div>
+        <dl class="facts" id="facts"></dl>
+      </div>
+      <div class="legend" aria-hidden="true">
+        <span><i class="key you"></i>Paper account</span><span><i class="key spy"></i>$1,000 in SPY</span>
+      </div>
+      <div id="chart" class="chart"></div>
+      <div id="days" class="days"></div>
+    </section>
+    <section class="book">
+      <h2>Holdings</h2><div id="holdings"></div>
+      <h2>Orders</h2><div id="orders"></div>
+    </section>
+  </main>
+  <script type="module" src="monitor.js"></script>
+</body>
+</html>

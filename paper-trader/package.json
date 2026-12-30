@@ -9,6 +9,7 @@
   },
   "scripts": {
     "start": "node server.js",
+    "desk": "node cli.js",
     "demo": "node server.js --demo",
     "test": "node --test test/*.test.js",
     "test:mcp": "node --test test/mcp.integration.js"

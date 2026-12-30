@@ -11,6 +11,8 @@
   --down: light-dark(#c42b2c, #f07f80);
   --warn: light-dark(#fff3d6, #3b2f12);
 }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, sans-serif; font-variant-numeric: tabular-nums; }
@@ -89,6 +91,9 @@ table { width: 100%; border-collapse: collapse; }
 th, td { text-align: right; padding: 6px 0 6px 16px; border-top: 1px solid var(--line); white-space: nowrap; height: 48px; }
 th { font-weight: 500; font-size: 14px; color: var(--muted); border-top: 0; height: auto; }
 th:first-child, td:first-child { text-align: left; padding-left: 0; }
+
+.desk.watch { grid-template-columns: minmax(0, 1fr); max-width: 900px; }
+.watch-top { max-width: 900px; }
 
 @media (max-width: 860px) {
   .desk { grid-template-columns: minmax(0, 1fr); padding-inline: 16px; }

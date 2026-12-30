@@ -43,3 +43,7 @@ The first start downloads the MCP server, so allow it a minute. Press **Start th
 ## Tests
 
 `npm test` covers the accounting, budget and API. `npm run test:mcp` drives the real MCP server against a fake Alpaca API.
+
+## Without the page
+
+`node cli.js start | plan | follow | state [file]` runs the same desk from a terminal. `follow` places the signal's orders. `artifact/` is a read-only monitor for claude.ai: it shows the state saved to its database, and holds no keys.

@@ -9,7 +9,7 @@ import { createDemo } from './lib/demo.js';
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const FILES = {
   '/': ['index.html', 'text/html'], '/app.js': ['app.js', 'text/javascript'],
-  '/chart.js': ['chart.js', 'text/javascript'], '/style.css': ['style.css', 'text/css'],
+  '/view.js': ['view.js', 'text/javascript'], '/chart.js': ['chart.js', 'text/javascript'], '/style.css': ['style.css', 'text/css'],
 };
 
 export function fileStore(path) {
