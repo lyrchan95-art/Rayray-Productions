@@ -14,7 +14,6 @@ export const ENERGY_PER_HOUR = 25;
 export const HP_PCT_PER_HOUR = 1;
 
 export const EXPLORE_ENERGY = 8;
-export const TRAIN_ENERGY = 15;
 export const REST_ENERGY = 45;
 export const REST_HP = 1;
 /** below this share of health a companion is worn out: the game suggests a nap before another trip */

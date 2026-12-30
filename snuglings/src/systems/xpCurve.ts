@@ -16,8 +16,6 @@ export const PARTED_SHARE = 0.2;
 /** Losing still teaches something. */
 export const LOSS_SHARE = 0.3;
 
-export const xpForTraining = (level: number, score: number): number => Math.max(1, Math.round((3 + 1.3 * level) * (0.4 + 0.8 * score)));
-
 /** A cared-for companion learns faster. Neglect never slows it below 1x. */
 export function careXpBonus(c: Pick<Companion, 'happiness' | 'hunger' | 'energy'>): number {
   return 1 + (c.happiness >= 70 ? 0.15 : 0) + (c.hunger >= 70 ? 0.1 : 0);

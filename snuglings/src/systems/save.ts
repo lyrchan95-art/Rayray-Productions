@@ -40,6 +40,8 @@ export interface SaveData {
   muted: boolean;
   /** the care drawer at home is folded away */
   drawerShut: boolean;
+  /** bouts wait for you: no countdowns, and every strike lands well */
+  calm: boolean;
   lastTick: number;
 }
 
@@ -51,7 +53,7 @@ export const newSave = (now: number): SaveData => ({
   inventory: { ...STARTING_INVENTORY }, book: {}, zoneWins: {}, zonesSeen: ['sunpetal-meadow'], keepsakes: [], decor: [], sinceStarling: 0,
   counters: zeroCounters(), gift: { lastDay: '', index: 0 },
   quests: { day: '', ids: [], progress: zeroCounters(), claimed: [], bonus: false },
-  achievements: [], muted: false, drawerShut: false, lastTick: now,
+  achievements: [], muted: false, drawerShut: false, calm: false, lastTick: now,
 });
 
 type Dict = Record<string, unknown>;
@@ -166,6 +168,7 @@ export function sanitize(raw: unknown, now: number): SaveData {
     achievements: unique(strings(d.achievements).filter((id) => ACHIEVEMENTS.some((a) => a.id === id))),
     muted: d.muted === true,
     drawerShut: d.drawerShut === true,
+    calm: d.calm === true,
     // A clock set back must not freeze time, and a clock set forward must not bank it.
     lastTick: num(d.lastTick, now, 0, now),
   };

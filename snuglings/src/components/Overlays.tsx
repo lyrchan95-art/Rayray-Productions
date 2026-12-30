@@ -73,6 +73,8 @@ export function SettingsSheet() {
     <Sheet title="Settings" onClose={ui.close}>
       <div className="space-y-5">
         <Button className="w-full" icon={g.muted ? 'sound-off' : 'sound-on'} aria-pressed={!g.muted} onClick={g.toggleMute}>Sound is {g.muted ? 'off' : 'on'}</Button>
+        <Button className="w-full" icon="moon" aria-pressed={g.calm} onClick={g.toggleCalm}>Unhurried bouts {g.calm ? 'on' : 'off'}</Button>
+        <p className="px-2 text-center text-[13px] font-semibold text-ink-soft">No countdowns in the ring. Take as long as you like to answer.</p>
         <div className="space-y-2.5"><h3 className="text-lg">Keep your game safe</h3><p className="text-[15px] text-ink-soft">Your game saves in this browser. A save code moves it to another one.</p>
           <Button className="w-full" onClick={() => void copy()}>Copy save code</Button>
           <label className="block text-sm font-bold">Paste a save code<textarea value={code} onChange={(e) => setCode(e.target.value)} rows={3} className="mt-1 w-full rounded-pill border-2 border-ink/15 bg-white p-3 text-base font-normal" /></label>

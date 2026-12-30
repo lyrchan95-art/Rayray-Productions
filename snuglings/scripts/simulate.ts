@@ -3,28 +3,24 @@ import { SPECIES } from '../src/data/companions';
 import { ITEMS } from '../src/data/items';
 import { RIVALS, type Foe } from '../src/data/rivals';
 import { ZONES } from '../src/data/zones';
-import { availableMoves, bestMove, createBattle, makeFighter, makeWild, nextFoe, replaceFainted, takeTurn } from '../src/systems/battleEngine';
+import { createBattle, makeFighter, makeWild, nextFoe, replaceFainted } from '../src/systems/battleEngine';
+import { foeFighter } from '../src/systems/bout';
 import { catchChance, throwOrb } from '../src/systems/catchRate';
 import { ANSWER, approach, APPROACHES, startMeeting, turnedDown } from '../src/systems/meeting';
-import { addTraining } from '../src/systems/training';
 import { pick, pickWeighted, randInt, seededRng, type Rng } from '../src/systems/rng';
 import { canEvolve } from '../src/systems/stats';
 import { addXp, xpForBattle, xpToNext } from '../src/systems/xpCurve';
 import type { Companion, SpeciesId, Zone } from '../src/types';
 import { companion } from '../tests/helpers';
+import { CASUAL, PASSIVE, playTurn, SHARP, talkBack, type Skill } from '../tests/player';
 
 const N = Number(process.argv[2] ?? 1000);
-/** a casual player: picks a sensible move most of the time, taps anything otherwise */
-const SENSIBLE = 0.7;
 const LINES: Record<string, SpeciesId[]> = { Emberkit: ['emberkit', 'emberlynx', 'emberlord'], Sproutle: ['sproutle', 'mossback', 'elderoot'], Bubblit: ['bubblit', 'puddlefin', 'tidequeen'] };
 const stageAt = (line: SpeciesId[], lv: number): SpeciesId => line[lv >= 18 ? 2 : lv >= 8 ? 1 : 0] ?? 'emberkit';
 
 function fight(c: Companion, wildId: SpeciesId, wildLv: number, rng: Rng) {
-  let s = createBattle(makeFighter(c), makeWild(wildId, wildLv));
-  while (!s.over && s.turn < 200) {
-    const move = rng() < SENSIBLE ? bestMove(s.player, s.wild) : pick(rng, availableMoves(s.player));
-    s = takeTurn(s, { kind: 'move', move }, rng).state;
-  }
+  let s = createBattle(makeFighter(c), makeWild(wildId, wildLv), rng);
+  while (!s.over && s.turn < 200) s = playTurn(s, rng);
   return s;
 }
 const wildIn = (z: Zone, rng: Rng) => pickWeighted(rng, z.wild.map((w) => ({ value: w.species, weight: w.weight })));
@@ -46,15 +42,15 @@ function meet(wildId: SpeciesId, edge: number, rng: Rng) {
 }
 
 /** A whole rival bout: the lead goes first and up to `bench` friends step in after it. */
-function bout(party: Companion[], team: readonly Foe[], rng: Rng): boolean {
-  const [first, ...bench] = party; const foes = [...team]; const foe = foes.shift();
+function bout(party: Companion[], team: readonly Foe[], rng: Rng, zone: Zone, rung: number, skill: Skill = CASUAL): boolean {
+  const [first, ...bench] = party; let i = 0; let talked = false; const foe = foeFighter(zone.id, rung, team, 0);
   if (!first || !foe) return false;
-  let s = createBattle(makeFighter(first), makeWild(foe.species, foe.level));
+  let s = createBattle(makeFighter(first), foe, rng);
   for (;;) {
-    while (!s.over) s = takeTurn(s, { kind: 'move', move: rng() < SENSIBLE ? bestMove(s.player, s.wild) : pick(rng, availableMoves(s.player)) }, rng).state;
-    if (s.over === 'won') { const next = foes.shift(); if (!next) return true; s = nextFoe(s, makeWild(next.species, next.level)); if (s.over !== 'lost') continue; }
+    while (!s.over) { s = playTurn(s, rng, skill); if (!s.over && !talked && s.wild.hp < s.wild.maxHp * 0.55) { talked = true; s = talkBack(s, rng, skill); } }
+    if (s.over === 'won') { const next = foeFighter(zone.id, rung, team, ++i); if (!next) return true; s = nextFoe(s, next, rng); if (s.over !== 'lost') continue; }
     const sub = bench.shift(); if (!sub) return false;
-    s = replaceFainted(s, makeFighter(sub));
+    s = replaceFainted(s, makeFighter(sub), rng);
   }
 }
 
@@ -105,24 +101,24 @@ for (const sp of ['petalit', 'shadowmoth', 'starling'] as SpeciesId[]) for (cons
   console.log(`| ${SPECIES[sp].name} | ${ITEMS[orb].name} | ${trust} | ${(chance * 100).toFixed(1)}% | ${(ok / 10).toFixed(1)}% |`);
 }
 
-console.log('\nRivals: win % for the average starter. "Alone" is the lead at the top level of the rival team. "Trained" adds a full set of drills for that level. "Party" adds three local companions one level lower.\n');
-console.log('| Age | Rival | Lv | Alone | Trained | Party | Flag |\n|---|---|---|---|---|---|---|');
+console.log('\nRivals: win % for the average starter. "Alone" is the lead at the top level of the rival team. "Party" adds three local companions one level lower. "Hands off" is that party with a player who ignores every prompt, and "Sharp" is one who reads nine blows in ten.\n');
+console.log('| Age | Rival | Lv | Alone | Party | Hands off | Sharp | Flag |\n|---|---|---|---|---|---|---|---|');
 for (const z of ZONES) for (const [i, r] of RIVALS[z.id].entries()) {
-  const lv = Math.max(...r.team.map((f) => f.level)); const rng = seededRng(31 + i); const wins = [0, 0, 0]; const n = Math.round(N / 2);
+  const lv = Math.max(...r.team.map((f) => f.level)); const rng = seededRng(31 + i); const wins = [0, 0, 0, 0]; const n = Math.round(N / 2);
   const at = Math.max(3, lv);
   for (let k = 0; k < n; k++) {
     const line = pick(rng, Object.values(LINES)); const me = companion(stageAt(line, at), at);
-    let training = me.training; for (const stat of ['atk', 'spd'] as const) training = addTraining({ level: at, training }, stat, 10).training;
     const pals = [0, 1, 2].map(() => companion(pick(rng, z.wild).species, Math.max(1, at - 1)));
-    if (bout([me], r.team, rng)) wins[0] = (wins[0] ?? 0) + 1;
-    if (bout([{ ...me, training }], r.team, rng)) wins[1] = (wins[1] ?? 0) + 1;
-    if (bout([me, ...pals], r.team, rng)) wins[2] = (wins[2] ?? 0) + 1;
+    if (bout([me], r.team, rng, z, i)) wins[0] = (wins[0] ?? 0) + 1;
+    if (bout([me, ...pals], r.team, rng, z, i)) wins[1] = (wins[1] ?? 0) + 1;
+    if (bout([me, ...pals], r.team, rng, z, i, PASSIVE)) wins[2] = (wins[2] ?? 0) + 1;
+    if (bout([me, ...pals], r.team, rng, z, i, SHARP)) wins[3] = (wins[3] ?? 0) + 1;
   }
-  const [a, b, c] = wins.map((w) => Math.round((100 * w) / n)); const last = r.team.length > 1;
+  const [a, b, c, d] = wins.map((w) => Math.round((100 * w) / n)); const last = r.team.length > 1;
   // One against one is fair alone. Bigger teams need a party, and must be beatable with one.
-  const bad = last ? (c ?? 0) < 55 : (a ?? 0) < 40 || (a ?? 0) > 95 && i > 0;
+  const bad = last ? (b ?? 0) < 55 : (a ?? 0) < 40 || (a ?? 0) > 95 && i > 0;
   if (bad) flags++;
-  console.log(`| ${z.name} | ${r.name} | ${lv} | ${a} | ${b} | ${c} | ${bad ? 'CHECK' : 'ok'} |`);
+  console.log(`| ${z.name} | ${r.name} | ${lv} | ${a} | ${b} | ${c} | ${d} | ${bad ? 'CHECK' : 'ok'} |`);
 }
 
 console.log('\nBattles per level (on-level wins, no care bonus)\n');

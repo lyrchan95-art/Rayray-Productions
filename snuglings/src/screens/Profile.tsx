@@ -7,7 +7,6 @@ import { CompanionSprite } from '../components/CompanionSprite';
 import { Spinner } from '../components/Spinner';
 import { Button, hpTone, Meter, Sheet, Tabs, TypeBadge, useDialog } from '../components/ui';
 import { SPECIES, SPECIES_LIST } from '../data/companions';
-import { DRILLS } from '../data/drills';
 import { ITEM_LIST } from '../data/items';
 import { MOVES } from '../data/moves';
 import { TYPE_INFO } from '../data/ui';
@@ -18,8 +17,8 @@ import { isNapping } from '../systems/care';
 import { nextForm, partnersFor, powerOf } from '../systems/combine';
 import { NICKNAME_MAX, PARTY_SIZE } from '../systems/save';
 import { sound } from '../systems/sound';
-import { BLOOM_LEVELS, canEvolve, knownMoves, statsAt } from '../systems/stats';
-import { MAX_PER_STAT, statsOf, STATS, trainedPoints, TRAIN_STEP } from '../systems/training';
+import { BLOOM_LEVELS, canEvolve, knownMoves } from '../systems/stats';
+import { statsOf, STATS, trainedPoints, TRAIN_STEP } from '../systems/training';
 import { MAX_LEVEL, xpToNext } from '../systems/xpCurve';
 import type { Species } from '../types';
 
@@ -33,6 +32,7 @@ const familyOf = (sp: Species): Species[] => {
   return line;
 };
 /** The strongest a stat gets, so bars can be compared between companions. */
+const STAT_NAME = { atk: 'Attack', def: 'Defense', spd: 'Speed' } as const;
 const BEST = 95;
 
 export function Profile({ uid }: { uid: string }) {
@@ -43,12 +43,10 @@ export function Profile({ uid }: { uid: string }) {
   const [renaming, setRenaming] = useState(false);
   const [draft, setDraft] = useState(c?.nickname ?? '');
   const [swapping, setSwapping] = useState(false);
-  const [resetting, setResetting] = useState(false);
   const { ref, present } = useDialog(ui.close);
   if (!c) return null;
   const sp = SPECIES[c.speciesId];
   const st = statsOf(c);
-  const plain = statsAt(c.speciesId, c.level);
   const tint = TYPE_INFO[sp.types[0]].tint;
   const inParty = g.party.includes(uid);
   const isLead = g.party[0] === uid;
@@ -93,12 +91,9 @@ export function Profile({ uid }: { uid: string }) {
           {view === 'stats' && <div role="tabpanel" aria-label="Stats" className="mt-4 space-y-3">
             <p className="flex items-baseline justify-between rounded-pill bg-white px-4 py-2.5 shadow-soft"><span className="text-[15px] font-bold">Power</span><span className="font-display text-2xl font-bold leading-none tabular-nums">{powerOf(c)}</span></p>
             <div className="flex items-center gap-3 text-[15px] font-bold"><span className="w-20">Health</span><Meter value={c.hp} max={st.hp} tone={hpTone(c.hp, st.hp)} label="Health" showNumber /></div>
-            {STATS.map((id) => <div key={id} className="flex items-center gap-3 text-[15px] font-bold"><span className="w-20">{DRILLS[id].stat}</span><Meter value={st[id]} max={BEST} tone={id === 'atk' ? '#ee7a5c' : id === 'def' ? '#3fa57d' : '#4a90dc'} label={DRILLS[id].stat} /><span className="w-19 text-right tabular-nums">{Math.round(st[id])}{c.training[id] > 0 && <span className="ml-1 text-[13px] text-mint-deep">+{Math.round(c.training[id] * TRAIN_STEP * 100)}%</span>}</span></div>)}
+            {STATS.map((id) => <div key={id} className="flex items-center gap-3 text-[15px] font-bold"><span className="w-20">{STAT_NAME[id]}</span><Meter value={st[id]} max={BEST} tone={id === 'atk' ? '#ee7a5c' : id === 'def' ? '#3fa57d' : '#4a90dc'} label={STAT_NAME[id]} /><span className="w-19 text-right tabular-nums">{Math.round(st[id])}{c.training[id] > 0 && <span className="ml-1 text-[13px] text-mint-deep">+{Math.round(c.training[id] * TRAIN_STEP * 100)}%</span>}</span></div>)}
             {remedies.length > 0 && c.hp < st.hp && <div className="flex flex-wrap gap-2">{remedies.map((i) => <button key={i.id} type="button" onClick={() => tell(g.healWith(uid, i.id), 'Much better.')} className="press flex min-h-11 items-center gap-1.5 rounded-pill bg-white px-2.5 text-sm font-bold"><AssetImage kind="items" id={i.assetId} className="size-7" eager />{i.name} ({g.inventory[i.id]})</button>)}</div>}
-            <div className="rounded-card bg-white p-3.5 shadow-soft"><p className="text-[14px] font-bold">{trainedPoints(c.training) === 0 ? 'No drills yet. Each one raises a stat for good.' : `${trainedPoints(c.training)} training points. Up to ${MAX_PER_STAT} in one stat.`}</p>
-              {resetting ? <div className="mt-2.5"><p className="text-[14px]">All drill points go back to zero, and you can choose a new style. Sure?</p><div className="mt-2 grid grid-cols-2 gap-2"><Button onClick={() => setResetting(false)}>Keep them</Button><Button tone="coral" onClick={() => { g.retrain(uid); setResetting(false); ui.toast('Ready for a new style.', 'good'); }}>Start fresh</Button></div></div>
-                : <div className="mt-2.5 flex flex-wrap gap-2">{inParty && <Button tone="plum" icon="drill" onClick={() => { g.setLead(uid); ui.setTab('train'); }}>Train</Button>}{trainedPoints(c.training) > 0 && <Button className="bg-lavender-soft" onClick={() => setResetting(true)}>Change style</Button>}{!inParty && <p className="self-center text-[14px] font-semibold text-ink-soft">Bring it to your party to train.</p>}</div>}</div>
-            {trainedPoints(c.training) > 0 && <p className="text-[13px] font-semibold text-ink-soft">Without drills: {STATS.map((id) => `${DRILLS[id].stat} ${Math.round(plain[id])}`).join(', ')}.</p>}
+            {trainedPoints(c.training) > 0 && <p className="text-[13px] font-semibold text-ink-soft">The green numbers are from earlier drills. They still count.</p>}
           </div>}
           {view === 'moves' && <div role="tabpanel" aria-label="Moves" className="mt-4"><p className="text-[14px] font-bold text-ink-soft">{c.moves.length} of 4 in use. Tap to change.</p>
             <ul className="mt-2 grid grid-cols-1 gap-2">{known.map((id) => { const m = MOVES[id]; const on = c.moves.includes(id); return (

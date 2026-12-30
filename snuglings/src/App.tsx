@@ -16,7 +16,6 @@ import { Meet } from './screens/Meet';
 import { Party } from './screens/Party';
 import { Profile } from './screens/Profile';
 import { Ring } from './screens/Ring';
-import { Train } from './screens/Train';
 import { Shop } from './screens/Shop';
 import { WorldMap } from './screens/WorldMap';
 import { useGame } from './store/gameStore';
@@ -26,7 +25,7 @@ import { setMuted, wakeSound } from './systems/sound';
 import type { ZoneId } from './types';
 
 const NAV: { id: Tab; icon: UiIconId; label: string }[] = [
-  { id: 'home', icon: 'home', label: 'Home' }, { id: 'map', icon: 'map', label: 'Explore' }, { id: 'train', icon: 'drill', label: 'Train' }, { id: 'fight', icon: 'bout', label: 'Fight' }, { id: 'party', icon: 'party', label: 'Party' }, { id: 'shop', icon: 'shop', label: 'Shop' },
+  { id: 'home', icon: 'home', label: 'Home' }, { id: 'map', icon: 'map', label: 'Explore' }, { id: 'fight', icon: 'bout', label: 'Fight' }, { id: 'party', icon: 'party', label: 'Party' }, { id: 'shop', icon: 'shop', label: 'Shop' },
 ];
 
 /** The best-fitting open zone for whoever leads. */
@@ -63,7 +62,6 @@ export function App() {
               <div className="contents" inert={ui.dialogs > 0 || ui.encounter !== null || ui.bout !== null || ui.evolving !== null || ui.combining !== null}>
               {ui.tab === 'home' && <Home zoneForExplore={suggestedZone(lead?.level ?? 1, topLevel(g))} />}
               {ui.tab === 'map' && <WorldMap zoneId={zone} />}
-              {ui.tab === 'train' && <Train />}
               {ui.tab === 'fight' && <Ring zoneId={zone} />}
               {ui.tab === 'party' && <Party />}
               {ui.tab === 'book' && <Book />}

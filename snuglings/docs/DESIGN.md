@@ -26,9 +26,8 @@ Plum means "this is the thing to do". One plum button per screen. A care action 
 | Home | "Someone is happy I'm here" | Whatever the line beside it suggests | The only plum button. If a need is low, that care button pulses. |
 | Map | "What is over there?" | Explore this zone | The gold pin stands on your zone, and the card below holds one button. |
 | Meeting | "Easy now" | Answer its mood | One line says how it feels, and three buttons sit below it. |
-| Train | "What kind is it?" | Start a drill | Three cards, one stat each, with the number you are raising. |
 | Fight | "Who is next?" | Step into the ring | The next rival fills the top card. |
-| Bout | "I have a plan" | Pick a move | Four large move cards, each with power dots, what it does and whether it is strong here. The +20% chip marks a move that keeps the Rhythm. |
+| Bout | "I saw that coming" | Pick a move, then answer theirs | Four large move cards, each with power dots, what it does and whether it is strong here. The +20% chip marks a move that keeps the Rhythm. |
 | Result | "One more" | The next sensible step | One wide button: explore more, the next rival, rest, or an evolution. |
 | Profile | "That one is mine" | Turn it | It turns once by itself on arrival, then follows your finger. |
 | Party | "My team" | Tap a companion | The whole card is the button. |
@@ -39,7 +38,7 @@ Plum means "this is the thing to do". One plum button per screen. A care action 
 These are for adults, so they keep their composure: heavy lids, a level mouth or half a smirk, deep colours, dark feet and ear tips. A smile only shows for a moment, after you have done something for them.
 
 ### Home
-The room fills the top (day, evening from 6pm, night from 10pm) with the companion on its cushion. Top bar: portrait, best level, XP, coins, gems. Greeting by time of day and one line about the companion's mood. A name plate with health and a mood chip sit at the foot of the room, and party friends are round portraits you tap to lead. The sheet has three needs, each with a percentage and its own shortcut, then Feed, Play, Train and Rest, then one suggestion with a button that does it. The handle folds the sheet away, by tap or drag, so the companion has the room to itself. The choice is remembered. The suggestion is the whole tutorial. The clock in the room shows a light for each hour found. The portrait and the gem pill open presents and goals.
+The room fills the top (day, evening from 6pm, night from 10pm) with the companion on its cushion. Top bar: portrait, best level, XP, coins, gems. Greeting by time of day and one line about the companion's mood. A name plate with health and a mood chip sit at the foot of the room, and party friends are round portraits you tap to lead. The sheet has three needs, each with a percentage and its own shortcut, then Feed, Play, Brush and Rest, then one suggestion with a button that does it. The handle folds the sheet away, by tap or drag, so the companion has the room to itself. The choice is remembered. The suggestion is the whole tutorial. The clock in the room shows a light for each hour found. The portrait and the gem pill open presents and goals.
 
 ### Map
 One continuous painted land with five zones on it. Each has a name plate in its own colour and its levels. Locked ones are plum with a padlock and the level that opens them. The floating card shows the zone's age, who lives there (silhouettes until met), progress to its lost hour and today's breeze.
@@ -49,6 +48,14 @@ Daylight, no health bars, no opponent card. The companion stands further off at 
 
 ### Bout
 The same place, darker, with a chalk ring on the ground, so it can never be mistaken for a meeting. Rival's companion top right, yours bottom left, a card for each. What just happened is a speech bubble above your card. The tray has Moves, Items and Swap at a fixed height, so buttons never move. Leaving is always free.
+
+A turn has up to three beats, and the tray holds one thing at a time:
+
+1. **Choose.** The bubble says what the rival is about to do. Moves sit below, under the Spark bar.
+2. **Strike.** A white ring closes on a gold one around the rival. The whole screen is the button.
+3. **Answer.** The scene darkens around the rival. Counter, Dodge and Brace fill the tray, each with what it beats. In the very first bout the right one pulses.
+
+Once per bout the rival speaks and the tray becomes three replies. A full Spark turns its bar into a gold button, and using it cuts to the companion across a slanted band. Verdicts are one word, large, for a second. Taps in the first quarter second of a prompt are ignored, so a double tap never answers by accident. Everything works from a keyboard.
 
 ### Profile
 A full page. The companion stands on a disc and turns by drag, flick or arrow keys. Below: Stats, Moves and Story.
@@ -67,7 +74,7 @@ Five keepsakes, one per age. Buying one takes you home to see it placed.
 
 ## Components
 
-`AssetImage`, `Icon`, `CompanionSprite`, `Effect`, `Button`, `IconButton`, `Meter`, `TypeBadge`, `Sheet`, `Tabs`, `RewardRow`, `EmptyState`, `Spinner`, `Drill`, `PartyTabs`, `BattleResult`, `Milestone`, `ClockFace`, `Evolution`, `Journal`, `SleepySheet`, `FindSheet`, `ClockSheet`, `SettingsSheet`, `TopBar`, `Page`, `Tick`, `ErrorBoundary`.
+`AssetImage`, `Icon`, `CompanionSprite`, `Effect`, `Button`, `IconButton`, `Meter`, `TypeBadge`, `Sheet`, `Tabs`, `RewardRow`, `EmptyState`, `Spinner`, `StrikePanel`, `StrikeRing`, `RingMarks`, `AnswerPanel`, `TalkPanel`, `SparkBar`, `CutIn`, `PartyTabs`, `BattleResult`, `Milestone`, `ClockFace`, `Evolution`, `Journal`, `SleepySheet`, `FindSheet`, `ClockSheet`, `SettingsSheet`, `TopBar`, `Page`, `Tick`, `ErrorBoundary`.
 
 ## Empty, loading and error states
 

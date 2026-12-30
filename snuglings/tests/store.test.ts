@@ -2,14 +2,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { claimableCount, dataOf, rungOf, useGame } from '../src/store/gameStore';
 import { newSave, sanitize } from '../src/systems/save';
 import { makeFighter } from '../src/systems/battleEngine';
-import { trainingRoom } from '../src/systems/training';
 import { maxHp } from '../src/systems/stats';
 import { companion } from './helpers';
 
 const g = () => useGame.getState();
 const lead = () => { const c = g().companions[g().party[0] ?? '']; if (!c) throw new Error('no lead'); return c; };
 const caught = (speciesId: 'petalit' | 'starling' = 'petalit') => g().finishMeeting({ outcome: 'caught', zoneId: 'sunpetal-meadow', speciesId, level: 2, shiny: false });
-const bout = (outcome: 'won' | 'lost', rung: number | null = null, foes = [1], hp: Record<string, number> = {}) => g().finishBout({ outcome, zoneId: 'sunpetal-meadow', rung, foes, hp, activeUid: g().party[0] ?? '' });
+const bout = (outcome: 'won' | 'lost', rung: number | null = null, foes = [1], hp: Record<string, number> = {}, flair = 0) => g().finishBout({ outcome, zoneId: 'sunpetal-meadow', rung, foes, hp, activeUid: g().party[0] ?? '', flair });
 
 beforeEach(() => { vi.useRealTimers(); g().reset(); g().adoptStarter('emberkit', '  Toast  '); });
 
@@ -25,7 +24,7 @@ describe('store', () => {
   it('refuses purchases it cannot afford and never goes negative', () => { expect(g().buy('ultra-orb', 'coins', 1).ok).toBe(false); expect(g().coins).toBe(60); expect(g().buy('cozy-orb', 'coins', 4).ok).toBe(true); expect(g().coins).toBe(0); expect(g().buy('cozy-orb', 'coins', -4).ok).toBe(false); expect(g().buy('yarn-ball', 'coins', 1).ok).toBe(false); });
   it('tired and napping companions are told what to do, and Rest always fixes it', () => {
     useGame.setState({ companions: { [lead().uid]: { ...lead(), energy: 0, hp: 0 } } });
-    expect(g().explore('sunpetal-meadow').ok).toBe(false); expect(g().train(lead().uid, 'atk', 1).ok).toBe(false); expect(g().play(lead().uid, 'yarn-ball').ok).toBe(false);
+    expect(g().explore('sunpetal-meadow').ok).toBe(false); expect(g().play(lead().uid, 'yarn-ball').ok).toBe(false);
     g().restParty(); expect(lead().hp).toBeGreaterThan(1); expect(g().explore('sunpetal-meadow').ok).toBe(true);
   });
   it('with no coins, food or orbs the game can still go on', () => {
@@ -48,15 +47,14 @@ describe('store', () => {
     const hp = lead().hp; caught(); g().finishMeeting({ outcome: 'parted', zoneId: 'sunpetal-meadow', speciesId: 'petalit', level: 2, shiny: false });
     expect(lead().hp).toBeGreaterThanOrEqual(hp); expect(g().counters.win).toBe(0); expect(rungOf(g(), 'sunpetal-meadow')).toBe(0); expect(g().party).toHaveLength(2);
   });
-  it('drills raise a stat for good, count in the ring, survive a save and can be started over', () => {
+  it('points from earlier drills still count in the ring and survive a save', () => {
     const before = makeFighter(lead());
-    const r = g().train(lead().uid, 'atk', 1); expect(r.ok && r.result.gained).toBe(2);
+    useGame.setState({ companions: { [lead().uid]: { ...lead(), training: { atk: 2, def: 0, spd: 0 } } } });
     expect(makeFighter(lead()).atk).toBeGreaterThan(before.atk); expect(makeFighter(lead()).def).toBe(before.def);
     expect(g().importSave(g().exportSave()).ok).toBe(true); expect(lead().training).toEqual({ atk: 2, def: 0, spd: 0 });
-    useGame.setState({ companions: { [lead().uid]: { ...lead(), energy: 100 } } });
-    const again = g().train(lead().uid, 'atk', 1); expect(again.ok && again.result.gained).toBe(trainingRoom(lead().level) - 2);
-    g().retrain(lead().uid); expect(lead().training).toEqual({ atk: 0, def: 0, spd: 0 });
   });
+  it('winning well pays more, a fifth for each', () => { const plain = bout('won', null, [10]).coins; expect(bout('won', null, [10], {}, 3).coins).toBe(Math.round(plain * 1.6)); });
+  it('unhurried bouts are off at first, and the choice is kept', () => { expect(g().calm).toBe(false); g().toggleCalm(); expect(g().importSave(g().exportSave()).ok).toBe(true); expect(g().calm).toBe(true); });
   it('losing still gives xp and takes nothing', () => { const coins = g().coins; const r = bout('lost', 0, [5], { [lead().uid]: 0 }); expect(r.xp[0]?.gained).toBeGreaterThan(0); expect(g().coins).toBe(coins); expect(lead().hp).toBe(0); });
   it('gift: once a day, and a missed week keeps your place', () => {
     vi.useFakeTimers(); vi.setSystemTime(new Date(2030, 0, 1, 12)); g().reset(); g().adoptStarter('emberkit', '');

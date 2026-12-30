@@ -6,7 +6,7 @@ import { readyPairs } from './combine';
 import { speciesCaught, topLevel, type SaveData } from './save';
 import { canEvolve } from './stats';
 
-export type GoalAction = 'feed' | 'rest' | 'map' | 'explore' | 'evolve' | 'combine' | 'book' | 'journal' | 'train' | 'fight';
+export type GoalAction = 'feed' | 'rest' | 'map' | 'explore' | 'evolve' | 'combine' | 'book' | 'journal' | 'fight';
 export interface Goal { text: string; action: GoalAction; uid?: string }
 
 const rivalLeft = (s: SaveData, id: ZoneId): string => { const n = KEEPSAKE_WINS - Math.min(KEEPSAKE_WINS - 1, s.zoneWins[id] ?? 0); return n === 1 ? '1 rival left' : `${n} rivals left`; };
@@ -23,7 +23,6 @@ export function nextGoal(s: SaveData, claimable: number): Goal {
   if (s.counters.catch === 0) return { text: 'Read its mood, earn its trust, then invite it home', action: 'explore' };
   if (isWornOut(lead)) return { text: `${lead.nickname} is worn out. A free rest fixes that`, action: 'rest' };
   if (s.counters.win === 0) return { text: 'Wren Barley is waiting at the ring', action: 'fight' };
-  if (s.counters.train === 0) return { text: `Drill ${lead.nickname} before the next bout`, action: 'train' };
   // Shown until it has been done once. After that the Party screen keeps count, and keeping both is fine too.
   const pair = s.counters.combine === 0 ? readyPairs(s.companions)[0] : undefined;
   if (pair) return { text: `Two ${SPECIES[pair.speciesId].name} can become one bigger one`, action: 'combine', uid: pair.uid };

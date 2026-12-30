@@ -1,3 +1,4 @@
+import type { flairOf } from '../systems/bout';
 import { motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import { SPECIES } from '../data/companions';
@@ -24,7 +25,7 @@ function gains(x: XpGain): string {
   return `+${b.hp - a.hp} health, +${Math.max(1, Math.round(b.atk - a.atk))} attack, +${Math.max(1, Math.round(b.def - a.def))} defense`;
 }
 
-export type End = { kind: 'bout'; bout: Bout; report: BoutReport; summary: BattleSummary } | { kind: 'meeting'; report: MeetingReport; summary: BattleSummary };
+export type End = { kind: 'bout'; bout: Bout; report: BoutReport; summary: BattleSummary; flair: ReturnType<typeof flairOf> } | { kind: 'meeting'; report: MeetingReport; summary: BattleSummary };
 
 /** What a meeting or a bout came to, and the sensible next step. */
 export function BattleResult({ end }: { end: End }) {
@@ -65,8 +66,8 @@ export function BattleResult({ end }: { end: End }) {
   const rival = RIVALS[report.zoneId][beaten];
   const note = caught && bigger ? `${summary.wentToDen ? 'It is waiting in the den, since your party is full.' : 'That makes two.'} Combine them and they become ${g.book[bigger] ? SPECIES[bigger].name : 'something bigger and stronger'}.` : caught ? (summary.wentToDen ? 'Your party is full, so it is waiting in the den. Swap any time in Party.' : 'It joined your party and can step into the ring.')
     : parted ? 'No hard feelings. Match its mood three times and it will hear you out.'
-    : end.kind === 'bout' && lost ? `${end.bout.name} nods and sweeps the ring. Rest, drill, come back.`
-    : end.kind === 'bout' && end.report.rung !== null ? `${end.bout.name} steps aside. ${beaten} of 5 rivals beaten in ${ZONE_BY_ID[report.zoneId].name}.` : 'Good practice, and the coins are real.';
+    : end.kind === 'bout' && lost ? `${end.bout.name} nods and sweeps the ring. Rest, then come back.`
+    : end.kind === 'bout' && end.report.rung !== null ? `${end.bout.beaten ? `“${end.bout.beaten}”` : `${end.bout.name} steps aside.`} ${beaten} of 5 beaten in ${ZONE_BY_ID[report.zoneId].name}.` : 'Good practice, and the coins are real.';
 
   // A zone that just opened is where the player wants to go next
   const next = summary.unlocked ?? report.zoneId;
@@ -82,6 +83,7 @@ export function BattleResult({ end }: { end: End }) {
           {summary.gems > 0 && <span className="flex items-center gap-1 rounded-full bg-sky-soft py-1 pl-2 pr-3"><Icon id="gem" />+{summary.gems}</span>}
           {summary.drop && <span className="flex items-center gap-1 rounded-full bg-coral-soft py-1 pl-2 pr-3"><AssetImage kind="items" id={ITEMS[summary.drop].assetId} className="size-6" eager />+1 {ITEMS[summary.drop].name}</span>}
         </div>}
+        {end.kind === 'bout' && !lost && <ul aria-label="Fought well" className="mt-3 grid grid-cols-3 gap-1.5">{end.flair.map((f, i) => <motion.li key={f.id} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.25 + i * 0.14, type: 'spring', bounce: 0.5 }} className={`flex flex-col items-center gap-1 rounded-2xl px-1 py-2 text-[13px] font-bold leading-tight ${f.done ? 'bg-gold-soft' : 'bg-ink/5 text-ink-soft'}`}><Icon id="star" className={`size-6 ${f.done ? '' : 'opacity-30 grayscale'}`} />{f.label}<span className="sr-only">{f.done ? ', done' : ', not this time'}</span></motion.li>)}</ul>}
         <ul className="mt-3 space-y-2 text-left">
           {summary.xp.map((x) => { const c = g.companions[x.uid]; if (!c) return null; const up = x.toLevel > x.fromLevel; return (
             <li key={x.uid} className="flex items-center gap-2.5 rounded-pill bg-white p-2 pr-3.5"><CompanionSprite speciesId={x.speciesId} shiny={c.shiny} className="w-11 shrink-0" />
@@ -96,7 +98,7 @@ export function BattleResult({ end }: { end: End }) {
             : met ? <Button tone="plum" big icon={tired ? 'rest' : 'explore'} className="w-full" onClick={() => (tired ? ui.restThen({ kind: 'explore', zoneId: next }) : ui.explore(next))}>{tired ? 'Rest, then explore' : next === report.zoneId ? 'Explore more' : `Explore ${ZONE_BY_ID[next].name}`}</Button>
             : lost ? <Button tone="plum" big icon="rest" className="w-full" onClick={() => { g.restParty(); ui.leave('fight'); ui.toast('Everyone is rested and ready.', 'good'); }}>Rest and regroup</Button>
             : <Button tone="plum" big icon="bout" className="w-full" onClick={() => ui.restThen({ kind: 'fight', zoneId: report.zoneId, rung: rival ? beaten : null })}>{rival ? `Rest, then face ${rival.name}` : 'Rest, then another bout'}</Button>}
-          <div className="grid grid-cols-2 gap-2.5"><Button icon="home" onClick={() => ui.leave('home')}>Home</Button>{met ? <Button icon="map" onClick={() => ui.leave('map')}>Map</Button> : lost ? <Button icon="drill" onClick={() => ui.leave('train')}>Train</Button> : <Button icon="bout" onClick={() => ui.leave('fight')}>Ring</Button>}</div>
+          <div className="grid grid-cols-2 gap-2.5"><Button icon="home" onClick={() => ui.leave('home')}>Home</Button>{met ? <Button icon="map" onClick={() => ui.leave('map')}>Map</Button> : lost ? <Button icon="map" onClick={() => ui.leave('map')}>Explore</Button> : <Button icon="bout" onClick={() => ui.leave('fight')}>Ring</Button>}</div>
         </div>
       </motion.div>
     </motion.div>

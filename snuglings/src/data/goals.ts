@@ -7,7 +7,6 @@ export const CARE_QUESTS: readonly QuestDef[] = [
   { id: 'feed-3', label: 'Share 3 snacks', counter: 'feed', goal: 3, reward: { coins: 40, gems: 0 }, minLevel: 1 },
   { id: 'play-3', label: 'Play together 3 times', counter: 'play', goal: 3, reward: { coins: 40, gems: 0 }, minLevel: 1 },
   { id: 'groom-2', label: 'Brush someone twice', counter: 'groom', goal: 2, reward: { coins: 30, gems: 0 }, minLevel: 1 },
-  { id: 'train-2', label: 'Finish 2 drills', counter: 'train', goal: 2, reward: { coins: 40, gems: 0 }, minLevel: 1 },
 ];
 export const ADVENTURE_QUESTS: readonly QuestDef[] = [
   { id: 'win-3', label: 'Win 3 bouts', counter: 'win', goal: 3, reward: { coins: 60, gems: 1 }, minLevel: 1 },

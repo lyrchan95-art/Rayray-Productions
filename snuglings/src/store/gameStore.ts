@@ -12,10 +12,11 @@ import { explore, type ExploreResult } from '../systems/encounter';
 import { coinsForCatch, coinsForWin, NEW_SPECIES_REWARD, rollDrop } from '../systems/rewards';
 import { cleanName, MAX_COINS, MAX_STACK, newSave, PARTY_SIZE, sanitize, SAVE_VERSION, speciesCaught, topLevel, zeroCounters, type SaveData } from '../systems/save';
 import { canEvolve, defaultMoves, ensureUsable, knownMoves, MAX_EQUIPPED_MOVES, maxHp } from '../systems/stats';
+import { FLAIR_BONUS } from '../systems/bout';
 import { combined } from '../systems/combine';
-import { addTraining, noTraining, pointsFor } from '../systems/training';
-import { addXp, careXpBonus, FRIEND_SHARE, LOSS_SHARE, PARTED_SHARE, SIDELINE_SHARE, xpForBattle, xpForTraining } from '../systems/xpCurve';
-import type { Companion, CounterId, DecorId, ItemId, MoveId, Reward, SpeciesId, StatId, ZoneId } from '../types';
+import { noTraining } from '../systems/training';
+import { addXp, careXpBonus, FRIEND_SHARE, LOSS_SHARE, PARTED_SHARE, SIDELINE_SHARE, xpForBattle } from '../systems/xpCurve';
+import type { Companion, CounterId, DecorId, ItemId, MoveId, Reward, SpeciesId, ZoneId } from '../types';
 
 export type ActionResult = { ok: true } | { ok: false; reason: string };
 const OK: ActionResult = { ok: true };
@@ -35,8 +36,9 @@ export interface BoutReport {
   /** hp left for each party member who was in the battle */
   hp: Record<string, number>;
   activeUid: string;
+  /** how many of the three ways to win well were done */
+  flair: number;
 }
-export interface TrainResult { stat: StatId; gained: number; gain: XpGain }
 export interface BattleSummary {
   coins: number; gems: number; drop: ItemId | null; xp: XpGain[]; isNew: boolean;
   caughtUid: string | null; wentToDen: boolean; keepsake: ZoneId | null; unlocked: ZoneId | null;
@@ -48,7 +50,6 @@ interface Actions {
   feed: (uid: string, item: ItemId | 'porridge') => ActionResult;
   play: (uid: string, toy: ItemId) => ActionResult;
   groom: (uid: string) => ActionResult;
-  train: (uid: string, stat: StatId, score: number) => { ok: true; result: TrainResult } | { ok: false; reason: string };
   restParty: () => void;
   healWith: (uid: string, item: ItemId) => ActionResult;
   useHourglass: () => ActionResult;
@@ -58,8 +59,6 @@ interface Actions {
   useItem: (item: ItemId) => boolean;
   finishMeeting: (r: MeetingReport) => BattleSummary;
   finishBout: (r: BoutReport) => BattleSummary;
-  /** clears a companion's drills so it can learn another style. Free. */
-  retrain: (uid: string) => void;
   evolve: (uid: string) => SpeciesId | null;
   /** two of the same companion become one of the next form; the first keeps its name and place */
   combine: (uid: string, withUid: string) => SpeciesId | null;
@@ -76,6 +75,7 @@ interface Actions {
   claimQuestBonus: () => Reward | null;
   claimAchievement: (id: string) => Reward | null;
   toggleMute: () => void;
+  toggleCalm: () => void;
   setDrawer: (shut: boolean) => void;
   exportSave: () => string;
   importSave: (text: string) => ActionResult;
@@ -93,8 +93,8 @@ export const safeStorage: StateStorage = {
 export const SAVE_KEY = 'snuglings-save';
 
 export function dataOf(s: GameState): SaveData {
-  const { started, nextUid, coins, gems, companions, party, den, inventory, book, zoneWins, zonesSeen, keepsakes, decor, sinceStarling, counters, gift, quests, achievements, muted, drawerShut, lastTick } = s;
-  return { started, nextUid, coins, gems, companions, party, den, inventory, book, zoneWins, zonesSeen, keepsakes, decor, sinceStarling, counters, gift, quests, achievements, muted, drawerShut, lastTick };
+  const { started, nextUid, coins, gems, companions, party, den, inventory, book, zoneWins, zonesSeen, keepsakes, decor, sinceStarling, counters, gift, quests, achievements, muted, drawerShut, calm, lastTick } = s;
+  return { started, nextUid, coins, gems, companions, party, den, inventory, book, zoneWins, zonesSeen, keepsakes, decor, sinceStarling, counters, gift, quests, achievements, muted, drawerShut, calm, lastTick };
 }
 
 const bump = (s: SaveData, id: CounterId, by = 1): Pick<SaveData, 'counters' | 'quests'> => ({
@@ -228,19 +228,6 @@ export const useGame = create<GameState>()(
           return OK;
         },
 
-        train: (uid, stat, score) => {
-          const s = get();
-          const c = companionOf(uid);
-          if (!c) return { ok: false, reason: 'That companion is not here.' };
-          if (care.isNapping(c)) return { ok: false, reason: `${c.nickname} is napping. Try Rest first.` };
-          if (c.energy < care.TRAIN_ENERGY) return { ok: false, reason: `${c.nickname} is too sleepy to train. Try Rest.` };
-          const t = addTraining(c, stat, pointsFor(score));
-          const { companion, gain } = gainXp({ ...c, training: t.training, energy: c.energy - care.TRAIN_ENERGY, hunger: Math.max(0, c.hunger - 4) }, xpForTraining(c.level, score));
-          set({ ...put(s, companion), ...bump(s, 'train') });
-          return { ok: true, result: { stat, gained: t.gained, gain } };
-        },
-        retrain: (uid) => { const s = get(); const c = companionOf(uid); if (c) set(put(s, { ...c, training: noTraining() })); },
-
         restParty: () => {
           const s = get();
           const companions = { ...s.companions };
@@ -354,7 +341,7 @@ export const useGame = create<GameState>()(
           if (won) {
             // A win lifts everyone a little.
             for (const uid of s.party) { const c = companions[uid]; if (c && !care.isNapping(c)) companions[uid] = { ...c, hp: Math.min(maxHp(c), c.hp + maxHp(c) * 0.25) }; }
-            summary.coins = r.foes.reduce((n, lv) => n + coinsForWin(lv), 0);
+            summary.coins = Math.round(r.foes.reduce((n, lv) => n + coinsForWin(lv), 0) * (1 + FLAIR_BONUS * r.flair));
             summary.drop = rollDrop(Math.random);
             if (summary.drop) patch.inventory = addItem(s.inventory, summary.drop, 1);
             Object.assign(patch, bump(s, 'win'));
@@ -494,6 +481,7 @@ export const useGame = create<GameState>()(
         },
 
         setDrawer: (drawerShut) => set({ drawerShut }),
+        toggleCalm: () => set({ calm: !get().calm }),
         toggleMute: () => set({ muted: !get().muted }),
         exportSave: () => JSON.stringify({ snuglings: SAVE_VERSION, data: dataOf(get()) }),
         importSave: (text) => {

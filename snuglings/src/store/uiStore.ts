@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { PASSING_LINES, RIVALS, type Foe } from '../data/rivals';
+import { PASSING_LINES, PASSING_TALK, RIVALS, type Foe, type Talk } from '../data/rivals';
 import { ZONE_BY_ID } from '../data/zones';
 import { openFoe } from '../systems/encounter';
 import { pick } from '../systems/rng';
@@ -8,10 +8,10 @@ import { sound } from '../systems/sound';
 import { isNapping } from '../systems/care';
 import { useGame } from './gameStore';
 
-export type Tab = 'home' | 'map' | 'train' | 'fight' | 'party' | 'book' | 'shop';
+export type Tab = 'home' | 'map' | 'fight' | 'party' | 'book' | 'shop';
 export interface Encounter { id: number; zoneId: ZoneId; speciesId: SpeciesId; level: number; shiny: boolean }
 /** Someone is waiting on the other side of the ring. */
-export interface Bout { id: number; zoneId: ZoneId; /** null for an open bout */ rung: number | null; name: string; title: string; line: string; team: readonly Foe[] }
+export interface Bout { id: number; zoneId: ZoneId; /** null for an open bout */ rung: number | null; name: string; title: string; line: string; team: readonly Foe[]; talk: Talk; /** what they say once beaten */ beaten: string | null }
 /** What to do once everyone has rested. */
 export type NextUp = { kind: 'explore'; zoneId: ZoneId } | { kind: 'fight'; zoneId: ZoneId; rung: number | null };
 export interface Toast { id: number; text: string; tone: 'info' | 'good' | 'oops' }
@@ -86,8 +86,8 @@ export const useUi = create<UiState>()((set, get) => ({
     const rival = rung === null ? null : RIVALS[zoneId][rung];
     const id = nextId++;
     sound('success');
-    if (rival) set({ overlay: null, bout: { id, zoneId, rung, name: rival.name, title: rival.title, line: rival.line, team: rival.team } });
-    else set({ overlay: null, bout: { id, zoneId, rung: null, name: 'Passing keeper', title: 'Open bout', line: pick(Math.random, PASSING_LINES), team: [openFoe(ZONE_BY_ID[zoneId], lead.level, Math.random)] } });
+    if (rival) set({ overlay: null, bout: { id, zoneId, rung, name: rival.name, title: rival.title, line: rival.line, team: rival.team, talk: rival.talk, beaten: rival.beaten } });
+    else set({ overlay: null, bout: { id, zoneId, rung: null, name: 'Passing keeper', title: 'Open bout', line: pick(Math.random, PASSING_LINES), talk: pick(Math.random, PASSING_TALK), beaten: null, team: [openFoe(ZONE_BY_ID[zoneId], lead.level, Math.random)] } });
   },
   restThen: (next) => { useGame.getState().restParty(); if (next.kind === 'explore') get().explore(next.zoneId); else get().fight(next.zoneId, next.rung); },
   leave: (tab) => set({ encounter: null, bout: null, tab, overlay: null }),

@@ -38,7 +38,7 @@ const POSES: Record<Act['pose'], { [k: string]: number[] }> = {
   doze: { scaleY: [1, 0.9, 0.93, 0.9, 1] },
 };
 /** The button always does what the line beside it says. */
-const GOAL_WORD: Record<GoalAction, string> = { feed: 'Feed', rest: 'Rest', map: 'Explore', explore: 'Explore', evolve: 'Evolve', combine: 'Combine', book: 'See', journal: 'Open', train: 'Train', fight: 'Fight' };
+const GOAL_WORD: Record<GoalAction, string> = { feed: 'Feed', rest: 'Rest', map: 'Explore', explore: 'Explore', evolve: 'Evolve', combine: 'Combine', book: 'See', journal: 'Open', fight: 'Fight' };
 type Picker = 'food' | 'toy' | null;
 
 export function Home({ zoneForExplore }: { zoneForExplore: ZoneId }) {
@@ -93,7 +93,7 @@ export function Home({ zoneForExplore }: { zoneForExplore: ZoneId }) {
   const actions: { id: string; icon: UiIconId; label: string; tone: string; go: () => void; hint: boolean }[] = [
     { id: 'feed', icon: 'carrot', label: 'Feed', tone: 'g-coral', go: () => setPicker('food'), hint: goal.action === 'feed' || mood === 'hungry' },
     { id: 'play', icon: 'play', label: 'Play', tone: 'g-mint', go: play, hint: mood === 'bored' },
-    { id: 'train', icon: 'train', label: 'Train', tone: 'g-lavender', go: () => ui.setTab('train'), hint: goal.action === 'train' },
+    { id: 'brush', icon: 'groom', label: 'Brush', tone: 'g-gold', go: brush, hint: false },
     { id: 'rest', icon: 'rest', label: 'Rest', tone: 'g-sky', go: rest, hint: mood === 'sleepy' || mood === 'napping' },
   ];
   const shut = s.drawerShut;
@@ -156,11 +156,10 @@ export function Home({ zoneForExplore }: { zoneForExplore: ZoneId }) {
             </div>
           ))}
         </div>
-        <div className="mt-3 grid grid-cols-2 gap-2.5 short:mt-2.5 short:grid-cols-5 short:gap-1.5">
+        <div className="mt-3 grid grid-cols-2 gap-2.5 short:mt-2.5 short:grid-cols-4 short:gap-1.5">
           {actions.map((a) => (
             <button key={a.id} type="button" onClick={() => { sound('tap'); a.go(); }} className={`press flex min-h-12.5 items-center gap-3 rounded-pill px-4 font-display text-[17px] font-semibold leading-none short:flex-col short:justify-center short:gap-1 short:px-0 short:py-1.5 short:text-[13px] ${a.tone} ${a.hint ? 'nudge' : ''}`}><Icon id={a.icon} className="size-8 short:size-6" />{a.label}</button>
           ))}
-          <button type="button" onClick={() => { sound('tap'); brush(); }} className="press g-gold hidden min-h-12.5 flex-col items-center justify-center gap-1 rounded-pill font-display text-[13px] font-semibold leading-none short:flex"><Icon id="groom" className="size-6" />Brush</button>
         </div>
         <div className="mt-2.5 flex items-center gap-2.5 rounded-pill bg-white p-1.5 shadow-soft short:mt-2">
           <button type="button" onClick={doGoal} className="flex min-h-11 min-w-0 flex-1 items-center gap-2 pl-2 text-left text-[14px] font-bold leading-tight"><Icon id="star" className="size-6" /><span className="line-clamp-2">{goal.text}</span></button>

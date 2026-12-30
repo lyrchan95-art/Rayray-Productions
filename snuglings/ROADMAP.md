@@ -13,6 +13,7 @@
 | 5 Premium look | Rendered creatures, scenes and items, new visual system, one-piece world map, rebuilt Home, Battle and Collection |
 | 6 Clear roles | Meeting and fighting split apart, 25 named rivals, drills that raise stats, a profile you can turn all the way round, a drawer that folds away, cooler companions and words |
 | 7 Combining | Two of a kind become one bigger form, 15 new creatures, power on the profile, grown rivals |
+| 8 A better bout | Read the blow, answer it, time the strike, fill the Spark, talk back. Drills removed for now |
 
 ## In progress
 
@@ -25,6 +26,7 @@ Nothing.
 3. Naming a companion when it joins, instead of only later on its profile.
 4. Something to do with 20,000 coins after the last lost hour is found.
 5. A sixth zone once the fifth hour is home.
+6. Bring training back, if it can be about a rival or a companion and not about reflexes.
 
 ## Cut
 

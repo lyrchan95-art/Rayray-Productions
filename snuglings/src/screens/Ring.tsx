@@ -51,7 +51,7 @@ export function Ring({ zoneId }: { zoneId: ZoneId }) {
         <div className="p-3.5">
           {next && <><p className="text-[15px] font-semibold italic leading-snug">“{next.line}”</p>
             <ul className="mt-2.5 space-y-1.5">{next.team.map((f) => <li key={f.species} className="flex flex-wrap items-center gap-1.5 text-[14px] font-bold"><span className="font-display text-base font-semibold">{SPECIES[f.species].name}</span><span className="mr-auto text-ink-soft">Lv {f.level}</span>{SPECIES[f.species].types.map((t) => <TypeBadge key={t} type={t} small />)}</li>)}</ul></>}
-          {low && <button type="button" onClick={() => ui.setTab('train')} className="mt-2.5 flex min-h-11 w-full items-center gap-2 rounded-pill bg-gold-soft px-3 text-left text-[14px] font-bold leading-tight"><Icon id="drill" className="size-5" />Tough for {lead?.nickname}. Train first, or bring a full party.</button>}
+          {low && <button type="button" onClick={() => ui.setTab('map')} className="mt-2.5 flex min-h-11 w-full items-center gap-2 rounded-pill bg-gold-soft px-3 text-left text-[14px] font-bold leading-tight"><Icon id="map" className="size-5" />Tough for {lead?.nickname}. Win an open bout first, or go and find more company.</button>}
           <Button tone="plum" big icon="bout" className="mt-3 w-full" onClick={() => ui.fight(zone.id, next ? beaten : null)}>{next ? 'Step into the ring' : 'Open bout'}</Button>
           {next && <Button className="mt-2 w-full" onClick={() => ui.fight(zone.id, null)}>Open bout, for practice</Button>}
         </div>

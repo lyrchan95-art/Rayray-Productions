@@ -59,19 +59,30 @@ P0 stops play or loses progress. P1 breaks a promise the game makes. P2 is cosme
 | P2 | White words on the gold buttons | Dark words |
 | P2 | Flames floated behind Basalthorn; Sporewarden's top mushroom touched the frame | Moved in |
 
+## A better bout
+
+| Severity | Found | Fixed |
+|---|---|---|
+| P1 | Training was not fun (reported by a player) | Removed for now. Earlier points still count |
+| P1 | A bout was picking a move and watching (reported by a player) | You read, answer, time and talk back |
+| P1 | A sleeping rival could wake and hit with no chance to answer | It stirs first, and you get the prompt |
+| P1 | The first balance made every bout a win (97 to 99%) | Sturdier rivals, checked with four kinds of player |
+| P2 | The strike card covered half of the tabs | It fills the tray |
+| P2 | At 320px the speech bubble hid the rival during a strike, and big words crossed your card | Bubble steps aside, words sit higher |
+
 ## Checks on the final build
 
 | Check | Result |
 |---|---|
-| Unit tests | 69 of 69 pass |
+| Unit tests | 92 of 92 pass |
 | Types | Strict, no errors, no `any` |
 | Art gate | Every id has art, including a turn for all 39 companions |
-| Balance, 1,000 bouts per cell | All five ages 62-73%, no lead below 40%, all 25 rivals beatable by a party. Full tables in `BALANCE.md` |
+| Balance, 1,000 bouts per cell | All five ages 62-75%, no lead below 40%, a casual party beats every rival at least 81% of the time. Full tables in `BALANCE.md` |
 | Invite odds, 1,000 throws per row | Within 3 points of the formula |
-| Whole games by script | 18 of 18 reach all five lost hours, 9 combining and 9 not |
-| Edge cases | 51 of 51: combining from every screen, a double tap, a reload mid-glow, keeping both, everyone down, tired drills, empty bag, patience running out, full party, loss, forced swap, three-companion rival, leaving and reloading mid-bout, rename, style reset, 30 days away, damaged saves, storage blocked, missing art, reset, mute, night |
-| New game by script | Meet, invite, bout, all three drills, fold the drawer, turn the profile by drag and by key. No console errors |
-| Random tapping | 3 runs of 330 taps, no errors, no impossible states |
+| Whole games by script | 27 of 27 reach all five lost hours: 9 combining, 9 not, 9 ignoring every prompt |
+| Edge cases | 62 of 62: the earlier ones, plus unhurried bouts, reduced motion, letting the clock run out, a whole bout by keyboard, a double tap on a move, and the last keeper's bluffs and last stand |
+| New game by script | Meet, invite, a whole bout with every prompt, fold the drawer, turn the profile by drag and by key. No console errors |
+| Random tapping | 2 runs of 260 taps, no errors, no impossible states |
 | Turning view | All 39 looked at from four sides |
 | Single-file build | Runs in a sandboxed frame with a strict content policy, fonts load |
 

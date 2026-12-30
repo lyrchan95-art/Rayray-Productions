@@ -1,5 +1,5 @@
 /** Small synth. Nothing plays before the first tap, and nothing plays while muted. */
-export type SoundId = 'tap' | 'success' | 'catch' | 'levelup' | 'hurt' | 'coin' | 'thud';
+export type SoundId = 'tap' | 'success' | 'catch' | 'levelup' | 'hurt' | 'coin' | 'thud' | 'swing' | 'perfect' | 'parry' | 'dodge' | 'gather' | 'boom' | 'down';
 
 let ctx: AudioContext | null = null;
 let awake = false;
@@ -21,7 +21,17 @@ const NOTES: Record<SoundId, Note[]> = {
   hurt: [{ at: 0, f: 200, to: 110, ms: 170, type: 'triangle', gain: 0.16 }],
   coin: [{ at: 0, f: 988, ms: 70 }, { at: 0.07, f: 1319, ms: 190 }],
   thud: [{ at: 0, f: 150, to: 90, ms: 110, gain: 0.16 }],
+  swing: [{ at: 0, f: 320, to: 760, ms: 110, gain: 0.05 }],
+  perfect: [{ at: 0, f: 160, to: 70, ms: 160, type: 'triangle', gain: 0.2 }, { at: 0.02, f: 1175, ms: 90 }, { at: 0.09, f: 1568, ms: 200 }],
+  parry: [{ at: 0, f: 1760, to: 1320, ms: 90, type: 'triangle', gain: 0.1 }, { at: 0.05, f: 220, to: 120, ms: 150, type: 'triangle', gain: 0.16 }],
+  dodge: [{ at: 0, f: 900, to: 300, ms: 170, gain: 0.06 }],
+  gather: [{ at: 0, f: 90, to: 420, ms: 1100, type: 'triangle', gain: 0.1 }, { at: 0.2, f: 180, to: 840, ms: 900, gain: 0.05 }],
+  boom: [{ at: 0, f: 130, to: 38, ms: 620, type: 'triangle', gain: 0.24 }, { at: 0, f: 240, to: 60, ms: 340, gain: 0.14 }],
+  down: [{ at: 0, f: 392, to: 196, ms: 240 }, { at: 0.2, f: 110, to: 50, ms: 320, type: 'triangle', gain: 0.2 }],
 };
+
+/** A short buzz on phones that can. Off with the sound. */
+export function buzz(ms: number | number[]): void { if (!muted && awake && 'vibrate' in navigator) navigator.vibrate(ms); }
 
 export function sound(id: SoundId): void {
   if (muted || !awake || typeof AudioContext === 'undefined') return;

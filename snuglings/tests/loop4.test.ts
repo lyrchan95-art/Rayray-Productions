@@ -10,7 +10,6 @@ import { explore } from '../src/systems/encounter';
 import { seededRng } from '../src/systems/rng';
 import { newSave, sanitize } from '../src/systems/save';
 import { typeMultiplier } from '../src/systems/typeChart';
-import { xpForBattle, xpForTraining } from '../src/systems/xpCurve';
 import { MOVES } from '../src/data/moves';
 import { companion } from './helpers';
 
@@ -38,10 +37,6 @@ describe('first trip', () => {
       for (const t of SPECIES[id].types) expect(typeMultiplier(t, SPECIES[r.speciesId].types)).toBeGreaterThanOrEqual(1);
     }
   });
-});
-
-describe('training', () => {
-  it('is always slower than battling', () => { for (let l = 1; l <= 40; l++) expect(xpForTraining(l, 1)).toBeLessThan(xpForBattle(l) * 0.5); });
 });
 
 describe('room keepsakes', () => {

@@ -12,7 +12,7 @@ import { AssetImage, Tick } from './AssetImage';
 import { CompanionSprite, Effect } from './CompanionSprite';
 import { Button, TypeBadge } from './ui';
 
-const about = (c: Companion): string => [`Lv ${c.level}`, ...(trainedPoints(c.training) > 0 ? [`${trainedPoints(c.training)} drill points`] : []), ...(c.shiny ? ['sparkling'] : [])].join(', ');
+const about = (c: Companion): string => [`Lv ${c.level}`, ...(trainedPoints(c.training) > 0 ? [`${trainedPoints(c.training)} earlier drill points`] : []), ...(c.shiny ? ['sparkling'] : [])].join(', ');
 
 /** Two of the same companion become one bigger one. Nothing is spent until the button says so. */
 export function Combine({ uid }: { uid: string }) {
@@ -76,7 +76,7 @@ export function Combine({ uid }: { uid: string }) {
           <dl className="mt-2.5 grid grid-cols-4 gap-1 border-t border-ink/10 pt-2.5">{rows.map(([l, x, y]) => <div key={l}><dt className="text-[13px] font-bold text-ink-soft">{l}</dt><dd className="m-0 font-display text-lg font-bold leading-tight">{Math.round(y)}<span className="block text-[13px] text-mint-deep">+{Math.max(0, Math.round(y) - Math.round(x))}</span></dd></div>)}</dl>
           {phase === 'choose' && partners.length > 1 && <div className="mt-3 border-t border-ink/10 pt-2.5 text-left"><p className="text-[14px] font-bold">Combine {a.nickname} with</p>
             <div role="radiogroup" aria-label={`Combine ${a.nickname} with`} className="no-bar -mx-1 mt-1.5 flex gap-2 overflow-x-auto p-1">{partners.map((p) => <button key={p.uid} type="button" role="radio" aria-checked={p.uid === b.uid} onClick={() => { sound('tap'); setPicked(p.uid); }} className={`relative flex min-h-12 shrink-0 items-center gap-2 rounded-pill bg-white py-1 pl-1.5 pr-3 text-left ${p.uid === b.uid ? 'ring-2 ring-plum' : 'ring-1 ring-ink/10'}`}><CompanionSprite speciesId={p.speciesId} shiny={p.shiny} plain className="w-10" /><span><b className="block text-[14px] leading-tight">{p.nickname}</b><span className="block text-[12px] font-semibold text-ink-soft">{about(p)}</span></span>{p.uid === b.uid && <Tick className="size-5" />}</button>)}</div></div>}
-          {phase === 'choose' && <p className="mt-2.5 text-balance text-[13px] font-semibold text-ink-soft">{b.nickname} ({about(b)}) joins {a.nickname} for good. The higher level and the best drills are kept{a.shiny || b.shiny ? ', and so is the sparkle' : ''}.</p>}
+          {phase === 'choose' && <p className="mt-2.5 text-balance text-[13px] font-semibold text-ink-soft">{b.nickname} ({about(b)}) joins {a.nickname} for good. The higher level and the best stats are kept{a.shiny || b.shiny ? ', and so is the sparkle' : ''}.</p>}
         </motion.div>}
       </div>
       </div>

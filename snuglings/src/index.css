@@ -64,6 +64,10 @@
 /* A chalk ring on the ground, so a bout never looks like a walk in the meadow. */
 @utility ring-floor { position: absolute; left: 50%; bottom: 3%; width: max(128cqw, 90cqh); aspect-ratio: 1 / 0.62; translate: -50% 0; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, rgb(34 20 48 / 0.34) 62%, transparent 100%); box-shadow: inset 0 0 0 3px rgb(255 246 226 / 0.72), inset 0 0 0 9px rgb(255 246 226 / 0.1), inset 0 0 46px rgb(255 206 120 / 0.28); }
 
+@keyframes strike-ring { from { transform: scale(2.55); } to { transform: scale(0.456); } }
+@utility strike-ring { animation: strike-ring 1s linear forwards; }
+@keyframes countdown { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+@utility countdown { animation: countdown 3s linear forwards; }
 @keyframes nudge { 0%, 100% { box-shadow: 0 0 0 0 rgb(122 85 196 / 0.45), var(--shadow-soft); } 60% { box-shadow: 0 0 0 9px rgb(122 85 196 / 0), var(--shadow-soft); } }
 @utility nudge { animation: nudge 2s ease-out infinite; }
 @keyframes drift { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
