@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Paper Week</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <h1>Paper Week</h1>
+    <p id="market" class="muted"></p>
+    <p id="mode" class="tag" hidden></p>
+  </header>
+  <p id="alert" class="alert" role="alert" hidden></p>
+
+  <main id="setup" class="intro" hidden>
+    <h2>Connect your paper account</h2>
+    <ol>
+      <li>Sign up at alpaca.markets with an email and open the Paper dashboard.</li>
+      <li>Generate API keys there. Paper keys are separate from live ones.</li>
+      <li>Copy <code>.env.example</code> to <code>.env</code>, paste both keys, then restart with <code>npm start</code>.</li>
+    </ol>
+    <p class="muted">No account yet? <code>npm run demo</code> runs the same screens on invented prices.</p>
+  </main>
+
+  <main id="begin" class="intro" hidden>
+    <h2>Start with $1,000</h2>
+    <p>The clock runs for seven days from now. This tool spends from its own $1,000 budget and ignores everything else in the paper account.</p>
+    <button class="primary" data-start>Start the week</button>
+  </main>
+
+  <main id="desk" class="desk" hidden>
+    <section class="result" aria-label="Result">
+      <div class="headline">
+        <div>
+          <p class="muted" id="value-label">Your $1,000 is now</p>
+          <p class="value" id="value"></p>
+        </div>
+        <dl class="facts" id="facts"></dl>
+      </div>
+      <div class="legend" aria-hidden="true">
+        <span><i class="key you"></i>You</span><span><i class="key spy"></i>$1,000 in SPY</span>
+      </div>
+      <div id="chart" class="chart"></div>
+      <div id="days" class="days"></div>
+    </section>
+
+    <aside class="rail">
+      <section aria-labelledby="ticket-h">
+        <h2 id="ticket-h">Place an order</h2>
+        <form id="ticket" novalidate>
+          <fieldset class="seg"><legend class="sr">Side</legend>
+            <label><input type="radio" name="side" value="buy" checked><span>Buy</span></label>
+            <label><input type="radio" name="side" value="sell"><span>Sell</span></label>
+          </fieldset>
+          <label class="field">Ticker<input name="symbol" list="tickers" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="7" placeholder="SPY"></label>
+          <datalist id="tickers"></datalist>
+          <label class="field">Order type
+            <select name="type"><option value="market">Market</option><option value="limit">Limit, good today</option></select>
+          </label>
+          <label class="field" data-for="dollars">Amount in dollars<input name="dollars" inputmode="decimal" autocomplete="off" placeholder="100"></label>
+          <label class="field" data-for="qty">Shares<input name="qty" inputmode="decimal" autocomplete="off" placeholder="0.5"></label>
+          <label class="field" data-for="limitPrice">Limit price<input name="limitPrice" inputmode="decimal" autocomplete="off"></label>
+          <p class="muted" id="hint"></p>
+          <button class="primary" id="submit">Buy</button>
+          <p id="ticket-msg" role="status"></p>
+        </form>
+      </section>
+      <section aria-labelledby="plan-h">
+        <h2 id="plan-h">Daily signal</h2>
+        <p class="muted">Holds up to three of eight ETFs with the best 63-day return, if each is above its 50-day average. 30% in each.</p>
+        <div id="plan"><button id="load-plan">Check the signal</button></div>
+      </section>
+    </aside>
+
+    <section class="book">
+      <h2>Holdings</h2>
+      <div id="holdings"></div>
+      <h2>Orders</h2>
+      <div id="orders"></div>
+    </section>
+  </main>
+</body>
+</html>

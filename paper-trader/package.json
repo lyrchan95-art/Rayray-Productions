@@ -1,0 +1,15 @@
+{
+  "name": "paper-week",
+  "version": "1.0.0",
+  "private": true,
+  "description": "One-week, $1,000 paper-trading monitor on top of Alpaca's MCP server",
+  "type": "module",
+  "engines": { "node": ">=20.12" },
+  "scripts": {
+    "start": "node server.js",
+    "demo": "node server.js --demo",
+    "test": "node --test test/*.test.js",
+    "test:mcp": "node --test test/mcp.integration.js"
+  },
+  "dependencies": { "@modelcontextprotocol/sdk": "^1.32.3", "zod": "^3.25.0" }
+}
