@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Dead Letter</title>
+<meta name="claude:search" content="A writing tool for spy fiction. The writer plays the hero while Claude plays a handler, an asset or an adversary and answers in finished prose. It keeps character files and facts consistent across six chapters, deals plot twists based on real intelligence operations, and exports a 3,000 word novel as a typeset PDF. Pink carbon-copy paper with violet ink.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="style.css"></head><body>
+<header>
+ <div class="bar"><h1>Dead Letter</h1>
+  <label class="pickstory"><span class="sr">Story</span><select id="stories" data-lock></select></label>
+  <button type="button" id="newbtn" data-lock>New story</button>
+  <span id="saved" role="status"></span></div>
+</header>
+<main>
+ <section class="cast" aria-labelledby="castH"><h2 id="castH">Who should Claude play?</h2>
+  <div class="row"><div class="who" id="cast-handler"><label class="pick"><input type="radio" name="plays" value="handler" id="plays-handler" data-lock><svg viewBox="0 0 80 96" aria-hidden="true"><path class="a" d="M8 96c2-20 16-26 32-26s30 6 32 26z"/><path class="p" d="M33 58h14v14l-7 8-7-8z"/><ellipse class="p" cx="40" cy="46" rx="15" ry="18"/><path class="a" d="M14 35c8-5 44-5 52 0-6 5-46 5-52 0z"/><path class="a" d="M24 34c0-20 8-22 16-19 8-3 16-1 16 19z"/><path class="r" d="M24 29h32v5H24z"/><path class="p" d="M34 71l6 9 6-9 4 3-10 22-10-22z"/><path class="r" d="M38 80h4l2 16h-8z"/><path class="l" d="M32 46h5M43 46h5M36 56h8"/></svg><span><em>Handler</em><strong></strong><span class="cover"></span></span></label><details><summary>Open file, secrets included</summary><label>Name<input id="handler-name" data-f="name" data-lock ></label><label>Cover<input id="handler-cover" data-f="cover" data-lock ></label><label>Wants<textarea id="handler-wants" data-f="wants" data-lock rows=2></textarea></label><label>Secret<textarea id="handler-secret" data-f="secret" data-lock rows=2></textarea></label><label>Voice<textarea id="handler-voice" data-f="voice" data-lock rows=2></textarea></label><label>Tell<textarea id="handler-tell" data-f="tell" data-lock rows=2></textarea></label></details></div><div class="who" id="cast-asset"><label class="pick"><input type="radio" name="plays" value="asset" id="plays-asset" data-lock><svg viewBox="0 0 80 96" aria-hidden="true"><path class="a" d="M8 96c2-20 14-26 32-26s30 6 32 26z"/><path class="p" d="M33 56h14v16H33z"/><ellipse class="p" cx="40" cy="45" rx="15" ry="18"/><path class="a" d="M22 37c-1-15 8-22 20-22 13 0 19 9 18 20-12-3-26-3-38 2z"/><path class="a" d="M20 38c10-6 34-7 48-1-3 4-10 4-16 3-10-2-22-1-32-2z"/><path class="r" d="M24 66c10 6 22 6 32 0l3 10c-12 7-26 7-38 0z"/><path class="r" d="M44 76l12-2 3 22H48z"/><path class="l" d="M32 47h5M43 47h5M36 57c2-1 5-1 8 0"/></svg><span><em>Asset</em><strong></strong><span class="cover"></span></span></label><details><summary>Open file, secrets included</summary><label>Name<input id="asset-name" data-f="name" data-lock ></label><label>Cover<input id="asset-cover" data-f="cover" data-lock ></label><label>Wants<textarea id="asset-wants" data-f="wants" data-lock rows=2></textarea></label><label>Secret<textarea id="asset-secret" data-f="secret" data-lock rows=2></textarea></label><label>Voice<textarea id="asset-voice" data-f="voice" data-lock rows=2></textarea></label><label>Tell<textarea id="asset-tell" data-f="tell" data-lock rows=2></textarea></label></details></div><div class="who" id="cast-adversary"><label class="pick"><input type="radio" name="plays" value="adversary" id="plays-adversary" data-lock><svg viewBox="0 0 80 96" aria-hidden="true"><path class="r" d="M8 96c2-20 14-26 32-26s30 6 32 26z"/><path class="p" d="M33 58h14v14l-7 6-7-6z"/><ellipse class="p" cx="40" cy="45" rx="15" ry="19"/><path class="a" d="M24 42c-2-18 6-26 18-26 11 0 16 8 14 26-2-8-5-13-8-14-8 3-16 1-19 2-3 3-4 7-5 12z"/><path class="a" d="M24 72l16 24-22 0zM56 72L40 96h22z"/><circle class="g" cx="33" cy="46" r="6"/><circle class="g" cx="47" cy="46" r="6"/><path class="l" d="M39 46h2M36 58c3 1 6 1 9-1"/></svg><span><em>Adversary</em><strong></strong><span class="cover"></span></span></label><details><summary>Open file, secrets included</summary><label>Name<input id="adversary-name" data-f="name" data-lock ></label><label>Cover<input id="adversary-cover" data-f="cover" data-lock ></label><label>Wants<textarea id="adversary-wants" data-f="wants" data-lock rows=2></textarea></label><label>Secret<textarea id="adversary-secret" data-f="secret" data-lock rows=2></textarea></label><label>Voice<textarea id="adversary-voice" data-f="voice" data-lock rows=2></textarea></label><label>Tell<textarea id="adversary-tell" data-f="tell" data-lock rows=2></textarea></label></details></div></div></section>
+ <section class="desk">
+  <div class="sheet">
+   <div class="head"><label class="sr" for="title">Title</label><input id="title" data-lock maxlength="90">
+    <div class="by"><label for="author">by</label><input id="author" data-lock placeholder="Your name" maxlength="60"><span id="era"></span></div></div>
+   <p id="sampleNote">This is a finished sample. Download it, or edit it to make it your own.</p>
+   <nav id="chapters" aria-label="Chapters"></nav>
+   <label class="sr" for="chtitle">Chapter title</label><input id="chtitle" data-lock maxlength="70">
+   <label class="beat" for="beat">Plan for this chapter</label><textarea id="beat" rows="2" data-lock></textarea>
+   <label class="sr" for="text">Chapter text</label><textarea id="text" spellcheck="true" placeholder="The page is empty. Say what your hero does below, or write here yourself."></textarea>
+  </div>
+  <div class="composer">
+   <label for="move">What does your hero do or say?</label>
+   <textarea id="move" rows="3" data-lock placeholder="She slides the ring across the table and asks who broke it."></textarea>
+   <div id="next"></div>
+   <div class="acts"><button type="button" class="main" id="play" data-ai>Play the scene</button>
+    <button type="button" id="rewrite" data-ai>Rewrite this chapter</button>
+    <button type="button" id="finish" data-ai>Finish the novel</button>
+    <button type="button" id="undo" disabled>Undo</button>
+    <button type="button" id="stop" hidden>Stop</button></div>
+   <p id="noclaude" hidden>Claude is not available in this view, so only writing by hand and the PDF work here. Open this page signed in on claude.ai to play scenes.</p>
+  </div>
+ </section>
+ <aside>
+  <section class="out"><p id="count"></p><button type="button" id="pdf" data-lock>Download the PDF</button><p id="status" role="status"></p></section>
+  <section><h2>Twists</h2><p>Each one is taken from a real operation.</p><button type="button" id="deal" data-lock>Deal three twists</button><ul id="twists"></ul></section>
+  <section><h2>Case file</h2><p>Claude reads this before every scene, so nothing gets forgotten.</p>
+   <label class="slide" for="trust">Asset's trust <span id="trustn"></span></label><input type="range" id="trust" min="0" max="10" data-lock>
+   <label class="slide" for="heat">Enemy suspicion <span id="heatn"></span></label><input type="range" id="heat" min="0" max="10" data-lock>
+   <h3>Established facts</h3><p id="nofacts">None yet. They collect here as scenes are played.</p><ul id="facts"></ul>
+   <label for="you">Your hero</label><textarea id="you" rows="2" data-lock></textarea>
+   <label for="prem">Premise</label><textarea id="prem" rows="3" data-lock></textarea></section>
+ </aside>
+</main>
+<dialog id="new" aria-labelledby="newH"><form id="newform"><h2 id="newH">New story</h2>
+ <fieldset><legend>When and where</legend><div id="eras"></div></fieldset>
+ <label for="premise">Premise, if you have one</label><textarea id="premise" rows="3" placeholder="A codebreaker finds her own name in an enemy cable."></textarea>
+ <label for="hero">Your hero's name, if you have one</label><input id="hero" maxlength="80">
+ <div class="acts"><button class="main">Open the file</button><button type="button" id="cancel">Cancel</button></div></form></dialog>
+<script src="jspdf.umd.min.js"></script><script src="data.js"></script><script src="pdf.js"></script><script src="app.js"></script>
+</body></html>

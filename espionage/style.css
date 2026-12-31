@@ -1,0 +1,66 @@
+/* Carbon-copy paper: pink flimsy, violet carbon ink, one red for what matters. */
+@font-face { font-family: Garamond; src: url(fonts/EBGaramond-Regular.ttf); font-display: swap; }
+:root { color-scheme: light dark; --bg: light-dark(#f4b9c4, #1b1748); --ink: light-dark(#231c6b, #f7cdd6); --sheet: light-dark(#fff, #28235f); --text: light-dark(#17133f, #f6eef4); --line: light-dark(#231c6b55, #f7cdd64d); --red: light-dark(#c4122f, #ff8a96); --main: light-dark(#231c6b, #f4b9c4); --onmain: light-dark(#fff, #1b1748); --skin: #fbe3e2; --hair: #231c6b; }
+:root[data-theme=light] { color-scheme: light } :root[data-theme=dark] { color-scheme: dark }
+* { box-sizing: border-box; min-width: 0 }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 "Familjen Grotesk", system-ui, sans-serif; overflow-x: clip }
+h1, h2, h3, p, ul { margin: 0 } ul { padding: 0; list-style: none }
+h1 { font-size: 34px; line-height: 1.05; letter-spacing: -.02em } h2 { font-size: 21px; line-height: 1.2 } h3 { font-size: 16px }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+[hidden] { display: none !important }
+button, select, input, textarea { font: inherit; color: inherit }
+button, select { min-height: 44px; border: 1.5px solid var(--ink); background: transparent; border-radius: 4px; padding: 8px 14px; font-weight: 600; cursor: pointer; text-align: start }
+select { max-width: 100%; background: var(--bg) } option { background: var(--sheet); color: var(--text) }
+button:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 12%, transparent) }
+button:disabled { opacity: .5; cursor: default }
+.main, #pdf { background: var(--main); color: var(--onmain); border-color: var(--main) }
+.main:hover:not(:disabled), #pdf:hover:not(:disabled) { background: color-mix(in srgb, var(--main) 86%, var(--red)) }
+:focus-visible { outline: 3px solid var(--red); outline-offset: 2px }
+input:not([type=radio], [type=range]), textarea { width: 100%; background: transparent; border: 1px solid var(--line); border-radius: 4px; padding: 9px 10px; resize: vertical; min-height: 44px }
+::placeholder { color: inherit; opacity: .65 }
+input[type=range] { width: 100%; accent-color: var(--red); height: 32px; margin: 0 }
+
+header, main { max-width: 1240px; margin: auto; padding-inline: 20px }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding-block: 18px 14px }
+.bar h1 { margin-inline-end: auto } .pickstory { max-width: 260px } #saved { font-size: 14px }
+main { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px 28px; padding-bottom: 48px; align-items: start }
+.cast { grid-column: 1 / -1 }
+.row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 12px }
+.who { border: 1.5px solid var(--line); border-radius: 4px }
+.who:has(:checked) { background: var(--sheet); border-color: var(--red); box-shadow: inset 0 0 0 1.5px var(--red) }
+.pick { display: flex; gap: 14px; align-items: end; cursor: pointer; padding: 12px 12px 0 }
+.pick input { position: absolute; opacity: 0 } .pick:has(:focus-visible) { outline: 3px solid var(--red); outline-offset: 3px }
+.pick svg { width: 84px; flex: none; background: light-dark(#dca0b0, #4a4390); border: 4px solid #fff; border-bottom-width: 0 }
+.pick > span { padding-bottom: 10px; overflow-wrap: anywhere } .pick em { font-style: normal; font-size: 14px; display: block } .pick strong { display: block; font-size: 19px; line-height: 1.15 } .cover { font-size: 14px; line-height: 1.3; display: block; margin-top: 3px }
+.a { fill: var(--hair) } .p { fill: var(--skin) } .r { fill: #c4122f } .l, .g { stroke: var(--hair); stroke-width: 2; fill: none; stroke-linecap: round }
+.who details { border-top: 1.5px solid var(--line); padding: 0 12px } summary { padding: 11px 0; cursor: pointer; font-size: 14px }
+.who details label { display: block; font-size: 14px; margin-bottom: 10px } .who details textarea, .who details input { font-size: 16px }
+
+.sheet { background: var(--sheet); color: var(--text); padding: clamp(18px, 4vw, 44px) }
+.sheet input, #text { border: 0; padding: 0; border-radius: 0 }
+#title { font: 38px/1.35 Garamond, Georgia, serif; min-height: 48px } .by { display: flex; flex-wrap: wrap; align-items: center; gap: 6px } #author { flex: 1 1 120px; width: auto } .by span { font-size: 14px }
+#sampleNote { font-size: 14px; color: var(--red) }
+#chapters { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin: 16px 0 26px }
+#chapters button { border: 0; border-radius: 0; padding: 4px 0; font-weight: 400; font-size: 13px; line-height: 1.25; display: flex; flex-direction: column; justify-content: end; gap: 5px; opacity: 1 }
+#chapters button[aria-current=true] { font-weight: 700; color: var(--red) }
+#chapters b { height: 7px; background: var(--line); display: block } #chapters i { display: block; height: 100%; background: currentColor; transition: width .3s } #chapters small { font-size: 13px; font-weight: 400 }
+#chtitle { font: 27px/1.2 Garamond, Georgia, serif } .beat { font-size: 14px; display: block; margin: 6px 0 4px }
+#text { font: 19.5px/1.55 Garamond, Georgia, serif; margin-top: 22px; min-height: 220px; resize: none; overflow: hidden; display: block; max-width: 66ch }
+.busy #text { caret-color: transparent }
+.composer { padding: 18px 0 0; display: grid; gap: 10px } .composer > label { font-weight: 700; font-size: 19px } #move { background: var(--sheet); color: var(--text) }
+.acts { display: flex; flex-wrap: wrap; gap: 10px } #stop { color: var(--red); border-color: var(--red) }
+#next { display: grid; gap: 6px } #next:empty { display: none } #next button { font-weight: 400; border-style: dashed }
+
+aside { display: grid; gap: 26px } aside section { display: grid; gap: 10px } aside p { font-size: 15px }
+.out { position: sticky; top: 0; z-index: 2; background: var(--bg); padding-bottom: 8px } #count { font-size: 21px; font-weight: 700 } #pdf, #deal { text-align: center }
+#status:empty { display: none } .bad { color: var(--red); font-weight: 600 }
+#twists { display: grid; gap: 12px } #twists:empty { display: none } #twists li { background: var(--sheet); color: var(--text); padding: 14px; display: grid; gap: 8px } #twists .real { font-size: 14px; border-top: 1px solid var(--line); padding-top: 8px } #twists .on { background: var(--red); border-color: var(--red); color: light-dark(#fff, #1b1748) }
+.slide { display: flex; justify-content: space-between; margin-bottom: -8px }
+#facts li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: start; border-top: 1px solid var(--line); padding: 8px 0 0; font-size: 15px } #facts button { border: 0; font-size: 13px; font-weight: 400; text-decoration: underline; padding: 0 4px; min-height: 44px; margin-top: -10px }
+
+dialog { width: min(620px, calc(100vw - 24px)); max-height: 92dvh; overflow: auto; border: 0; background: var(--sheet); color: var(--text); padding: 24px } dialog::backdrop { background: #17133fb3 }
+#newform { display: grid; gap: 12px } fieldset { border: 0; padding: 0; margin: 0 } legend { padding: 0; margin-bottom: 8px }
+#eras { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px } #eras input { position: absolute; opacity: 0 } #eras span { display: flex; align-items: center; min-height: 44px; padding: 8px 12px; border: 1.5px solid var(--line); border-radius: 4px; cursor: pointer } #eras :checked + span { background: var(--red); color: light-dark(#fff, #1b1748); border-color: var(--red); font-weight: 700 } #eras :focus-visible + span { outline: 3px solid var(--ink); outline-offset: 2px }
+@media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr) } aside { order: 3 } .out { position: static; order: 0 } }
+@media (max-width: 600px) { header, main { padding-inline: 14px } .row { grid-template-columns: minmax(0, 1fr); gap: 8px } .pick { align-items: center; padding-top: 8px } .pick svg { width: 54px } .pick > span { padding: 0 } #chapters { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px } .who details { margin-top: 0 } .pickstory { flex: 1 1 100%; max-width: none; order: 3 } #stories { width: 100% } #title { font-size: 32px } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }
