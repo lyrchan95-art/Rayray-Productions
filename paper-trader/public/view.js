@@ -4,9 +4,9 @@ import { drawChart } from './chart.js';
 const $ = (id) => document.getElementById(id);
 export const usd = (v) => v.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
 const signed = (v, f = usd) => (Math.abs(v) < 0.005 ? f(0) : `${v > 0 ? '+' : '−'}${f(Math.abs(v))}`);
-const pct = (v) => `${(v * 100).toFixed(2)}%`;
-const signedPct = (v) => (Math.abs(v) < 0.00005 ? '0.00%' : `${v > 0 ? '+' : '−'}${pct(Math.abs(v))}`);
-const tone = (v) => (Math.abs(v) < 0.005 ? '' : v > 0 ? 'up' : 'down');
+export const pct = (v) => `${(v * 100).toFixed(2)}%`;
+export const signedPct = (v) => (Math.abs(v) < 0.00005 ? '0.00%' : `${v > 0 ? '+' : '−'}${pct(Math.abs(v))}`);
+export const tone = (v) => (Math.abs(v) < 0.005 ? '' : v > 0 ? 'up' : 'down');
 export const shares = (q) => q.toLocaleString('en-US', { maximumFractionDigits: 4 });
 export const local = new Intl.DateTimeFormat(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
 const dayName = new Intl.DateTimeFormat('en-US', { weekday: 'short', day: 'numeric', timeZone: 'UTC' });
@@ -50,7 +50,7 @@ export function renderResult(S) {
   }));
 }
 
-function table(heads, rows) {
+export function table(heads, rows) {
   const cells = (tag, list) => list.map(([v, cls = '']) => {
     const c = el(tag, { className: cls }, v);
     if (tag === 'th') c.scope = 'col';

@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Paper Week</title>
-  <meta name="claude:search" content="A read-only monitor for a one-week, $1,000 paper trading test. Shows the account value as a line chart against the same money in SPY, daily results, holdings and orders. Shows sample prices until the week starts. Also: trading dashboard, portfolio tracker.">
+  <meta name="claude:search" content="A read-only monitor for a five-session, $1,000 simulated trading run by a self-tuning ETF agent. Shows value against the same money in SPY, holdings and orders, then the agent's 16-year walk-forward backtest with yearly results. Also: trading dashboard, backtest report.">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="top watch-top">
     <h1>Paper Week</h1>
     <p id="stamp" class="muted">Loading</p>
-    <p id="mode" class="tag" hidden></p>
+    <p class="tag">Simulated money, real prices</p>
   </header>
   <main class="desk watch" id="desk" hidden>
     <section class="result" aria-label="Result">
@@ -28,6 +28,27 @@
     <section class="book">
       <h2>Holdings</h2><div id="holdings"></div>
       <h2>Orders</h2><div id="orders"></div>
+      <p class="muted" id="settings"></p>
+    </section>
+    <section class="result" aria-labelledby="bt-h">
+      <h2 id="bt-h">Backtest: the agent did not beat SPY</h2>
+      <p class="lede" id="bt-text"></p>
+      <div class="legend" aria-hidden="true">
+        <span><i class="key you"></i>Agent</span><span><i class="key spy"></i>SPY</span>
+      </div>
+      <div id="growth" class="chart"></div>
+      <div id="compare"></div>
+      <details><summary>Year by year</summary><div id="years"></div></details>
+      <details><summary>How it was tested</summary>
+        <ul>
+          <li>Every 63 trading days the agent scored 48 variants on the previous five years and traded the winner. Each result comes from days it had not seen.</li>
+          <li>Scores were averaged with neighbouring settings, and a switch needed a clear lead, so one lucky setting could not win.</li>
+          <li>It decided at the close, traded at the next open and paid 0.05% per trade. Idle cash earned nothing.</li>
+          <li>The rules were written down before the only run and not changed afterwards.</li>
+          <li>The ETF list was picked today, knowing which funds survived. That flatters any backtest.</li>
+          <li>Prices come from Yahoo Finance and include dividends.</li>
+        </ul>
+      </details>
     </section>
   </main>
   <script type="module" src="monitor.js"></script>

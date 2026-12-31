@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { UNIVERSE, parseChart } from '../agent/data.js';
+import { advance, begin, view } from '../agent/daily.js';
 import { rebalance, signal, simulate, tune, VARIANTS } from '../agent/engine.js';
 
 function fake(n, seed = 1) {
@@ -55,4 +56,27 @@ test("today's unfinished bar and empty rows are dropped", () => {
   assert.deepEqual([...parseChart(json, (t + 60) * 1000).bars.keys()], ['2026-12-28']);
   assert.deepEqual([...parseChart(json, (t + 30000) * 1000).bars.keys()], ['2026-12-28', '2026-12-30']);
   assert.deepEqual(parseChart(json, (t + 30000) * 1000).bars.get('2026-12-28'), { o: 1, c: 2, ao: 0.5, ac: 1 });
+});
+
+test('forward run: fills at the next open, credits dividends, survives reruns and missed days', () => {
+  const dates = ['2026-12-29', '2026-12-30', '2026-12-31', '2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07', '2027-01-08'];
+  const same = (v) => Object.fromEntries(UNIVERSE.map((s) => [s, dates.map((_, i) => v + i)]));
+  const all = { dates, open: same(100), close: same(100.5), dividends: { SPY: { '2027-01-04': { amount: 1 } } }, splits: {} };
+  const upTo = (n) => ({ ...all, dates: dates.slice(0, n) });
+  const plan = { target: [{ SPY: 0.5 }, undefined, undefined, {}, undefined, undefined, undefined, { SPY: 1 }], log: [{ variant: {}, date: 'x' }] };
+  const start = () => begin(upTo(2), plan);
+  assert.deepEqual(start().sessions, dates.slice(2, 7)); // skips New Year's Day and the weekend
+  assert.equal(view(start(), upTo(2), plan).orders[0].notional, '500.00');
+
+  const caughtUp = advance(start(), all, plan);
+  const daily = start();
+  for (let n = 3; n <= dates.length; n++) { advance(daily, upTo(n), plan); advance(daily, upTo(n), plan); }
+  assert.deepEqual(daily, caughtUp);
+  assert.equal(daily.days.length, 5);
+  assert.deepEqual(daily.fills.map((f) => [f.side, f.date, f.price]), [['buy', '2026-12-31', 102], ['sell', '2027-01-05', 104]]);
+  const q = 500 / 102;
+  assert.ok(Math.abs(daily.book.cash - (500 - 0.25 + q + q * 104 * (1 - 0.0005))) < 1e-9);
+  const v = view(daily, all, plan);
+  assert.equal(v.week.over, true);
+  assert.equal(v.curve.length, 6);
 });
